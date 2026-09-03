@@ -108,31 +108,47 @@ for (const [letter, items] of byLetter) {
   fs.writeFileSync(path.join(lettersDir, file), JSON.stringify(items), 'utf8');
 }
 
-// Sitemaps (chunked entry URLs)
+// Sitemaps (chunked entry URLs). Use raw UTF-8 paths so loc matches the
+// filesystem and Google's decoded URL view; XML-escape only.
 const site = 'https://topragh.ir';
-const staticUrls = [
-  '/',
-  '/browse/',
-  '/about/',
-  '/contribute/',
-  '/en/',
-  '/en/browse/',
-  '/en/about/',
-  '/en/contribute/',
-  '/llms.txt',
+const lastmod = new Date().toISOString().slice(0, 10);
+const staticPairs = [
+  ['/', '/en/'],
+  ['/browse/', '/en/browse/'],
+  ['/about/', '/en/about/'],
+  ['/contribute/', '/en/contribute/'],
 ];
 
-function urlset(urls) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${u}</loc></url>`)
-    .join('\n')}\n</urlset>\n`;
+function xmlEscape(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-fs.writeFileSync(
-  path.join(webRoot, 'public/sitemap-static.xml'),
-  urlset(staticUrls.map((u) => site + u)),
-  'utf8',
-);
+function xhtmlLinks(fa, en) {
+  return [
+    `    <xhtml:link rel="alternate" hreflang="fa" href="${xmlEscape(fa)}"/>`,
+    `    <xhtml:link rel="alternate" hreflang="en" href="${xmlEscape(en)}"/>`,
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(fa)}"/>`,
+  ].join('\n');
+}
+
+function urlBlock(loc, fa, en) {
+  return `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n${xhtmlLinks(fa, en)}\n  </url>`;
+}
+
+function urlset(blocks) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${blocks.join('\n')}\n</urlset>\n`;
+}
+
+const staticBlocks = [
+  ...staticPairs.flatMap(([faPath, enPath]) => {
+    const fa = site + faPath;
+    const en = site + enPath;
+    return [urlBlock(fa, fa, en), urlBlock(en, fa, en)];
+  }),
+  `  <url>\n    <loc>${site}/llms.txt</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
+];
+
+fs.writeFileSync(path.join(webRoot, 'public/sitemap-static.xml'), urlset(staticBlocks), 'utf8');
 
 const chunkSize = 4000;
 const entryXmlFiles = [];
@@ -140,16 +156,17 @@ for (let i = 0; i < entries.length; i += chunkSize) {
   const chunk = entries.slice(i, i + chunkSize);
   const n = entryXmlFiles.length + 1;
   const name = `sitemap-entries-${n}.xml`;
-  const urls = chunk.flatMap((e) => [
-    `${site}/w/${encodeURIComponent(e.id)}/`,
-    `${site}/en/w/${encodeURIComponent(e.id)}/`,
-  ]);
-  fs.writeFileSync(path.join(webRoot, 'public', name), urlset(urls), 'utf8');
+  const blocks = chunk.flatMap((e) => {
+    const fa = `${site}/w/${e.id}/`;
+    const en = `${site}/en/w/${e.id}/`;
+    return [urlBlock(fa, fa, en), urlBlock(en, fa, en)];
+  });
+  fs.writeFileSync(path.join(webRoot, 'public', name), urlset(blocks), 'utf8');
   entryXmlFiles.push(name);
 }
 
-const indexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${site}/sitemap-static.xml</loc></sitemap>\n${entryXmlFiles
-  .map((f) => `  <sitemap><loc>${site}/${f}</loc></sitemap>`)
+const indexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${site}/sitemap-static.xml</loc><lastmod>${lastmod}</lastmod></sitemap>\n${entryXmlFiles
+  .map((f) => `  <sitemap><loc>${site}/${f}</loc><lastmod>${lastmod}</lastmod></sitemap>`)
   .join('\n')}\n</sitemapindex>\n`;
 fs.writeFileSync(path.join(webRoot, 'public/sitemap-index.xml'), indexXml, 'utf8');
 

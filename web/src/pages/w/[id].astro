@@ -47,6 +47,11 @@ const termLd = {
       <a href={localePath(locale, 'browse')}>{t.nav.browse}</a>
     </p>
     <h1 dir="ltr" lang="tk">{entry.tk}</h1>
+    <p class="entry-lead">
+      واژهٔ ترکمنی «<span dir="ltr" lang="tk">{entry.tk}</span>»
+      {entry.fa ? ` به فارسی «${entry.fa}»` : ''}
+      {entry.en ? ` و انگلیسی «${entry.en}»` : ''} در توپراق.
+    </p>
     {
       entry.fa && (
         <p class="gloss gloss--fa" dir="rtl" lang="fa">
@@ -103,6 +108,11 @@ const termLd = {
     font-family: var(--font-en);
     font-size: clamp(2rem, 4vw, 2.6rem);
     color: var(--color-brand-deep);
+  }
+  .entry-lead {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.7;
   }
   .gloss {
     margin: 0;

@@ -1,19 +1,48 @@
-# Example nginx for standalone topragh.ir Virtualmin vhost (not under hesabdaram)
+# Example nginx for standalone topragh.ir Virtualmin vhost (not under hesabdaram).
+#
+# Do NOT add `location = /index.html { return 301 /; }` (or a regex that
+# redirects */index.html). nginx serves `/` by internally rewriting to
+# `/index.html`, so those locations become an infinite 301 loop and Google
+# drops the whole site from Search.
+
 server {
     listen 80;
     listen [::]:80;
     server_name topragh.ir www.topragh.ir;
-    return 301 https://topragh.ir$request_uri;
+    location ^~ /.well-known/acme-challenge/ {
+        root /home/topragh/public_html;
+        default_type text/plain;
+    }
+    location / {
+        return 301 https://topragh.ir$request_uri;
+    }
 }
 
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name topragh.ir www.topragh.ir;
+    server_name www.topragh.ir;
+
+    # Virtualmin typically injects ssl_certificate paths here too.
+    # Never serve the www hostname: it is a duplicate of the apex hostname.
+    location ^~ /.well-known/acme-challenge/ {
+        root /home/topragh/public_html;
+        default_type text/plain;
+    }
+    location / {
+        return 301 https://topragh.ir$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name topragh.ir;
 
     # Virtualmin typically injects ssl_certificate paths here
     root /home/topragh/public_html;
     index index.html;
+    charset utf-8;
 
     gzip on;
     gzip_types text/css application/javascript application/json application/xml image/svg+xml text/plain;
@@ -30,10 +59,23 @@ server {
         try_files $uri =404;
     }
 
-    location / {
-        try_files $uri $uri/ $uri/index.html =404;
+    location = / {
+        try_files /index.html =404;
     }
 
-    add_header X-Content-Type-Options nosniff;
-    add_header Referrer-Policy strict-origin-when-cross-origin;
+    location ^~ /.well-known/ {
+        try_files $uri =404;
+    }
+
+    # Paths without a file extension get a trailing slash. Do not use
+    # `try_files $uri/` for this: nginx turns a directory hit into an
+    # external 301, which loops when the URL is already slashed.
+    rewrite ^([^.]*[^/])$ $1/ permanent;
+
+    location / {
+        try_files $uri $uri/index.html =404;
+    }
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
 }

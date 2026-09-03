@@ -1,5 +1,5 @@
 /* Topragh lightweight offline cache */
-const CACHE = 'topragh-v1';
+const CACHE = 'topragh-v2';
 const PRECACHE = ['/', '/browse/', '/data/search-index.json', '/data/letters.json', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -28,7 +28,8 @@ self.addEventListener('fetch', (event) => {
             return res;
           })
           .catch(() => cached);
-        return cached || network;
+        if (cached) return cached;
+        return network;
       }),
     );
     return;
@@ -37,8 +38,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(request, copy));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+        }
         return res;
       })
       .catch(() => caches.match(request)),

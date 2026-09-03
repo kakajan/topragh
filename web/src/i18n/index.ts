@@ -15,11 +15,11 @@ export function getMessages(locale: Locale): Messages {
 }
 
 export function localePath(locale: Locale, path = ''): string {
-  const clean = path.replace(/^\/+/, '');
+  const clean = path.replace(/^\/+/, '').replace(/\/+$/, '');
   if (locale === 'fa') {
-    return clean ? `/${clean}` : '/';
+    return clean ? `/${clean}/` : '/';
   }
-  return clean ? `/en/${clean}` : '/en/';
+  return clean ? `/en/${clean}/` : '/en/';
 }
 
 export function switchLocalePath(current: Locale, path: string): string {

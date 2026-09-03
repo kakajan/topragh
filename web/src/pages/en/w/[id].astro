@@ -47,6 +47,11 @@ const termLd = {
       <a href={localePath(locale, 'browse')}>{t.nav.browse}</a>
     </p>
     <h1 dir="ltr" lang="tk">{entry.tk}</h1>
+    <p class="entry-lead">
+      Turkmen word <span dir="ltr" lang="tk">{entry.tk}</span>
+      {entry.en ? ` — English: ${entry.en}` : ''}
+      {entry.fa ? ` — Persian: ${entry.fa}` : ''}.
+    </p>
     <p class="gloss gloss--en" dir="ltr" lang="en">{entry.en}</p>
     {
       entry.fa && (
@@ -96,6 +101,11 @@ const termLd = {
     font-family: var(--font-en);
     font-size: clamp(2rem, 4vw, 2.6rem);
     color: var(--color-brand-deep);
+  }
+  .entry-lead {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.7;
   }
   .gloss {
     margin: 0;
