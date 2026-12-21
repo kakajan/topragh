@@ -7,8 +7,8 @@ const loans = loadCanonicalEntries().filter(
   (e) => e.tags?.includes('russian_loanword') || e.origin === 'russian' || e.origin === 'international'
 );
 const withNative = loans.filter((e) => e.native_equivalent && getEntryById(e.native_equivalent)).length;
-const title = `وام‌واژه‌های روسی در زبان ترکمنی (${loans.length.toLocaleString('fa-IR')} واژه)`;
-const description = `فهرست کامل ${loans.length.toLocaleString('fa-IR')} وام‌واژه روسی رایج در زبان ترکمنی به همراه نگارش فارسی-عربی ترکمنی و معنی فارسی و انگلیسی.`;
+const title = `وام‌واژه‌های بین‌المللی در زبان ترکمنی (${loans.length.toLocaleString('fa-IR')} واژه)`;
+const description = `فهرست کامل ${loans.length.toLocaleString('fa-IR')} وام‌واژه بین‌المللی رایج در زبان ترکمنی به همراه نگارش فارسی-عربی ترکمنی و معنی فارسی و انگلیسی.`;
 
 const collectionLd = {
   '@context': 'https://schema.org',
@@ -24,7 +24,7 @@ const breadcrumbLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'توپراق', item: 'https://topragh.ir/' },
-    { '@type': 'ListItem', position: 2, name: 'وام‌واژه‌های روسی', item: 'https://topragh.ir/loanwords/' },
+    { '@type': 'ListItem', position: 2, name: 'وام‌واژه‌های بین‌المللی', item: 'https://topragh.ir/loanwords/' },
   ],
 };
 ---
@@ -33,11 +33,11 @@ const breadcrumbLd = {
   <nav class="crumbs" aria-label="مسیر صفحه">
     <a href="/">خانه</a>
     <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
-    <span>وام‌واژه‌های روسی</span>
+    <span>وام‌واژه‌های بین‌المللی</span>
   </nav>
 
   <section class="page-hero">
-    <h1>وام‌واژه‌های روسی در زبان ترکمنی</h1>
+    <h1>وام‌واژه‌های بین‌المللی در زبان ترکمنی</h1>
     <p>مجموعه {loans.length.toLocaleString('fa-IR')} واژه با ریشه روسی یا بین‌المللی که از طریق زبان روسی وارد ترکمنی رسمی و علمی ترکمنستان شده‌اند. {withNative > 0 ? `برای ${withNative.toLocaleString('fa-IR')} مدخل، معادل اصیل ترکمنی هم پیوند شده است.` : ''}</p>
   </section>
 

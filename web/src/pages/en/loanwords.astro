@@ -7,8 +7,8 @@ const loans = loadCanonicalEntries().filter(
   (e) => e.tags?.includes('russian_loanword') || e.origin === 'russian' || e.origin === 'international'
 );
 const withNative = loans.filter((e) => e.native_equivalent && getEntryById(e.native_equivalent)).length;
-const title = `Russian Loanwords in Turkmen (${loans.length})`;
-const description = `Complete index of ${loans.length} Russian loanwords used in modern Turkmen with Perso-Arabic script and English/Persian glosses.`;
+const title = `International Loanwords in Turkmen (${loans.length})`;
+const description = `Complete index of ${loans.length} international loanwords used in modern Turkmen with Perso-Arabic script and English/Persian glosses.`;
 
 const collectionLd = {
   '@context': 'https://schema.org',
@@ -24,7 +24,7 @@ const breadcrumbLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Topragh', item: 'https://topragh.ir/en/' },
-    { '@type': 'ListItem', position: 2, name: 'Russian Loanwords', item: 'https://topragh.ir/en/loanwords/' },
+    { '@type': 'ListItem', position: 2, name: 'International Loanwords', item: 'https://topragh.ir/en/loanwords/' },
   ],
 };
 ---
@@ -33,11 +33,11 @@ const breadcrumbLd = {
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href="/en/">Home</a>
     <span class="crumbs__sep" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
-    <span>Russian Loanwords</span>
+    <span>International Loanwords</span>
   </nav>
 
   <section class="page-hero">
-    <h1>Russian Loanwords in Turkmen</h1>
+    <h1>International Loanwords in Turkmen</h1>
     <p>Collection of {loans.length.toLocaleString('en-US')} Russian and international loanwords borrowed via Russian into modern Turkmen. {withNative > 0 ? `${withNative.toLocaleString('en-US')} entries link directly to native Turkmen equivalents.` : ''}</p>
   </section>
 

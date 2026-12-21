@@ -13,6 +13,7 @@ import { analyzeMorphology, latinToPersoArabic } from '../../lib/turkmenScript';
 import type { DictEntry } from '../../lib/types';
 
 export function getStaticPaths() {
+  if (process.env.TOPRAGH_SKIP_WORDS === '1') return [];
   return loadCanonicalEntries().map((entry) => ({
     params: { id: entry.id },
     props: { entry },

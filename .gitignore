@@ -40,6 +40,7 @@ scripts/audit/work/
 web/node_modules/
 web/.astro/
 web/dist/
+web/dist-fast/
 web/public/data/
 web/public/sitemap-*.xml
 
