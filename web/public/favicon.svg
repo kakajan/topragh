@@ -1,4 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#2F6F5E"/>
-  <path d="M18 40V24h8.5c4.2 0 6.8 2.2 6.8 5.6 0 2.4-1.2 4.2-3.4 5.1L38 40h-5.2l-7-5.1H23V40H18zm5-9.2h3.2c1.9 0 3-.9 3-2.4s-1.1-2.3-3-2.3H23v4.7zM42 40l6.8-16H54L47.2 40H42z" fill="#F7F6F2"/>
+  <defs>
+    <linearGradient id="fvBg" x1="6" y1="3" x2="58" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#317A64"/>
+      <stop offset="100%" stop-color="#143A2F"/>
+    </linearGradient>
+    <linearGradient id="fvGold" x1="32" y1="8" x2="32" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4C789"/>
+      <stop offset="100%" stop-color="#C9803F"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#fvBg)"/>
+  <path d="M30.5 25.5C24 22.3 16.8 21.7 11.8 23.4C11.2 23.6 10.8 24.1 10.8 24.8V43.5C10.8 44.3 11.6 44.9 12.4 44.6C17.4 42.8 24.5 43.4 30.5 47V25.5Z" fill="#FAF8F3"/>
+  <path d="M33.5 25.5C40 22.3 47.2 21.7 52.2 23.4C52.8 23.6 53.2 24.1 53.2 24.8V43.5C53.2 44.3 52.4 44.9 51.6 44.6C46.6 42.8 39.5 43.4 33.5 47V25.5Z" fill="#E3DDD0"/>
+  <path d="M11 48.2C18.2 45.4 25.6 46.6 32 51.5C38.4 46.6 45.8 45.4 53 48.2C53.4 48.4 53.3 49 52.8 49.2C45.6 51.2 38.6 50.6 32 55C25.4 50.6 18.4 51.2 11.2 49.2C10.7 49 10.6 48.4 11 48.2Z" fill="#E8A967"/>
+  <polygon points="32,8.5 39.8,16.3 32,24.1 24.2,16.3" fill="url(#fvGold)"/>
+  <polygon points="32,13.2 35.1,16.3 32,19.4 28.9,16.3" fill="#1A493B"/>
 </svg>

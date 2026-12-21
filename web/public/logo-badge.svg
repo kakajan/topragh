@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="tgBg" x1="12" y1="6" x2="116" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#317A64"/>
+      <stop offset="55%" stop-color="#235C4C"/>
+      <stop offset="100%" stop-color="#143A2F"/>
+    </linearGradient>
+    <linearGradient id="tgGold" x1="64" y1="14" x2="64" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4C789"/>
+      <stop offset="100%" stop-color="#C9803F"/>
+    </linearGradient>
+    <linearGradient id="tgEarth" x1="24" y1="95" x2="104" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C87E3F"/>
+      <stop offset="50%" stop-color="#F1C082"/>
+      <stop offset="100%" stop-color="#C87E3F"/>
+    </linearGradient>
+    <linearGradient id="tgPageR" x1="67" y1="44" x2="102" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEEAE0"/>
+      <stop offset="100%" stop-color="#DDD6C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#tgBg)"/>
+  <rect x="2" y="2" width="124" height="124" rx="28" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1.5"/>
+  <!-- Subtle Turkmen octagonal göl frame -->
+  <polygon points="43,15 85,15 113,43 113,85 85,113 43,113 15,85 15,43" stroke="#F6F4EE" stroke-opacity="0.13" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Open dictionary book pages -->
+  <path d="M61.5 50.5C49 44.5 34.5 43.2 24.5 46.5C23.5 46.8 23 47.7 23 48.7V85.5C23 87 24.4 88 25.8 87.5C35.8 84 49.5 85.2 61.5 92.2V50.5Z" fill="#FAF8F3"/>
+  <path d="M66.5 50.5C79 44.5 93.5 43.2 103.5 46.5C104.5 46.8 105 47.7 105 48.7V85.5C105 87 103.6 88 102.2 87.5C92.2 84 78.5 85.2 66.5 92.2V50.5Z" fill="url(#tgPageR)"/>
+  <!-- Subtle page text lines (minimal, geometric, hides cleanly below 32px) -->
+  <path d="M32 58C38.5 56.5 46.5 57.2 53.5 60M32 67.5C38.5 66 46.5 66.7 53.5 69.5M32 77C38.5 75.5 45.5 76 51.5 78.2" stroke="#2B6A58" stroke-opacity="0.18" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M96 58C89.5 56.5 81.5 57.2 74.5 60M96 67.5C89.5 66 81.5 66.7 74.5 69.5M96 77C89.5 75.5 82.5 76 76.5 78.2" stroke="#2B6A58" stroke-opacity="0.18" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Warm tapered soil/earth horizon cradle (Topragh) -->
+  <path d="M23 94.5C37 89.2 51.5 91.5 64 100.8C76.5 91.5 91 89.2 105 94.5C105.6 94.8 105.5 95.7 104.8 96C90.8 99.6 77.2 98.4 64 106.5C50.8 98.4 37.2 99.6 23.2 96C22.5 95.7 22.4 94.8 23 94.5Z" fill="url(#tgEarth)"/>
+  <!-- Faceted Turkmen göl diamond seed rising above spine -->
+  <polygon points="64,18.5 78.5,33 64,47.5 49.5,33" fill="url(#tgGold)"/>
+  <polygon points="64,26.8 70.2,33 64,39.2 57.8,33" fill="#1C4D3E"/>
+  <circle cx="64" cy="33" r="2.2" fill="#F4C789"/>
+</svg>

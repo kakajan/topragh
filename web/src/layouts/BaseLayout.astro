@@ -49,6 +49,7 @@ const orgLd = {
   '@id': `${SITE.url}/#organization`,
   name: 'Aytronic',
   url: SITE.aytronic,
+  logo: `${SITE.url}/icon-512.png`,
   sameAs: [SITE.aytronic, SITE.aytronicCom, SITE.githubOrg, SITE.githubRepo],
 };
 
@@ -120,6 +121,8 @@ function isCurrent(href: string, key: string) {
     <meta name="twitter:description" content={desc} />
     <meta name="twitter:image" content={new URL('/og.png', SITE.url).toString()} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#2B6A58" />
     <link rel="stylesheet" href="/fonts/fonts.css" />
@@ -148,8 +151,11 @@ function isCurrent(href: string, key: string) {
       <header class="site-header">
         <div class="site-header__inner">
           <a class="brand" href={localePath(locale, '')}>
-            <span class="brand__name">{t.brand}</span>
-            <span class="brand__tag">{t.tagline}</span>
+            <img class="brand__logo" src="/favicon.svg" width="36" height="36" alt="" decoding="async" />
+            <span class="brand__text">
+              <span class="brand__name">{t.brand}</span>
+              <span class="brand__tag">{t.tagline}</span>
+            </span>
           </a>
           <nav class="site-nav" aria-label="main">
             {
