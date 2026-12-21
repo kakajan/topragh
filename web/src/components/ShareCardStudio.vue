@@ -121,20 +121,20 @@ const socialUrls = computed(() =>
 const labels = computed(() =>
   isFa.value
     ? {
-        title: 'استودیو کارت واژه',
+        title: 'اشتراک واژه',
         close: 'بستن',
         safeGuide: 'کادر امن استوری',
         format: 'قالب خروجی',
         theme: 'پس‌زمینه و طرح',
         pattern: 'الگوی نقش',
-        content: 'محتوای کارت',
+        content: 'جزئیات',
         script: 'خط فارسی-عربی',
         secondary: 'معادل انگلیسی',
         meta: 'نقش و هجا',
         senses: 'معانی بیشتر',
         noteToggle: 'افزودن امضا یا یادداشت',
         notePlaceholder: 'مثلاً \u2066@your_page\u2069 یا یک یادداشت کوتاه',
-        sharePrimary: 'اشتراک مستقیم تصویر',
+        sharePrimary: 'اشتراک‌گذاری تصویر',
         download: 'دانلود PNG',
         copyImage: 'کپی تصویر',
         copyCaption: 'کپشن',
@@ -150,13 +150,13 @@ const labels = computed(() =>
         quickShare: 'اشتراک سریع در شبکه‌ها',
       }
     : {
-        title: 'Word Card Studio',
+        title: 'Share Word',
         close: 'Close',
         safeGuide: 'Story safe area',
         format: 'Format',
         theme: 'Theme',
         pattern: 'Pattern',
-        content: 'Card content',
+        content: 'Details',
         script: 'Perso-Arabic script',
         secondary: 'Persian gloss',
         meta: 'POS & syllables',
@@ -198,14 +198,17 @@ function persistPrefs() {
   });
 }
 
+function renderNow() {
+  if (!props.open || !props.word || !canvasRef.value) return;
+  renderWordCard(canvasRef.value, props.word, cardOptions.value, 0.5);
+}
+
 function scheduleRender() {
   if (!props.open || !props.word || !canvasRef.value) return;
   if (rafId !== null) cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(() => {
     rafId = null;
-    if (canvasRef.value && props.word) {
-      renderWordCard(canvasRef.value, props.word, cardOptions.value);
-    }
+    renderNow();
   });
 }
 
@@ -317,11 +320,11 @@ watch(
     if (!isOpen) return;
     if (format.value !== 'story') showSafeGuide.value = false;
     await nextTick();
-    scheduleRender();
+    renderNow();
     if (!fontsReady.value) {
       await ensureCardFonts();
       fontsReady.value = true;
-      scheduleRender();
+      renderNow();
     }
     closeBtnRef.value?.focus();
   },

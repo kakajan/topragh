@@ -59,7 +59,18 @@ const STARTERS: Array<{ term: string; lang: "tk" | "fa" | "en"; dir: "ltr" | "rt
   { term: "water", lang: "en", dir: "ltr" },
 ];
 
-const ShareCardStudio = defineAsyncComponent(() => import("./ShareCardStudio.vue"));
+let studioLoadPromise: Promise<typeof import("./ShareCardStudio.vue")> | null = null;
+const shareChunkReady = ref(false);
+function prefetchShareStudio() {
+  if (!studioLoadPromise) {
+    studioLoadPromise = import("./ShareCardStudio.vue").then((m) => {
+      shareChunkReady.value = true;
+      return m;
+    });
+  }
+  return studioLoadPromise;
+}
+const ShareCardStudio = defineAsyncComponent(() => prefetchShareStudio());
 const ARABIC_RE = /[\u0600-\u06FF]/;
 const prefix = computed(() => (props.locale === "en" ? "/en" : ""));
 const mounted = ref(false);
@@ -68,6 +79,7 @@ const savedOpen = ref(false);
 const shareOpen = ref(false);
 const shareLoaded = ref(false);
 const shareWord = ref<ShareWordPayload | null>(null);
+let sharePushedHistory = false;
 const query = ref("");
 const loading = ref(false);
 const loadErr = ref("");
@@ -213,16 +225,39 @@ function openShareWord(payload: ShareWordPayload) {
   lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   searchOpen.value = false;
   savedOpen.value = false;
+  window.dispatchEvent(new CustomEvent("topragh:share-opened"));
+  if (!sharePushedHistory) {
+    try {
+      history.pushState({ ...(history.state || {}), __topraghShare: true }, "");
+      sharePushedHistory = true;
+    } catch {}
+  }
   shareWord.value = payload;
   shareLoaded.value = true;
   shareOpen.value = true;
   document.body.style.overflow = "hidden";
+  void prefetchShareStudio();
 }
 
-function closeShareWord() {
+function closeShareWord(fromPopState = false) {
+  if (!shareOpen.value) return;
   shareOpen.value = false;
   document.body.style.overflow = "";
   lastFocus?.focus();
+  if (fromPopState) {
+    sharePushedHistory = false;
+  } else if (sharePushedHistory) {
+    sharePushedHistory = false;
+    try {
+      history.back();
+    } catch {}
+  }
+}
+
+function onPopState() {
+  if (shareOpen.value) {
+    closeShareWord(true);
+  }
 }
 
 function onOpenShareCard(e: Event) {
@@ -322,20 +357,40 @@ onMounted(() => {
   window.addEventListener("topragh:open-search", openSearch);
   window.addEventListener("topragh:open-saved", openSaved);
   window.addEventListener("topragh:open-share-card", onOpenShareCard);
+  window.addEventListener("topragh:prefetch-share", prefetchShareStudio);
   window.addEventListener("topragh:toast", onGlobalToast);
   window.addEventListener("topragh:saved-changed", onSavedChanged);
   window.addEventListener("topragh:recent-changed", onRecentChanged);
   window.addEventListener("keydown", onWindowKey);
+  window.addEventListener("popstate", onPopState);
+
+  const win = window as Window & {
+    __topraghShareReady?: boolean;
+    __topraghPendingShare?: ShareWordPayload | null;
+  };
+  win.__topraghShareReady = true;
+  if (win.__topraghPendingShare) {
+    const queued = win.__topraghPendingShare;
+    win.__topraghPendingShare = null;
+    openShareWord(queued);
+  }
+  if (document.querySelector("[data-share-card]")) {
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    if (ric) ric(() => void prefetchShareStudio());
+    else setTimeout(() => void prefetchShareStudio(), 900);
+  }
 });
 
 onUnmounted(() => {
   window.removeEventListener("topragh:open-search", openSearch);
   window.removeEventListener("topragh:open-saved", openSaved);
   window.removeEventListener("topragh:open-share-card", onOpenShareCard);
+  window.removeEventListener("topragh:prefetch-share", prefetchShareStudio);
   window.removeEventListener("topragh:toast", onGlobalToast);
   window.removeEventListener("topragh:saved-changed", onSavedChanged);
   window.removeEventListener("topragh:recent-changed", onRecentChanged);
   window.removeEventListener("keydown", onWindowKey);
+  window.removeEventListener("popstate", onPopState);
 });
 </script>
 
@@ -552,14 +607,15 @@ onUnmounted(() => {
               <button
                 type="button"
                 class="gt-saved-share"
-                :aria-label="locale === 'fa' ? `ساخت کارت ${item.tk}` : `Share card for ${item.tk}`"
-                :title="locale === 'fa' ? 'ساخت کارت و اشتراک' : 'Share card'"
+                :aria-label="locale === 'fa' ? `اشتراک‌گذاری ${item.tk}` : `Share ${item.tk}`"
+                :title="locale === 'fa' ? 'اشتراک‌گذاری' : 'Share'"
                 @click="shareSavedItem(item)"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="3" />
-                  <circle cx="8.5" cy="8.5" r="1.5" />
-                  <path d="m21 15-5-5L5 21" />
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
                 </svg>
               </button>
               <button type="button" class="gt-remove" :aria-label="notebookRemove" @click="removeSaved(item.id)">
@@ -577,13 +633,21 @@ onUnmounted(() => {
       </aside>
     </div>
 
-    <!-- Lazy-Loaded Word Share Card Studio -->
+    <!-- Instant 0ms Optimistic Loading Backdrop while ShareChunk downloads -->
+    <div v-if="shareOpen && !shareChunkReady" class="gt-share-loading" @click.self="closeShareWord()">
+      <div class="gt-share-loading__pill" role="status" aria-live="polite">
+        <span class="gt-share-spinner" aria-hidden="true" />
+        <span>{{ locale === "fa" ? "در حال آماده‌سازی…" : "Preparing…" }}</span>
+      </div>
+    </div>
+
+    <!-- Lazy-Loaded Word Share Studio -->
     <ShareCardStudio
       v-if="shareLoaded"
       :locale="locale"
       :word="shareWord"
       :open="shareOpen"
-      @close="closeShareWord"
+      @close="closeShareWord()"
     />
 
     <!-- Global Toast -->
@@ -1332,6 +1396,45 @@ onUnmounted(() => {
 .gt-drawer__foot {
   padding: 1rem 1.2rem;
   border-top: 1px solid var(--color-border);
+}
+
+/* --- Instant Optimistic Share Loading Overlay --- */
+@keyframes gt-spin {
+  to { transform: rotate(360deg); }
+}
+
+.gt-share-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgb(12 20 18 / 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.gt-share-loading__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1.35rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-float);
+}
+
+.gt-share-spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-brand);
+  animation: gt-spin 650ms linear infinite;
 }
 
 /* --- Global Toast --- */

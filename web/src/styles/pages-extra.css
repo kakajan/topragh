@@ -253,6 +253,11 @@
   color: var(--color-brand-deep);
 }
 
+.action-btn--share.is-busy {
+  opacity: 0.72;
+  cursor: progress;
+}
+
 @media (hover: hover) {
   .action-btn--share:hover {
     background: var(--color-brand);

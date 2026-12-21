@@ -111,6 +111,26 @@
     }
   });
 
+  // Early prefetch hint for Share studio on hover/touch
+  let sharePrefetched = false;
+  const triggerSharePrefetch = (e) => {
+    if (sharePrefetched) return;
+    if (e.target instanceof Element && e.target.closest('[data-share-card]')) {
+      sharePrefetched = true;
+      window.dispatchEvent(new CustomEvent('topragh:prefetch-share'));
+    }
+  };
+  document.addEventListener('pointerenter', triggerSharePrefetch, { capture: true, passive: true });
+  document.addEventListener('touchstart', triggerSharePrefetch, { capture: true, passive: true });
+
+  const clearShareBusy = () => {
+    document.querySelectorAll('[data-share-card].is-busy').forEach((btn) => {
+      btn.classList.remove('is-busy');
+      btn.removeAttribute('aria-busy');
+    });
+  };
+  window.addEventListener('topragh:share-opened', clearShareBusy);
+
   // Delegated Copy / Share / Save buttons
   document.addEventListener('click', async (e) => {
     const el = e.target instanceof Element ? e.target.closest('button') : null;
@@ -130,7 +150,14 @@
       try {
         const payload = JSON.parse(el.getAttribute('data-share-card') || '{}');
         if (payload && payload.tk) {
-          window.dispatchEvent(new CustomEvent('topragh:open-share-card', { detail: payload }));
+          el.classList.add('is-busy');
+          el.setAttribute('aria-busy', 'true');
+          setTimeout(clearShareBusy, 4000);
+          if (window.__topraghShareReady) {
+            window.dispatchEvent(new CustomEvent('topragh:open-share-card', { detail: payload }));
+          } else {
+            window.__topraghPendingShare = payload;
+          }
         }
       } catch {}
       return;

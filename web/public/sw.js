@@ -1,5 +1,5 @@
 /* Topragh lightweight offline cache (no bulky search-index precache on first visit) */
-const CACHE = 'topragh-v6';
+const CACHE = 'topragh-v7';
 const PRECACHE = ['/', '/browse/', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

@@ -137,6 +137,6 @@ export const en: Messages = {
     recentSearches: 'Recent searches',
     starterQueries: 'Try searching',
     copied: 'Copied',
-    shareCard: 'Share card',
+    shareCard: 'Share',
   },
 };

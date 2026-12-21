@@ -245,6 +245,6 @@ export const fa: Messages = {
     recentSearches: 'جستجوهای اخیر',
     starterQueries: 'پیشنهاد برای شروع',
     copied: 'کپی شد',
-    shareCard: 'ساخت کارت و اشتراک',
+    shareCard: 'اشتراک‌گذاری',
   },
 };

@@ -231,16 +231,19 @@ export function renderWordCard(
   canvas: HTMLCanvasElement,
   word: ShareWordPayload,
   options: CardOptions,
+  scale = 1,
 ): void {
   const format = CARD_FORMATS[options.format];
   const theme = CARD_THEMES[options.theme];
   const w = format.width;
   const h = format.height;
 
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  ctx.save();
+  if (scale !== 1) ctx.scale(scale, scale);
 
   const isFa = options.locale === 'fa';
   const isStory = format.id === 'story';
@@ -423,8 +426,8 @@ export function renderWordCard(
   ctx.fillStyle = theme.inkPrimary;
   if (theme.isDark) {
     ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 6;
+    ctx.shadowBlur = scale < 1 ? 10 : 24;
+    ctx.shadowOffsetY = scale < 1 ? 3 : 6;
   }
   for (const line of headLayout.lines) {
     ctx.fillText(line, cx, y);
@@ -625,6 +628,7 @@ export function renderWordCard(
   ctx.font = `500 ${isSquare ? 22 : 24}px ${fontEn}`;
   ctx.fillStyle = theme.inkMuted;
   ctx.fillText(domainLabel, domCenterX, footerY + 1);
+  ctx.restore();
   ctx.restore();
 }
 
