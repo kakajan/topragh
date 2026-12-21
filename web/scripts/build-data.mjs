@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Build MiniSearch JSON index + by-letter chunks for the static site.
+ * Build MiniSearch JSON index, by-letter chunks, and RFC 3986 percent-encoded sitemaps.
+ * Prioritizes hubs & richest entries; excludes noindex EN stubs from sitemaps and hreflang.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,19 +12,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '../..');
 const webRoot = path.resolve(__dirname, '..');
 const canonDir = path.join(root, 'data/canonical');
-const outDir = path.join(webRoot, 'public/data');
+const publicDir = path.join(webRoot, 'public');
+const outDir = path.join(publicDir, 'data');
 const lettersDir = path.join(outDir, 'letters');
 
-const FOLD = {
-  ä: 'a',
-  ç: 'c',
-  ñ: 'n',
-  ö: 'o',
-  ş: 's',
-  ü: 'u',
-  ÿ: 'y',
-  ž: 'z',
-};
+const FOLD = { ä: 'a', ç: 'c', ň: 'n', ö: 'o', ş: 's', ü: 'u', ý: 'y', ž: 'z' };
+const POPULAR_IDS = new Set([
+  'jem', 'sessiz', 'gury', 'meslik', 'mele', 'bes', 'tüm', 'ata',
+  'dert', 'jahan', 'ses', 'kert', 'nal', 'ýaýratmak', 'sersag',
+  'ýadadýan', 'delil', 'ýanynda', 'parta', 'sapak', 'ýeňlemek',
+  'salam', 'sag-bol', 'suw', 'çörek', 'öý', 'kitap', 'mekdep', 'watan',
+  'ene', 'gün', 'aý', 'ýyldyz', 'toprak', 'dost', 'söýgi', 'bagt',
+]);
 
 function foldTurkmen(input) {
   const nfc = input.normalize('NFC').toLowerCase().trim();
@@ -32,149 +32,157 @@ function foldTurkmen(input) {
   return out.replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function loadEntries() {
-  const full = path.join(canonDir, 'entries.json');
-  const enOnly = path.join(canonDir, 'entries.en.json');
-  const file = fs.existsSync(full) ? full : enOnly;
-  const entries = JSON.parse(fs.readFileSync(file, 'utf8'));
-  console.log(`source=${file} count=${entries.length}`);
-  return entries;
+function isEnIndexable(e) {
+  if (POPULAR_IDS.has(e.id)) return true;
+  if ((e.senses?.length || 0) >= 2) return true;
+  return (e.en || '').trim().split(/\s+/).filter(Boolean).length >= 3;
 }
 
+function richnessScore(e) {
+  let score = 0;
+  if (POPULAR_IDS.has(e.id)) score += 1000;
+  score += (e.senses?.length || 0) * 20;
+  score += Math.min(20, (e.en || '').trim().split(/\s+/).length * 2);
+  score += Math.min(20, (e.fa || '').trim().split(/\s+/).length * 2);
+  if (e.fa_status === 'reviewed') score += 50;
+  return score;
+}
+
+// Clean stale letters & sitemaps
+if (fs.existsSync(lettersDir)) fs.rmSync(lettersDir, { recursive: true, force: true });
 fs.mkdirSync(lettersDir, { recursive: true });
-const entries = loadEntries();
+for (const f of fs.readdirSync(publicDir)) {
+  if (/^sitemap-.*\.xml$/.test(f)) fs.unlinkSync(path.join(publicDir, f));
+}
+const staleLite = path.join(outDir, 'entries-lite.json');
+if (fs.existsSync(staleLite)) fs.unlinkSync(staleLite);
 
-const docs = entries.map((e) => ({
-  id: e.id,
-  tk: e.tk,
-  tkFold: foldTurkmen(e.tk),
-  en: e.en || '',
-  fa: e.fa || '',
-  letter: e.letter,
-}));
+const entriesPath = fs.existsSync(path.join(canonDir, 'entries.json'))
+  ? path.join(canonDir, 'entries.json')
+  : path.join(canonDir, 'entries.en.json');
+const entries = JSON.parse(fs.readFileSync(entriesPath, 'utf8'));
+console.log(`source=${entriesPath} count=${entries.length}`);
 
+// Search index
 const mini = new MiniSearch({
   fields: ['tk', 'tkFold', 'en', 'fa'],
   storeFields: ['tk', 'en', 'fa', 'letter'],
-  searchOptions: {
-    boost: { tk: 4, tkFold: 3, fa: 2, en: 2 },
-    prefix: true,
-    fuzzy: 0.15,
-  },
+  searchOptions: { boost: { tk: 4, tkFold: 3, fa: 2, en: 2 }, prefix: true, fuzzy: 0.15 },
 });
-mini.addAll(docs);
-
-fs.writeFileSync(path.join(outDir, 'search-index.json'), JSON.stringify(mini), 'utf8');
-fs.writeFileSync(
-  path.join(outDir, 'entries-lite.json'),
-  JSON.stringify(
-    entries.map((e) => ({
-      id: e.id,
-      tk: e.tk,
-      letter: e.letter,
-      en: e.en,
-      fa: e.fa,
-      fa_status: e.fa_status,
-      senses: e.senses,
-      tags: e.tags,
-    })),
-  ),
-  'utf8',
-);
-
-const byLetter = new Map();
-for (const e of entries) {
-  const L = e.letter || '?';
-  if (!byLetter.has(L)) byLetter.set(L, []);
-  byLetter.get(L).push({
+mini.addAll(
+  entries.map((e) => ({
     id: e.id,
     tk: e.tk,
-    en: e.en,
-    fa: e.fa,
-    fa_status: e.fa_status,
-  });
-}
+    tkFold: foldTurkmen(e.tk),
+    en: e.en || '',
+    fa: e.fa || '',
+    letter: e.letter,
+  })),
+);
+fs.writeFileSync(path.join(outDir, 'search-index.json'), JSON.stringify(mini), 'utf8');
 
+// Letter chunks
+const byLetter = new Map();
+for (const e of entries) {
+  const L = (e.letter || '?').normalize('NFC');
+  if (!byLetter.has(L)) byLetter.set(L, []);
+  byLetter.get(L).push({ id: e.id, tk: e.tk, en: e.en, fa: e.fa, fa_status: e.fa_status });
+}
 const letterIndex = [...byLetter.entries()]
-  .sort((a, b) => a[0].localeCompare(b[0], 'en'))
+  .sort((a, b) => a[0].localeCompare(b[0], 'tr'))
   .map(([letter, items]) => ({ letter, count: items.length }));
-
 fs.writeFileSync(path.join(outDir, 'letters.json'), JSON.stringify(letterIndex), 'utf8');
-
 for (const [letter, items] of byLetter) {
-  // Unicode filenames (ä.json). Do NOT percent-encode the filename —
-  // static servers decode URL paths, so "%C3%A4.json" would 404.
-  const file = `${letter.normalize('NFC')}.json`;
-  fs.writeFileSync(path.join(lettersDir, file), JSON.stringify(items), 'utf8');
+  fs.writeFileSync(path.join(lettersDir, `${letter}.json`), JSON.stringify(items), 'utf8');
 }
 
-// Sitemaps (chunked entry URLs). Use raw UTF-8 paths so loc matches the
-// filesystem and Google's decoded URL view; XML-escape only.
+// Sitemaps — RFC 3986 percent-encoded to match canonical & hreflang 100%
 const site = 'https://topragh.ir';
 const lastmod = new Date().toISOString().slice(0, 10);
+const encUrl = (p) => new URL(p, site).toString();
+const xmlEsc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function urlBlock(loc, faUrl = null, enUrl = null) {
+  const links =
+    faUrl && enUrl
+      ? `\n    <xhtml:link rel="alternate" hreflang="fa" href="${xmlEsc(faUrl)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${xmlEsc(enUrl)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEsc(faUrl)}"/>`
+      : '';
+  return `  <url>\n    <loc>${xmlEsc(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>${links}\n  </url>`;
+}
+const urlset = (blocks) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${blocks.join('\n')}\n</urlset>\n`;
+
+// 1. sitemap-hubs.xml
 const staticPairs = [
   ['/', '/en/'],
   ['/browse/', '/en/browse/'],
+  ['/alphabet/', '/en/alphabet/'],
+  ['/converter/', '/en/converter/'],
+  ['/phrases/', '/en/phrases/'],
+  ['/loanwords/', '/en/loanwords/'],
   ['/about/', '/en/about/'],
   ['/contribute/', '/en/contribute/'],
 ];
-
-function xmlEscape(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const hubBlocks = [];
+for (const [faP, enP] of staticPairs) {
+  const faU = encUrl(faP);
+  const enU = encUrl(enP);
+  hubBlocks.push(urlBlock(faU, faU, enU), urlBlock(enU, faU, enU));
 }
-
-function xhtmlLinks(fa, en) {
-  return [
-    `    <xhtml:link rel="alternate" hreflang="fa" href="${xmlEscape(fa)}"/>`,
-    `    <xhtml:link rel="alternate" hreflang="en" href="${xmlEscape(en)}"/>`,
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(fa)}"/>`,
-  ].join('\n');
+const PAGE_SIZE = 120;
+for (const { letter, count } of letterIndex) {
+  const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  for (let p = 1; p <= totalPages; p++) {
+    const suffix = p === 1 ? '' : `${p}/`;
+    const faU = encUrl(`/browse/${letter}/${suffix}`);
+    const enU = encUrl(`/en/browse/${letter}/${suffix}`);
+    hubBlocks.push(urlBlock(faU, faU, enU), urlBlock(enU, faU, enU));
+  }
 }
+fs.writeFileSync(path.join(publicDir, 'sitemap-hubs.xml'), urlset(hubBlocks), 'utf8');
 
-function urlBlock(loc, fa, en) {
-  return `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n${xhtmlLinks(fa, en)}\n  </url>`;
-}
-
-function urlset(blocks) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${blocks.join('\n')}\n</urlset>\n`;
-}
-
-const staticBlocks = [
-  ...staticPairs.flatMap(([faPath, enPath]) => {
-    const fa = site + faPath;
-    const en = site + enPath;
-    return [urlBlock(fa, fa, en), urlBlock(en, fa, en)];
-  }),
-  `  <url>\n    <loc>${site}/llms.txt</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
-];
-
-fs.writeFileSync(path.join(webRoot, 'public/sitemap-static.xml'), urlset(staticBlocks), 'utf8');
-
+// 2. Prioritized FA entries
+const sortedFa = [...entries].sort((a, b) => richnessScore(b) - richnessScore(a));
 const chunkSize = 4000;
-const entryXmlFiles = [];
-for (let i = 0; i < entries.length; i += chunkSize) {
-  const chunk = entries.slice(i, i + chunkSize);
-  const n = entryXmlFiles.length + 1;
-  const name = `sitemap-entries-${n}.xml`;
-  const blocks = chunk.flatMap((e) => {
-    const fa = `${site}/w/${e.id}/`;
-    const en = `${site}/en/w/${e.id}/`;
-    return [urlBlock(fa, fa, en), urlBlock(en, fa, en)];
+const sitemapFiles = ['sitemap-hubs.xml'];
+for (let i = 0; i < sortedFa.length; i += chunkSize) {
+  const n = Math.floor(i / chunkSize) + 1;
+  const name = `sitemap-entries-fa-${n}.xml`;
+  const blocks = sortedFa.slice(i, i + chunkSize).map((e) => {
+    const faU = encUrl(`/w/${e.id}/`);
+    const enU = isEnIndexable(e) ? encUrl(`/en/w/${e.id}/`) : null;
+    return urlBlock(faU, enU ? faU : null, enU);
   });
-  fs.writeFileSync(path.join(webRoot, 'public', name), urlset(blocks), 'utf8');
-  entryXmlFiles.push(name);
+  fs.writeFileSync(path.join(publicDir, name), urlset(blocks), 'utf8');
+  sitemapFiles.push(name);
 }
 
-const indexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${site}/sitemap-static.xml</loc><lastmod>${lastmod}</lastmod></sitemap>\n${entryXmlFiles
+// 3. Indexable enriched EN entries only
+const sortedEn = sortedFa.filter(isEnIndexable);
+for (let i = 0; i < sortedEn.length; i += chunkSize) {
+  const n = Math.floor(i / chunkSize) + 1;
+  const name = `sitemap-entries-en-${n}.xml`;
+  const blocks = sortedEn.slice(i, i + chunkSize).map((e) => {
+    const faU = encUrl(`/w/${e.id}/`);
+    const enU = encUrl(`/en/w/${e.id}/`);
+    return urlBlock(enU, faU, enU);
+  });
+  fs.writeFileSync(path.join(publicDir, name), urlset(blocks), 'utf8');
+  sitemapFiles.push(name);
+}
+
+const indexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapFiles
   .map((f) => `  <sitemap><loc>${site}/${f}</loc><lastmod>${lastmod}</lastmod></sitemap>`)
   .join('\n')}\n</sitemapindex>\n`;
-fs.writeFileSync(path.join(webRoot, 'public/sitemap-index.xml'), indexXml, 'utf8');
+fs.writeFileSync(path.join(publicDir, 'sitemap-index.xml'), indexXml, 'utf8');
 
 console.log(
   JSON.stringify({
     entries: entries.length,
+    enIndexable: sortedEn.length,
+    hubUrls: hubBlocks.length,
     letters: letterIndex.length,
     indexBytes: fs.statSync(path.join(outDir, 'search-index.json')).size,
-    sitemaps: entryXmlFiles.length + 1,
+    sitemaps: sitemapFiles,
   }),
 );

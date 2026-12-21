@@ -9,6 +9,10 @@ export const en: Messages = {
   nav: {
     search: 'Search',
     browse: 'Browse',
+    alphabet: 'Alphabet',
+    converter: 'Converter',
+    phrases: 'Phrases',
+    loanwords: 'Loanwords',
     about: 'About',
     contribute: 'Contribute',
   },
@@ -25,7 +29,7 @@ export const en: Messages = {
   home: {
     title: 'Search',
     description: 'Find Turkmen meanings in Persian and English — fast, free, and clear.',
-    trustLine: '14,755 headwords · free for education',
+    trustLine: 'Free for Turkmen education & research',
     searchPlaceholder: 'Type Turkmen, Persian, or English…',
     searchHint: 'Search runs instantly across the full dictionary.',
     loading: 'Preparing the index…',
@@ -41,9 +45,9 @@ export const en: Messages = {
     empty: 'No entries for this letter.',
   },
   entry: {
-    draftNote: 'Persian glosses are still drafts and may be revised.',
+    draftNote: 'Suggest an edit',
     senses: 'Senses',
-    back: 'Back to search',
+    back: 'Home',
   },
   about: {
     title: 'About Topragh',

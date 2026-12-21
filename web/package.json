@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "build:data": "node scripts/build-data.mjs",
     "prebuild": "npm run build:data",
-    "build": "astro build",
+    "build": "astro build && node scripts/precompress.mjs",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
     "astro": "astro",

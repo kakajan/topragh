@@ -1,0 +1,70 @@
+---
+import ScriptConverter from '../../components/ScriptConverter.vue';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TURKMEN_ALPHABET } from '../../lib/turkmenScript';
+
+const title = 'Turkmen Script Converter (Latin ↔ Perso-Arabic)';
+const description =
+  'Free online Turkmen transliteration tool converting between standard Turkmen Latin script and Iranian Turkmen Perso-Arabic script with a letter mapping table.';
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Topragh Turkmen Script Converter',
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'All',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  url: 'https://topragh.ir/en/converter/',
+  description,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Topragh', item: 'https://topragh.ir/en/' },
+    { '@type': 'ListItem', position: 2, name: 'Script Converter', item: 'https://topragh.ir/en/converter/' },
+  ],
+};
+---
+
+<BaseLayout locale="en" title={title} description={description} canonicalPath="/en/converter/" jsonLd={[appLd, breadcrumbLd]}>
+  <nav class="crumbs" aria-label="breadcrumb">
+    <a href="/en/">Home</a>
+    <span aria-hidden="true"> / </span>
+    <span>Script Converter</span>
+  </nav>
+
+  <section class="page-hero">
+    <h1>Turkmen Script Converter (Latin ↔ Perso-Arabic)</h1>
+    <p>Instantly convert Turkmen text between modern Latin orthography and Iranian Turkmen Perso-Arabic script.</p>
+  </section>
+
+  <ScriptConverter client:load locale="en" />
+
+  <section class="home-section">
+    <h2>Turkmen script mapping table</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Latin</th>
+            <th>Perso-Arabic</th>
+            <th>IPA</th>
+            <th>Browse letter</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TURKMEN_ALPHABET.map((row) => (
+            <tr>
+              <td><strong>{row.upper} {row.letter}</strong></td>
+              <td dir="rtl">{row.fa}</td>
+              <td>{row.ipa}</td>
+              <td><a href={`/en/browse/${encodeURIComponent(row.letter)}/`}>{row.example}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

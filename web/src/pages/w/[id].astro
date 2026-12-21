@@ -1,7 +1,14 @@
 ---
 import { getMessages, localePath } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { loadCanonicalEntries } from '../../lib/loadEntries';
+import {
+  getPrevNext,
+  getRelatedEntries,
+  isEnIndexable,
+  loadCanonicalEntries,
+  truncateWord,
+} from '../../lib/loadEntries';
+import { analyzeMorphology, latinToPersoArabic } from '../../lib/turkmenScript';
 import type { DictEntry } from '../../lib/types';
 
 export function getStaticPaths() {
@@ -19,16 +26,48 @@ interface Props {
 const { entry } = Astro.props as Props;
 const locale = 'fa' as const;
 const t = getMessages(locale);
-const title = `${entry.tk} — معنی فارسی و انگلیسی`;
-const description = [entry.fa, entry.en].filter(Boolean).join(' — ').slice(0, 160);
+
+const persoArabic = latinToPersoArabic(entry.tk);
+const morph = analyzeMorphology(entry);
+const { prev, next } = getPrevNext(entry);
+const related = getRelatedEntries(entry, 8);
+const letterSlug = encodeURIComponent(entry.letter.normalize('NFC'));
+const encodedId = encodeURIComponent(entry.id);
+const enIndexable = isEnIndexable(entry);
+
+const title = `معنی ${entry.tk} به فارسی و انگلیسی`;
+const rawDesc = `معنی واژه ترکمنی «${entry.tk}» (${persoArabic}): ${entry.fa || ''}${entry.en ? ` | انگلیسی: ${entry.en}` : ''}. ${morph.posFa} با بررسی ساختاری و واژگان مرتبط در فرهنگ توپراق.`;
+const description = truncateWord(rawDesc, 158);
+const hasMultiSenses = (entry.senses?.length || 0) > 1;
 
 const termLd = {
   '@context': 'https://schema.org',
   '@type': 'DefinedTerm',
   name: entry.tk,
-  description: description,
-  inDefinedTermSet: 'https://topragh.ir/#dictionary',
-  url: `https://topragh.ir/w/${encodeURIComponent(entry.id)}/`,
+  alternateName: persoArabic,
+  description,
+  inDefinedTermSet: {
+    '@type': 'DefinedTermSet',
+    '@id': 'https://topragh.ir/#dictionary',
+    name: 'فرهنگ ترکمنی توپراق',
+  },
+  url: `https://topragh.ir/w/${encodedId}/`,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'توپراق', item: 'https://topragh.ir/' },
+    { '@type': 'ListItem', position: 2, name: 'مرور الفبایی', item: 'https://topragh.ir/browse/' },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: `حرف ${entry.letter.toUpperCase()}`,
+      item: `https://topragh.ir/browse/${letterSlug}/`,
+    },
+    { '@type': 'ListItem', position: 4, name: entry.tk, item: `https://topragh.ir/w/${encodedId}/` },
+  ],
 };
 ---
 
@@ -38,107 +77,107 @@ const termLd = {
   description={description}
   canonicalPath={`/w/${entry.id}/`}
   ogType="article"
-  jsonLd={termLd}
+  omitHreflang={!enIndexable}
+  jsonLd={[termLd, breadcrumbLd]}
 >
-  <article class="entry">
-    <p class="crumbs">
+  <article class="entry-page">
+    <nav class="crumbs" aria-label="breadcrumb">
       <a href={localePath(locale, '')}>{t.entry.back}</a>
-      {' · '}
+      <span aria-hidden="true"> / </span>
       <a href={localePath(locale, 'browse')}>{t.nav.browse}</a>
-    </p>
-    <h1 dir="ltr" lang="tk">{entry.tk}</h1>
-    <p class="entry-lead">
-      واژهٔ ترکمنی «<span dir="ltr" lang="tk">{entry.tk}</span>»
-      {entry.fa ? ` به فارسی «${entry.fa}»` : ''}
-      {entry.en ? ` و انگلیسی «${entry.en}»` : ''} در توپراق.
-    </p>
-    {
-      entry.fa && (
-        <p class="gloss gloss--fa" dir="rtl" lang="fa">
-          {entry.fa}
-        </p>
-      )
-    }
-    <p class="gloss gloss--en" dir="ltr" lang="en">{entry.en}</p>
-    {
-      entry.fa_status === 'mt_draft' && (
-        <p class="draft-note">{t.entry.draftNote}</p>
-      )
-    }
-    <h2>{t.entry.senses}</h2>
-    <ol class="senses">
+      <span aria-hidden="true"> / </span>
+      <a href={`/browse/${letterSlug}/`} dir="ltr">حرف {entry.letter.toUpperCase()}</a>
+      <span aria-hidden="true"> / </span>
+      <span dir="ltr" lang="tk">{entry.tk}</span>
+    </nav>
+
+    <header class="entry-head">
+      <h1 dir="ltr" lang="tk">{entry.tk}</h1>
+      <p class="entry-script" dir="rtl" lang="fa-Arab">
+        <span class="entry-script__label">خط فارسی-عربی ترکمنی:</span>
+        <strong>{persoArabic}</strong>
+      </p>
+    </header>
+
+    <section class="entry-card">
+      <div class="gloss-row">
+        <span class="gloss-label">معنی فارسی</span>
+        <p class="gloss gloss--fa" dir="rtl" lang="fa">{entry.fa || '—'}</p>
+      </div>
+      <div class="gloss-row">
+        <span class="gloss-label">معادل انگلیسی</span>
+        <p class="gloss gloss--en" dir="ltr" lang="en">{entry.en}</p>
+      </div>
       {
-        entry.senses.map((s) => (
-          <li>
-            {s.fa && (
-              <div dir="rtl" lang="fa">
-                {s.fa}
-              </div>
-            )}
-            <div dir="ltr" lang="en">
-              {s.en}
-            </div>
-          </li>
-        ))
+        hasMultiSenses && (
+          <div class="senses-block">
+            <h2>{t.entry.senses} ({entry.senses.length})</h2>
+            <ol class="senses">
+              {entry.senses.map((s) => (
+                <li>
+                  {s.fa && <div dir="rtl" lang="fa">{s.fa}</div>}
+                  <div class="sense-en" dir="ltr" lang="en">{s.en}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )
       }
-    </ol>
+      <div class="entry-meta-bar">
+        <span class="pill">{morph.posFa}</span>
+        <span class="pill">{morph.syllableCount} هجا</span>
+        {morph.isLoanword && <a class="pill pill--link" href="/loanwords/">وام‌واژه روسی</a>}
+        <a class="edit-link" href={localePath(locale, 'contribute')}>{t.entry.draftNote}</a>
+      </div>
+    </section>
+
+    <section class="entry-notes">
+      <h2>بررسی زبانی و ساختاری</h2>
+      <p>
+        واژهٔ ترکمنی <strong dir="ltr" lang="tk">{entry.tk}</strong>
+        (به خط فارسی-عربی ترکمنی: <strong>{persoArabic}</strong>)
+        با حرف <a href={`/browse/${letterSlug}/`} dir="ltr">{entry.letter.toUpperCase()}</a>
+        آغاز می‌شود و از نظر معنایی برابر با «{entry.fa}» در فارسی است.
+      </p>
+      <ul>
+        {morph.notesFa.map((n) => <li>{n}</li>)}
+      </ul>
+      <p class="helper-cta">
+        <a href="/converter/">تبدیل این واژه یا متن کامل در مبدل خط ترکمنی ←</a>
+      </p>
+    </section>
+
     {
-      entry.tags?.length > 0 && (
-        <p class="tags" dir="ltr">
-          {entry.tags.join(' · ')}
-        </p>
+      related.length > 0 && (
+        <section class="entry-related">
+          <h2>واژگان مرتبط و هم‌خانواده</h2>
+          <ul class="word-grid">
+            {related.map((r) => (
+              <li>
+                <a href={`/w/${encodeURIComponent(r.id)}/`}>
+                  <strong dir="ltr" lang="tk">{r.tk}</strong>
+                  <span>{r.fa || r.en}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )
     }
+
+    <nav class="entry-pager" aria-label="pagination">
+      {prev ? (
+        <a class="pager-link" href={`/w/${encodeURIComponent(prev.id)}/`}>
+          <small>→ واژه قبلی</small>
+          <span dir="ltr" lang="tk">{prev.tk}</span>
+        </a>
+      ) : <span />}
+      {next ? (
+        <a class="pager-link pager-link--next" href={`/w/${encodeURIComponent(next.id)}/`}>
+          <small>واژه بعدی ←</small>
+          <span dir="ltr" lang="tk">{next.tk}</span>
+        </a>
+      ) : <span />}
+    </nav>
   </article>
 </BaseLayout>
-
-<style>
-  .entry {
-    max-width: 42rem;
-    display: grid;
-    gap: 0.75rem;
-  }
-  .crumbs {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-  }
-  h1 {
-    margin: 0;
-    font-family: var(--font-en);
-    font-size: clamp(2rem, 4vw, 2.6rem);
-    color: var(--color-brand-deep);
-  }
-  .entry-lead {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.7;
-  }
-  .gloss {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-  .gloss--en {
-    color: var(--color-text-muted);
-    font-family: var(--font-en);
-  }
-  .draft-note {
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-  }
-  h2 {
-    margin: 0.75rem 0 0;
-    font-size: 1.1rem;
-  }
-  .senses {
-    margin: 0;
-    padding-inline-start: 1.25rem;
-    display: grid;
-    gap: 0.75rem;
-  }
-  .tags {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-  }
-</style>

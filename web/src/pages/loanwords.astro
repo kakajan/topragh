@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadCanonicalEntries } from '../lib/loadEntries';
+import { latinToPersoArabic } from '../lib/turkmenScript';
+
+const loans = loadCanonicalEntries().filter((e) => e.tags?.includes('russian_loanword'));
+const title = `وام‌واژه‌های روسی در زبان ترکمنی (${loans.length.toLocaleString('fa-IR')} واژه)`;
+const description = `فهرست کامل ${loans.length.toLocaleString('fa-IR')} وام‌واژه روسی رایج در زبان ترکمنی به همراه نگارش فارسی-عربی ترکمنی و معنی فارسی و انگلیسی.`;
+
+const collectionLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  url: 'https://topragh.ir/loanwords/',
+  isPartOf: { '@type': 'DefinedTermSet', '@id': 'https://topragh.ir/#dictionary' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'توپراق', item: 'https://topragh.ir/' },
+    { '@type': 'ListItem', position: 2, name: 'وام‌واژه‌های روسی', item: 'https://topragh.ir/loanwords/' },
+  ],
+};
+---
+
+<BaseLayout locale="fa" title={title} description={description} canonicalPath="/loanwords/" jsonLd={[collectionLd, breadcrumbLd]}>
+  <nav class="crumbs" aria-label="breadcrumb">
+    <a href="/">خانه</a>
+    <span aria-hidden="true"> / </span>
+    <span>وام‌واژه‌های روسی</span>
+  </nav>
+
+  <section class="page-hero">
+    <h1>وام‌واژه‌های روسی در زبان ترکمنی</h1>
+    <p>مجموعه {loans.length.toLocaleString('fa-IR')} واژه با ریشه روسی که در زبان ترکمنی معاصر به کار می‌روند.</p>
+  </section>
+
+  <ul class="hub-word-list">
+    {loans.map((e) => (
+      <li>
+        <a href={`/w/${encodeURIComponent(e.id)}/`}>
+          <div class="hub-word-list__head">
+            <strong dir="ltr" lang="tk">{e.tk}</strong>
+            <span class="hub-script" dir="rtl" lang="fa-Arab">{latinToPersoArabic(e.tk)}</span>
+          </div>
+          <span class="hub-fa" dir="rtl" lang="fa">{e.fa}</span>
+          <span class="hub-en" dir="ltr" lang="en">{e.en}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

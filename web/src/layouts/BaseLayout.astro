@@ -1,5 +1,4 @@
 ---
-import ThemeToggle from '../components/ThemeToggle.vue';
 import { getMessages, localePath, switchLocalePath, type Locale } from '../i18n';
 import { SITE } from '../lib/site';
 import '../styles/global.css';
@@ -10,6 +9,10 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   ogType?: string;
+  noindex?: boolean;
+  omitHreflang?: boolean;
+  prevPath?: string | null;
+  nextPath?: string | null;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -19,6 +22,10 @@ const {
   description,
   canonicalPath = Astro.url.pathname,
   ogType = 'website',
+  noindex = false,
+  omitHreflang = false,
+  prevPath = null,
+  nextPath = null,
   jsonLd,
 } = Astro.props;
 
@@ -26,30 +33,36 @@ const t = getMessages(locale);
 const desc = description ?? (locale === 'fa' ? SITE.descriptionFa : SITE.descriptionEn);
 const canonical = new URL(canonicalPath, SITE.url).toString();
 const altLocale = locale === 'fa' ? 'en' : 'fa';
-const altPath = switchLocalePath(locale, canonicalPath);
-const altUrl = new URL(altPath, SITE.url).toString();
+const altPathRaw = switchLocalePath(locale, canonicalPath);
+const altUrlObj = new URL(altPathRaw, SITE.url);
+const altUrl = altUrlObj.toString();
+const altHref = altUrlObj.pathname;
 const faUrl = locale === 'fa' ? canonical : altUrl;
 const enUrl = locale === 'en' ? canonical : altUrl;
-const pageTitle = `${title} | ${locale === 'fa' ? SITE.nameFa : SITE.nameEn}`;
+const pageTitle = title.includes(SITE.nameFa) || title.includes(SITE.nameEn)
+  ? title
+  : `${title} | ${locale === 'fa' ? SITE.nameFa : SITE.nameEn}`;
 
 const orgLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': `${SITE.url}/#organization`,
   name: 'Aytronic',
   url: SITE.aytronic,
-  sameAs: [SITE.githubOrg, SITE.githubRepo],
+  sameAs: [SITE.aytronic, SITE.aytronicCom, SITE.githubOrg, SITE.githubRepo],
 };
 
 const websiteLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
   name: locale === 'fa' ? SITE.nameFa : SITE.nameEn,
   url: SITE.url,
   inLanguage: [locale === 'fa' ? 'fa-IR' : 'en'],
-  publisher: { '@type': 'Organization', name: 'Aytronic', url: SITE.aytronic },
+  publisher: { '@id': `${SITE.url}/#organization` },
   potentialAction: {
     '@type': 'SearchAction',
-    target: `${SITE.url}/?q={search_term_string}`,
+    target: `${SITE.url}${locale === 'en' ? '/en' : ''}/?q={search_term_string}`,
     'query-input': 'required name=search_term_string',
   },
 };
@@ -59,14 +72,15 @@ const schemas = [orgLd, websiteLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd 
 const nav = [
   { href: localePath(locale, ''), label: t.nav.search, key: 'search' },
   { href: localePath(locale, 'browse'), label: t.nav.browse, key: 'browse' },
+  { href: localePath(locale, 'alphabet'), label: t.nav.alphabet, key: 'alphabet' },
+  { href: localePath(locale, 'converter'), label: t.nav.converter, key: 'converter' },
+  { href: localePath(locale, 'phrases'), label: t.nav.phrases, key: 'phrases' },
   { href: localePath(locale, 'about'), label: t.nav.about, key: 'about' },
-  { href: localePath(locale, 'contribute'), label: t.nav.contribute, key: 'contribute' },
 ];
 
 function isCurrent(href: string, key: string) {
   const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   const h = href.replace(/\/$/, '') || '/';
-  // Search is the locale root (`/` or `/en`); prefix match would mark every page active.
   if (key === 'search') return path === h;
   return path === h || path.startsWith(h + '/');
 }
@@ -77,13 +91,19 @@ function isCurrent(href: string, key: string) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="fa" href={faUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="x-default" href={faUrl} />
+    {prevPath && <link rel="prev" href={new URL(prevPath, SITE.url).toString()} />}
+    {nextPath && <link rel="next" href={new URL(nextPath, SITE.url).toString()} />}
+    {!omitHreflang && !noindex && (
+      <>
+        <link rel="alternate" hreflang="fa" href={faUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={faUrl} />
+      </>
+    )}
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Topragh" />
     <meta property="og:title" content={pageTitle} />
@@ -92,18 +112,17 @@ function isCurrent(href: string, key: string) {
     <meta property="og:locale" content={locale === 'fa' ? 'fa_IR' : 'en_US'} />
     <meta property="og:locale:alternate" content={locale === 'fa' ? 'en_US' : 'fa_IR'} />
     <meta property="og:image" content={new URL('/og.png', SITE.url).toString()} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Topragh — Turkmen Persian English Dictionary" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={new URL('/og.png', SITE.url).toString()} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#2B6A58" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
     {
       schemas.map((s) => (
         <script is:inline type="application/ld+json" set:html={JSON.stringify(s)} />
@@ -125,13 +144,6 @@ function isCurrent(href: string, key: string) {
     </script>
   </head>
   <body>
-    <script is:inline>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
-        });
-      }
-    </script>
     <div class="site-shell">
       <header class="site-header">
         <div class="site-header__inner">
@@ -149,15 +161,21 @@ function isCurrent(href: string, key: string) {
             }
           </nav>
           <div class="header-actions">
-            <a class="lang-switch" href={altPath} hreflang={altLocale}>
+            <a class="lang-switch" href={altHref} hreflang={altLocale}>
               {locale === 'fa' ? t.langSwitch.en : t.langSwitch.fa}
             </a>
-            <ThemeToggle
-              client:load
-              label={t.theme.toggle}
-              lightLabel={t.theme.light}
-              darkLabel={t.theme.dark}
-            />
+            <button
+              id="theme-toggle"
+              type="button"
+              class="theme-toggle"
+              aria-label={t.theme.toggle}
+              title={t.theme.toggle}
+              data-light={t.theme.light}
+              data-dark={t.theme.dark}
+            >
+              <span class="theme-toggle__sun" aria-hidden="true">☀</span>
+              <span class="theme-toggle__moon" aria-hidden="true">☾</span>
+            </button>
           </div>
         </div>
       </header>
@@ -169,16 +187,37 @@ function isCurrent(href: string, key: string) {
       <footer class="site-footer">
         <div class="site-footer__inner">
           <p>
-            {t.footer.developedBy}
-            {' '}
+            {t.footer.developedBy}{' '}
             <a href={SITE.aytronic} rel="noopener noreferrer" target="_blank">{t.footer.aytronic}</a>
           </p>
           <div class="site-footer__links">
+            <a href={localePath(locale, 'browse')}>{t.nav.browse}</a>
+            <a href={localePath(locale, 'alphabet')}>{t.nav.alphabet}</a>
+            <a href={localePath(locale, 'converter')}>{t.nav.converter}</a>
+            <a href={localePath(locale, 'phrases')}>{t.nav.phrases}</a>
+            <a href={localePath(locale, 'loanwords')}>{t.nav.loanwords}</a>
             <a href={localePath(locale, 'about')}>{t.nav.about}</a>
             <a href={localePath(locale, 'contribute')}>{t.nav.contribute}</a>
           </div>
         </div>
       </footer>
     </div>
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem('topragh-theme', next); } catch (_) {}
+          });
+        }
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+          });
+        }
+      })();
+    </script>
   </body>
 </html>

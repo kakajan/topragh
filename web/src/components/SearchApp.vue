@@ -36,10 +36,13 @@ async function loadIndex() {
     const res = await fetch('/data/search-index.json');
     if (!res.ok) throw new Error(`index ${res.status}`);
     const json = await res.json();
-    mini = MiniSearch.loadJSON(JSON.stringify(json), {
+    mini = MiniSearch.loadJS(json, {
       fields: ['tk', 'tkFold', 'en', 'fa'],
       storeFields: ['tk', 'en', 'fa', 'letter'],
     });
+    if (query.value.trim()) {
+      runSearch(query.value);
+    }
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'index error';
   } finally {
@@ -77,7 +80,16 @@ watch(query, (q) => {
   timer = setTimeout(() => runSearch(q), 140);
 });
 
-onMounted(loadIndex);
+onMounted(() => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('q');
+    if (initial && initial.trim()) {
+      query.value = initial.trim();
+    }
+  } catch {}
+  loadIndex();
+});
 </script>
 
 <template>

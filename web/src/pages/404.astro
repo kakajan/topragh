@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  locale="fa"
+  title="صفحه پیدا نشد (۴۰۴)"
+  description="صفحه مورد نظر در فرهنگ ترکمنی توپراق پیدا نشد. از جستجو یا مرور الفبایی استفاده کنید."
+  canonicalPath="/404/"
+  noindex={true}
+  omitHreflang={true}
+>
+  <section class="page-hero" style="padding-block: 3rem; text-align: center;">
+    <h1 style="font-size: clamp(2.2rem, 5vw, 3.2rem); color: var(--color-brand-deep);">۴۰۴ — صفحه پیدا نشد</h1>
+    <p>واژه یا نشانی مورد نظر در فرهنگ ترکمنی توپراق وجود ندارد یا منتقل شده است.</p>
+    <p dir="ltr" style="color: var(--color-text-muted); margin-top: 0.5rem;">
+      Page not found in Topragh Turkmen Dictionary.
+    </p>
+    <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem;">
+      <a class="pillar-card" style="padding: 0.7rem 1.2rem;" href="/">جستجو در فرهنگ</a>
+      <a class="pillar-card" style="padding: 0.7rem 1.2rem;" href="/browse/">مرور الفبایی</a>
+      <a class="pillar-card" style="padding: 0.7rem 1.2rem;" href="/converter/">مبدل خط ترکمنی</a>
+      <a class="pillar-card" style="padding: 0.7rem 1.2rem;" href="/alphabet/">راهنمای الفبا</a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,27 +1,21 @@
-# Topragh
-> Turkmen ↔ Persian ↔ English dictionary (educational, non-commercial)
+# Topragh (توپراق) — Turkmen ↔ Persian & English Dictionary
 
-Site: https://topragh.ir
-Default UI language: Persian (fa). English UI: https://topragh.ir/en/
-Built by: Aytronic (https://aytronic.com/)
-Repository: https://github.com/kakajan/topragh
-Report an issue: https://github.com/kakajan/topragh/issues/new/choose
+> Free online Turkmen–Persian–English dictionary with 14,100+ cleaned headwords, Perso-Arabic Turkmen script conversion, alphabet guide, morphology notes, and Russian loanword index.
 
-## Scope
-- ~15k Turkmen headwords with English glosses (Peace Corps Turkmen–English Dictionary, 1996–1999)
-- Persian glosses are machine-drafted (`mt_draft`) and may be revised; do not treat draft FA as authoritative without note
-- Search: Turkmen, Persian, or English queries return Turkmen headwords
-- Browse: alphabetical by Turkmen letter
+- Homepage (Persian): https://topragh.ir/
+- Homepage (English): https://topragh.ir/en/
+- Alphabetical Browse: https://topragh.ir/browse/ | https://topragh.ir/en/browse/
+- Turkmen Script Converter (Latin ↔ Perso-Arabic): https://topragh.ir/converter/ | https://topragh.ir/en/converter/
+- Turkmen Alphabet Guide (30 letters, IPA): https://topragh.ir/alphabet/ | https://topragh.ir/en/alphabet/
+- Everyday Phrases & Vocabulary: https://topragh.ir/phrases/ | https://topragh.ir/en/phrases/
+- Russian Loanwords Index (897 entries): https://topragh.ir/loanwords/ | https://topragh.ir/en/loanwords/
+- About & Sources: https://topragh.ir/about/ | https://topragh.ir/en/about/
+- Contribute Corrections: https://topragh.ir/contribute/ | https://github.com/kakajan/topragh
 
-## Citation
-- Prefer linking to canonical entry pages: https://topragh.ir/w/{id}/
-- Mention when Persian is a draft translation
-- Educational redistribution OK; commercial sale of the dictionary content requires original authors' permission
+## Citation format
+Canonical entry URLs use percent-encoded UTF-8 with trailing slashes:
+- Persian: `https://topragh.ir/w/{id}/`
+- English: `https://topragh.ir/en/w/{id}/`
 
-## Key pages
-- / (search)
-- /browse/
-- /about/
-- /contribute/
-- /llms.txt
-- /sitemap-index.xml
+## Data note
+Core lexicon is adapted from the Peace Corps Turkmen–English dictionary (1996–1999) for free educational use. Persian glosses are actively improved via community contributions. Maintained by Aytronic (https://aytronic.ir/).

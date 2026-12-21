@@ -1,14 +1,18 @@
-/* Topragh lightweight offline cache */
-const CACHE = 'topragh-v2';
-const PRECACHE = ['/', '/browse/', '/data/search-index.json', '/data/letters.json', '/manifest.webmanifest'];
+/* Topragh lightweight offline cache (no bulky search-index precache on first visit) */
+const CACHE = 'topragh-v3';
+const PRECACHE = ['/', '/browse/', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -18,7 +22,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/data/')) {
+  if (url.pathname.startsWith('/data/') || url.pathname.startsWith('/fonts/')) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
         const cached = await cache.match(request);
@@ -28,8 +32,7 @@ self.addEventListener('fetch', (event) => {
             return res;
           })
           .catch(() => cached);
-        if (cached) return cached;
-        return network;
+        return cached || network;
       }),
     );
     return;

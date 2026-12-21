@@ -1,7 +1,14 @@
 ---
 import { getMessages, localePath } from '../../../i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { loadCanonicalEntries } from '../../../lib/loadEntries';
+import {
+  getPrevNext,
+  getRelatedEntries,
+  isEnIndexable,
+  loadCanonicalEntries,
+  truncateWord,
+} from '../../../lib/loadEntries';
+import { analyzeMorphology, latinToPersoArabic } from '../../../lib/turkmenScript';
 import type { DictEntry } from '../../../lib/types';
 
 export function getStaticPaths() {
@@ -19,16 +26,48 @@ interface Props {
 const { entry } = Astro.props as Props;
 const locale = 'en' as const;
 const t = getMessages(locale);
-const title = `${entry.tk} — Persian & English meaning`;
-const description = [entry.en, entry.fa].filter(Boolean).join(' — ').slice(0, 160);
+
+const persoArabic = latinToPersoArabic(entry.tk);
+const morph = analyzeMorphology(entry);
+const { prev, next } = getPrevNext(entry);
+const related = getRelatedEntries(entry, 8);
+const letterSlug = encodeURIComponent(entry.letter.normalize('NFC'));
+const encodedId = encodeURIComponent(entry.id);
+const indexable = isEnIndexable(entry);
+
+const title = `${entry.tk} meaning in English & Persian`;
+const rawDesc = `Turkmen word "${entry.tk}" (${persoArabic}) means "${entry.en}" in English${entry.fa ? ` and "${entry.fa}" in Persian` : ''}. ${morph.posEn}, script conversion & related words.`;
+const description = truncateWord(rawDesc, 158);
+const hasMultiSenses = (entry.senses?.length || 0) > 1;
 
 const termLd = {
   '@context': 'https://schema.org',
   '@type': 'DefinedTerm',
   name: entry.tk,
-  description: description,
-  inDefinedTermSet: 'https://topragh.ir/#dictionary',
-  url: `https://topragh.ir/en/w/${encodeURIComponent(entry.id)}/`,
+  alternateName: persoArabic,
+  description,
+  inDefinedTermSet: {
+    '@type': 'DefinedTermSet',
+    '@id': 'https://topragh.ir/#dictionary',
+    name: 'Topragh Turkmen Dictionary',
+  },
+  url: `https://topragh.ir/en/w/${encodedId}/`,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Topragh', item: 'https://topragh.ir/en/' },
+    { '@type': 'ListItem', position: 2, name: 'Browse', item: 'https://topragh.ir/en/browse/' },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: `Letter ${entry.letter.toUpperCase()}`,
+      item: `https://topragh.ir/en/browse/${letterSlug}/`,
+    },
+    { '@type': 'ListItem', position: 4, name: entry.tk, item: `https://topragh.ir/en/w/${encodedId}/` },
+  ],
 };
 ---
 
@@ -38,96 +77,107 @@ const termLd = {
   description={description}
   canonicalPath={`/en/w/${entry.id}/`}
   ogType="article"
-  jsonLd={termLd}
+  noindex={!indexable}
+  omitHreflang={!indexable}
+  jsonLd={[termLd, breadcrumbLd]}
 >
-  <article class="entry">
-    <p class="crumbs">
+  <article class="entry-page">
+    <nav class="crumbs" aria-label="breadcrumb">
       <a href={localePath(locale, '')}>{t.entry.back}</a>
-      {' · '}
+      <span aria-hidden="true"> / </span>
       <a href={localePath(locale, 'browse')}>{t.nav.browse}</a>
-    </p>
-    <h1 dir="ltr" lang="tk">{entry.tk}</h1>
-    <p class="entry-lead">
-      Turkmen word <span dir="ltr" lang="tk">{entry.tk}</span>
-      {entry.en ? ` — English: ${entry.en}` : ''}
-      {entry.fa ? ` — Persian: ${entry.fa}` : ''}.
-    </p>
-    <p class="gloss gloss--en" dir="ltr" lang="en">{entry.en}</p>
-    {
-      entry.fa && (
-        <p class="gloss gloss--fa" dir="rtl" lang="fa">
-          {entry.fa}
-        </p>
-      )
-    }
-    {
-      entry.fa_status === 'mt_draft' && (
-        <p class="draft-note">{t.entry.draftNote}</p>
-      )
-    }
-    <h2>{t.entry.senses}</h2>
-    <ol class="senses">
+      <span aria-hidden="true"> / </span>
+      <a href={`/en/browse/${letterSlug}/`}>Letter {entry.letter.toUpperCase()}</a>
+      <span aria-hidden="true"> / </span>
+      <span lang="tk">{entry.tk}</span>
+    </nav>
+
+    <header class="entry-head">
+      <h1 dir="ltr" lang="tk">{entry.tk}</h1>
+      <p class="entry-script">
+        <span class="entry-script__label">Perso-Arabic Turkmen script:</span>
+        <strong dir="rtl" lang="fa-Arab">{persoArabic}</strong>
+      </p>
+    </header>
+
+    <section class="entry-card">
+      <div class="gloss-row">
+        <span class="gloss-label">English meaning</span>
+        <p class="gloss gloss--en" dir="ltr" lang="en">{entry.en}</p>
+      </div>
+      <div class="gloss-row">
+        <span class="gloss-label">Persian meaning</span>
+        <p class="gloss gloss--fa" dir="rtl" lang="fa">{entry.fa || '—'}</p>
+      </div>
       {
-        entry.senses.map((s) => (
-          <li>
-            <div dir="ltr" lang="en">
-              {s.en}
-            </div>
-            {s.fa && (
-              <div dir="rtl" lang="fa">
-                {s.fa}
-              </div>
-            )}
-          </li>
-        ))
+        hasMultiSenses && (
+          <div class="senses-block">
+            <h2>{t.entry.senses} ({entry.senses.length})</h2>
+            <ol class="senses">
+              {entry.senses.map((s) => (
+                <li>
+                  <div class="sense-en" dir="ltr" lang="en">{s.en}</div>
+                  {s.fa && <div dir="rtl" lang="fa">{s.fa}</div>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )
       }
-    </ol>
+      <div class="entry-meta-bar">
+        <span class="pill">{morph.posEn}</span>
+        <span class="pill">{morph.syllableCount} {morph.syllableCount === 1 ? 'syllable' : 'syllables'}</span>
+        {morph.isLoanword && <a class="pill pill--link" href="/en/loanwords/">Russian loanword</a>}
+        <a class="edit-link" href={localePath(locale, 'contribute')}>{t.entry.draftNote}</a>
+      </div>
+    </section>
+
+    <section class="entry-notes">
+      <h2>Linguistic notes</h2>
+      <p>
+        The Turkmen entry <strong lang="tk">{entry.tk}</strong>
+        (Perso-Arabic script: <strong dir="rtl" lang="fa-Arab">{persoArabic}</strong>)
+        is indexed under <a href={`/en/browse/${letterSlug}/`}>letter {entry.letter.toUpperCase()}</a>.
+      </p>
+      <ul>
+        {morph.notesEn.map((n) => <li>{n}</li>)}
+      </ul>
+      <p class="helper-cta">
+        <a href="/en/converter/">Convert Turkmen Latin ↔ Perso-Arabic script →</a>
+      </p>
+    </section>
+
+    {
+      related.length > 0 && (
+        <section class="entry-related">
+          <h2>Related Turkmen words</h2>
+          <ul class="word-grid">
+            {related.map((r) => (
+              <li>
+                <a href={`/en/w/${encodeURIComponent(r.id)}/`}>
+                  <strong lang="tk">{r.tk}</strong>
+                  <span>{r.en || r.fa}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <nav class="entry-pager" aria-label="pagination">
+      {prev ? (
+        <a class="pager-link" href={`/en/w/${encodeURIComponent(prev.id)}/`}>
+          <small>← Previous</small>
+          <span lang="tk">{prev.tk}</span>
+        </a>
+      ) : <span />}
+      {next ? (
+        <a class="pager-link pager-link--next" href={`/en/w/${encodeURIComponent(next.id)}/`}>
+          <small>Next →</small>
+          <span lang="tk">{next.tk}</span>
+        </a>
+      ) : <span />}
+    </nav>
   </article>
 </BaseLayout>
-
-<style>
-  .entry {
-    max-width: 42rem;
-    display: grid;
-    gap: 0.75rem;
-  }
-  .crumbs {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-  }
-  h1 {
-    margin: 0;
-    font-family: var(--font-en);
-    font-size: clamp(2rem, 4vw, 2.6rem);
-    color: var(--color-brand-deep);
-  }
-  .entry-lead {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.7;
-  }
-  .gloss {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-  .gloss--en {
-    color: var(--color-text-muted);
-    font-family: var(--font-en);
-  }
-  .draft-note {
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-  }
-  h2 {
-    margin: 0.75rem 0 0;
-    font-size: 1.1rem;
-  }
-  .senses {
-    margin: 0;
-    padding-inline-start: 1.25rem;
-    display: grid;
-    gap: 0.75rem;
-  }
-</style>

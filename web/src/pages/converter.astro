@@ -1,0 +1,70 @@
+---
+import ScriptConverter from '../components/ScriptConverter.vue';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TURKMEN_ALPHABET } from '../lib/turkmenScript';
+
+const title = 'مبدل خط ترکمنی (لاتین به فارسی و برعکس)';
+const description =
+  'ابزار آنلاین و رایگان تبدیل متن ترکمنی بین الفبای لاتین ترکمنستان و خط فارسی-عربی ترکمن‌صحرا به همراه جدول تطبیق حروف.';
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'مبدل خط ترکمنی توپراق',
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'All',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'IRR' },
+  url: 'https://topragh.ir/converter/',
+  description,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'توپراق', item: 'https://topragh.ir/' },
+    { '@type': 'ListItem', position: 2, name: 'مبدل خط ترکمنی', item: 'https://topragh.ir/converter/' },
+  ],
+};
+---
+
+<BaseLayout locale="fa" title={title} description={description} canonicalPath="/converter/" jsonLd={[appLd, breadcrumbLd]}>
+  <nav class="crumbs" aria-label="breadcrumb">
+    <a href="/">خانه</a>
+    <span aria-hidden="true"> / </span>
+    <span>مبدل خط ترکمنی</span>
+  </nav>
+
+  <section class="page-hero">
+    <h1>مبدل خط ترکمنی (لاتین ↔ فارسی-عربی)</h1>
+    <p>متن ترکمنی را به خط لاتین بنویسید تا فوراً به خط فارسی-عربی ترکمنی تبدیل شود و برعکس.</p>
+  </section>
+
+  <ScriptConverter client:load locale="fa" />
+
+  <section class="home-section">
+    <h2>جدول تطبیق حروف ترکمنی</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>لاتین</th>
+            <th>معادل فارسی-عربی</th>
+            <th>تلفظ (IPA)</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TURKMEN_ALPHABET.map((row) => (
+            <tr>
+              <td dir="ltr"><strong>{row.upper} {row.letter}</strong></td>
+              <td>{row.fa}</td>
+              <td dir="ltr">{row.ipa}</td>
+              <td dir="ltr"><a href={`/browse/${encodeURIComponent(row.letter)}/`}>{row.example}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

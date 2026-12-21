@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadCanonicalEntries } from '../../lib/loadEntries';
+import { latinToPersoArabic } from '../../lib/turkmenScript';
+
+const byId = new Map(loadCanonicalEntries().map((e) => [e.id, e]));
+
+const groups = [
+  {
+    title: 'Greetings & everyday phrases',
+    items: [
+      { tk: 'Salam', en: 'Hello / Hi', fa: 'سلام', id: 'salam' },
+      { tk: 'Sag bol', en: 'Thank you', fa: 'ممنون / سپاس', id: 'sag-bol' },
+      { tk: 'Hoş geldiňiz', en: 'Welcome', fa: 'خوش آمدید', id: 'hoş-gelmek' },
+      { tk: 'Ertiriňiz haýyrly bolsun', en: 'Good morning', fa: 'صبح بخیر', id: 'ertir' },
+      { tk: 'Agşamyňyz haýyrly bolsun', en: 'Good evening', fa: 'عصر/شب بخیر', id: 'agşam' },
+      { tk: 'Bagytly bol', en: 'Be happy', fa: 'خوشبخت باشی', id: 'bagt' },
+    ],
+  },
+  {
+    title: 'Family & people',
+    items: [
+      { tk: 'ata', en: 'father / grandfather', fa: 'پدر / پدربزرگ', id: 'ata' },
+      { tk: 'ene', en: 'mother / grandmother', fa: 'مادر / مادربزرگ', id: 'ene' },
+      { tk: 'dost', en: 'friend', fa: 'دوست', id: 'dost' },
+      { tk: 'aga', en: 'older brother', fa: 'برادر بزرگ‌تر', id: 'aga' },
+      { tk: 'uýa', en: 'younger sister', fa: 'خواهر کوچک‌تر', id: 'uýa' },
+      { tk: 'ogul', en: 'son / boy', fa: 'پسر', id: 'ogul' },
+    ],
+  },
+  {
+    title: 'Food, home & nature',
+    items: [
+      { tk: 'suw', en: 'water', fa: 'آب', id: 'suw' },
+      { tk: 'çörek', en: 'bread', fa: 'نان', id: 'çörek' },
+      { tk: 'çaý', en: 'tea', fa: 'چای', id: 'çaý' },
+      { tk: 'öý', en: 'house / home', fa: 'خانه', id: 'öý' },
+      { tk: 'gün', en: 'day / sun', fa: 'روز / خورشید', id: 'gün' },
+      { tk: 'aý', en: 'moon / month', fa: 'ماه', id: 'aý' },
+      { tk: 'toprak', en: 'soil / land', fa: 'خاک / سرزمین', id: 'toprak' },
+      { tk: 'jahan', en: 'world', fa: 'جهان', id: 'jahan' },
+    ],
+  },
+  {
+    title: 'Education & common words',
+    items: [
+      { tk: 'kitap', en: 'book', fa: 'کتاب', id: 'kitap' },
+      { tk: 'mekdep', en: 'school', fa: 'مدرسه', id: 'mekdep' },
+      { tk: 'sapak', en: 'lesson / thread', fa: 'درس / نخ', id: 'sapak' },
+      { tk: 'parta', en: 'desk', fa: 'میز مدرسه', id: 'parta' },
+      { tk: 'jem', en: 'sum / total', fa: 'جمع / مجموع', id: 'jem' },
+      { tk: 'ses', en: 'sound / voice', fa: 'صدا', id: 'ses' },
+      { tk: 'sessiz', en: 'silent / quiet', fa: 'بی‌صدا / ساکت', id: 'sessiz' },
+      { tk: 'delil', en: 'proof / evidence', fa: 'دلیل / مدرک', id: 'delil' },
+    ],
+  },
+];
+
+const title = 'Everyday Turkmen Phrases & Core Vocabulary';
+const description =
+  'Categorized essential Turkmen phrases and vocabulary covering greetings, family, food, nature, and school with Perso-Arabic script, English, and Persian meanings.';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Topragh', item: 'https://topragh.ir/en/' },
+    { '@type': 'ListItem', position: 2, name: 'Phrases', item: 'https://topragh.ir/en/phrases/' },
+  ],
+};
+---
+
+<BaseLayout locale="en" title={title} description={description} canonicalPath="/en/phrases/" jsonLd={breadcrumbLd}>
+  <nav class="crumbs" aria-label="breadcrumb">
+    <a href="/en/">Home</a>
+    <span aria-hidden="true"> / </span>
+    <span>Everyday Phrases</span>
+  </nav>
+
+  <section class="page-hero">
+    <h1>Everyday Turkmen Phrases &amp; Vocabulary</h1>
+    <p>Core Turkmen words and greetings with Latin orthography, Perso-Arabic script, English, and Persian meanings.</p>
+  </section>
+
+  {groups.map((g) => (
+    <section class="home-section">
+      <h2>{g.title}</h2>
+      <ul class="hub-word-list">
+        {g.items.map((item) => {
+          const entry = byId.get(item.id);
+          const content = (
+            <>
+              <div class="hub-word-list__head">
+                <strong lang="tk">{item.tk}</strong>
+                <span class="hub-script" dir="rtl" lang="fa-Arab">{latinToPersoArabic(item.tk)}</span>
+              </div>
+              <span class="hub-en" dir="ltr" lang="en">{item.en}</span>
+              <span class="hub-fa" dir="rtl" lang="fa">{item.fa}</span>
+            </>
+          );
+          return (
+            <li>
+              {entry ? (
+                <a href={`/en/w/${encodeURIComponent(entry.id)}/`}>{content}</a>
+              ) : (
+                <div class="hub-word-static">{content}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>

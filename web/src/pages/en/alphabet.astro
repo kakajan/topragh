@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getEntriesByLetter } from '../../lib/loadEntries';
+import { latinToPersoArabic, TURKMEN_ALPHABET } from '../../lib/turkmenScript';
+
+const byLetter = getEntriesByLetter();
+const title = 'Turkmen Alphabet Guide (30 Letters, IPA & Perso-Arabic)';
+const description =
+  'Complete guide to the 30-letter modern Turkmen Latin alphabet with IPA pronunciation, Iranian Turkmen Perso-Arabic equivalents, vowel harmony rules, and dictionary links.';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How many letters are in the Turkmen alphabet?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The official Turkmen Latin alphabet has 30 letters: 9 vowels (a, ä, e, i, o, ö, u, ü, y) and 21 consonants.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What is the difference between y and ý in Turkmen?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'In Turkmen Latin orthography, y is the close back unrounded vowel /ɯ/ (like Turkish ı), whereas ý is the consonant /j/ (like English y in yes).',
+      },
+    },
+  ],
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Topragh', item: 'https://topragh.ir/en/' },
+    { '@type': 'ListItem', position: 2, name: 'Turkmen Alphabet', item: 'https://topragh.ir/en/alphabet/' },
+  ],
+};
+---
+
+<BaseLayout locale="en" title={title} description={description} canonicalPath="/en/alphabet/" jsonLd={[faqLd, breadcrumbLd]}>
+  <nav class="crumbs" aria-label="breadcrumb">
+    <a href="/en/">Home</a>
+    <span aria-hidden="true"> / </span>
+    <span>Alphabet Guide</span>
+  </nav>
+
+  <section class="page-hero">
+    <h1>Turkmen Alphabet Guide</h1>
+    <p>The modern Turkmen Latin alphabet consists of 30 letters (9 vowels and 21 consonants), shown here with Perso-Arabic equivalents and IPA pronunciation.</p>
+  </section>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Letter</th>
+          <th>Perso-Arabic</th>
+          <th>IPA</th>
+          <th>Example</th>
+          <th>Entries</th>
+        </tr>
+      </thead>
+      <tbody>
+        {TURKMEN_ALPHABET.map((item) => {
+          const list = byLetter.get(item.letter) || [];
+          const found = list.find((e) => e.id === item.example) || list[0];
+          return (
+            <tr>
+              <td><strong>{item.upper} {item.letter}</strong></td>
+              <td dir="rtl">{item.fa}</td>
+              <td>{item.ipa}</td>
+              <td>
+                {found ? (
+                  <a href={`/en/w/${encodeURIComponent(found.id)}/`}>
+                    <strong lang="tk">{found.tk}</strong> ({latinToPersoArabic(found.tk)}) — {found.en}
+                  </a>
+                ) : item.example}
+              </td>
+              <td>
+                {list.length > 0 ? (
+                  <a href={`/en/browse/${encodeURIComponent(item.letter)}/`}>{list.length} words</a>
+                ) : '—'}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="home-section">
+    <h2>Turkmen vowel harmony</h2>
+    <p>
+      Turkmen divides its 9 vowels into <strong>back vowels</strong> (<code>a, o, u, y</code>) and
+      <strong>front vowels</strong> (<code>ä, e, i, ö, ü</code>). Native suffixes harmonize with the stem,
+      such as infinitive <code>-mak / -mek</code>, plural <code>-lar / -ler</code>, and abstract noun
+      <code>-lyk / -lik</code>.
+    </p>
+    <p class="helper-cta">
+      <a href="/en/converter/">Try the Turkmen Latin ↔ Perso-Arabic Script Converter →</a>
+    </p>
+  </section>
+</BaseLayout>

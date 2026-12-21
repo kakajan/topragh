@@ -1,14 +1,12 @@
-# Example nginx for standalone topragh.ir Virtualmin vhost (not under hesabdaram).
-#
-# Do NOT add `location = /index.html { return 301 /; }` (or a regex that
-# redirects */index.html). nginx serves `/` by internally rewriting to
-# `/index.html`, so those locations become an infinite 301 loop and Google
-# drops the whole site from Search.
+# Topragh vhost — standalone Virtualmin SSL/PHP paths preserved.
+# Requires /etc/nginx/conf.d/topragh-redirects.conf (redirects.map + gone.map in http {} context).
 
 server {
     listen 80;
     listen [::]:80;
-    server_name topragh.ir www.topragh.ir;
+    listen 45.90.73.12:80;
+    server_name topragh.ir www.topragh.ir mail.topragh.ir webmail.topragh.ir admin.topragh.ir autoconfig.topragh.ir autodiscover.topragh.ir;
+    include /etc/nginx/hesabdaram-waf.conf;
     location ^~ /.well-known/acme-challenge/ {
         root /home/topragh/public_html;
         default_type text/plain;
@@ -16,15 +14,21 @@ server {
     location / {
         return 301 https://topragh.ir$request_uri;
     }
+    ssl_certificate /etc/ssl/virtualmin/17844295133964191/ssl.combined;
+    ssl_certificate_key /etc/ssl/virtualmin/17844295133964191/ssl.key;
+    rewrite ^\Q/mail/config-v1.1.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
+    rewrite ^\Q/.well-known/autoconfig/mail/config-v1.1.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
+    rewrite ^\Q/AutoDiscover/AutoDiscover.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
+    rewrite ^\Q/Autodiscover/Autodiscover.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
+    rewrite ^\Q/autodiscover/autodiscover.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
 }
 
 server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
+    listen 45.90.73.12:443 ssl http2;
     server_name www.topragh.ir;
-
-    # Virtualmin typically injects ssl_certificate paths here too.
-    # Never serve the www hostname: it is a duplicate of the apex hostname.
+    include /etc/nginx/hesabdaram-waf.conf;
+    ssl_certificate /etc/ssl/virtualmin/17844295133964191/ssl.combined;
+    ssl_certificate_key /etc/ssl/virtualmin/17844295133964191/ssl.key;
     location ^~ /.well-known/acme-challenge/ {
         root /home/topragh/public_html;
         default_type text/plain;
@@ -35,31 +39,87 @@ server {
 }
 
 server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
-    server_name topragh.ir;
-
-    # Virtualmin typically injects ssl_certificate paths here
+    server_name topragh.ir mail.topragh.ir webmail.topragh.ir admin.topragh.ir autoconfig.topragh.ir autodiscover.topragh.ir;
+    include /etc/nginx/hesabdaram-waf.conf;
     root /home/topragh/public_html;
     index index.html;
     charset utf-8;
+    access_log /var/log/virtualmin/topragh.ir_access_log;
+    error_log /var/log/virtualmin/topragh.ir_error_log;
+
+    fastcgi_param GATEWAY_INTERFACE CGI/1.1;
+    fastcgi_param SERVER_SOFTWARE nginx;
+    fastcgi_param QUERY_STRING $query_string;
+    fastcgi_param REQUEST_METHOD $request_method;
+    fastcgi_param CONTENT_TYPE $content_type;
+    fastcgi_param CONTENT_LENGTH $content_length;
+    fastcgi_param SCRIPT_FILENAME "/home/topragh/public_html$fastcgi_script_name";
+    fastcgi_param SCRIPT_NAME $fastcgi_script_name;
+    fastcgi_param REQUEST_URI $request_uri;
+    fastcgi_param DOCUMENT_URI $document_uri;
+    fastcgi_param DOCUMENT_ROOT /home/topragh/public_html;
+    fastcgi_param SERVER_PROTOCOL $server_protocol;
+    fastcgi_param REMOTE_ADDR $remote_addr;
+    fastcgi_param REMOTE_PORT $remote_port;
+    fastcgi_param SERVER_ADDR $server_addr;
+    fastcgi_param SERVER_PORT $server_port;
+    fastcgi_param SERVER_NAME $server_name;
+    fastcgi_param PATH_INFO $fastcgi_path_info;
+    fastcgi_param HTTPS $https;
 
     gzip on;
+    gzip_static on;
     gzip_types text/css application/javascript application/json application/xml image/svg+xml text/plain;
 
-    location /data/ {
-        expires 7d;
-        add_header Cache-Control "public";
-        try_files $uri =404;
+    # Prevent technical subdomains from being indexed
+    set $sub_robots "";
+    if ($host ~* "^(mail|webmail|admin|autoconfig|autodiscover)\.topragh\.ir$") {
+        set $sub_robots "noindex, nofollow";
+    }
+    add_header X-Robots-Tag $sub_robots always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # 301 merged duplicates / reversed entries & 410 permanently removed OCR junk
+    if ($topragh_redirect != "") {
+        return 301 $topragh_redirect;
+    }
+    if ($topragh_gone = 1) {
+        return 410;
     }
 
-    location /_astro/ {
+    # Safe canonical redirect for explicit /index.html requests (uses $request_uri to avoid loop!)
+    if ($request_uri ~* "^(.*/)index\.html(\?.*)?$") {
+        return 301 https://topragh.ir$1$2;
+    }
+
+    location = /sitemap.xml {
+        return 301 https://topragh.ir/sitemap-index.xml;
+    }
+
+    location ^~ /fonts/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri =404;
+    }
+    location ^~ /data/ {
+        expires 7d;
+        add_header Cache-Control "public";
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri =404;
+    }
+    location ^~ /_astro/ {
         expires 30d;
         add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options nosniff always;
         try_files $uri =404;
     }
 
     location = / {
+        add_header Cache-Control "public, max-age=3600, stale-while-revalidate=86400";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
         try_files /index.html =404;
     }
 
@@ -67,15 +127,73 @@ server {
         try_files $uri =404;
     }
 
-    # Paths without a file extension get a trailing slash. Do not use
-    # `try_files $uri/` for this: nginx turns a directory hit into an
-    # external 301, which loops when the URL is already slashed.
-    rewrite ^([^.]*[^/])$ $1/ permanent;
-
-    location / {
-        try_files $uri $uri/index.html =404;
+    location ^~ /cgi-bin/ {
+        gzip off;
+        root /home/topragh/cgi-bin;
+        fastcgi_pass unix:/var/fcgiwrap/17844295133964191.sock/socket;
+        fastcgi_param SCRIPT_FILENAME "/home/topragh$fastcgi_script_name";
+        fastcgi_param GATEWAY_INTERFACE CGI/1.1;
+        fastcgi_param SERVER_SOFTWARE nginx;
+        fastcgi_param QUERY_STRING $query_string;
+        fastcgi_param REQUEST_METHOD $request_method;
+        fastcgi_param CONTENT_TYPE $content_type;
+        fastcgi_param CONTENT_LENGTH $content_length;
+        fastcgi_param SCRIPT_NAME $fastcgi_script_name;
+        fastcgi_param REQUEST_URI $request_uri;
+        fastcgi_param DOCUMENT_URI $document_uri;
+        fastcgi_param DOCUMENT_ROOT /home/topragh/public_html;
+        fastcgi_param SERVER_PROTOCOL $server_protocol;
+        fastcgi_param REMOTE_ADDR $remote_addr;
+        fastcgi_param REMOTE_PORT $remote_port;
+        fastcgi_param SERVER_ADDR $server_addr;
+        fastcgi_param SERVER_PORT $server_port;
+        fastcgi_param SERVER_NAME $server_name;
+        fastcgi_param PATH_INFO $fastcgi_path_info;
+        fastcgi_param HTTPS $https;
     }
 
-    add_header X-Content-Type-Options nosniff always;
-    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    error_page 404 /404.html;
+    location = /404.html {
+        internal;
+    }
+
+    location ~ "\.php(/|$)" {
+        try_files $uri $fastcgi_script_name =404;
+        default_type application/x-httpd-php;
+        fastcgi_pass unix:/var/php-nginx/17844295133964191.sock/socket;
+    }
+    fastcgi_split_path_info "^(.+\.php)(/.+)$";
+
+    # Only add trailing slash when an actual directory exists on disk.
+    # Nonexistent non-slashed paths return 404 directly (no wasteful 301 -> 404 hop!).
+    location ~ ^(.+[^/])$ {
+        if (-d $request_filename) {
+            rewrite ^(.+[^/])$ https://topragh.ir$1/ permanent;
+        }
+        add_header Cache-Control "public, max-age=3600, stale-while-revalidate=86400";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        try_files $uri =404;
+    }
+
+    location / {
+        add_header Cache-Control "public, max-age=3600, stale-while-revalidate=86400";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        try_files $uri $uri/index.html =404;
+    }
+    if ($host = webmail.topragh.ir) {
+        rewrite "^/(.*)$" "https://topragh.ir:20000/$1" redirect;
+    }
+    if ($host = admin.topragh.ir) {
+        rewrite "^/(.*)$" "https://topragh.ir:10000/$1" redirect;
+    }
+    listen 45.90.73.12:443 ssl http2;
+    ssl_certificate /etc/ssl/virtualmin/17844295133964191/ssl.combined;
+    ssl_certificate_key /etc/ssl/virtualmin/17844295133964191/ssl.key;
+    rewrite ^\Q/mail/config-v1.1.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
+    rewrite ^\Q/.well-known/autoconfig/mail/config-v1.1.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
+    rewrite ^\Q/AutoDiscover/AutoDiscover.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
+    rewrite ^\Q/Autodiscover/Autodiscover.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
+    rewrite ^\Q/autodiscover/autodiscover.xml\E(.*) $scheme://$host/cgi-bin/autoconfig.cgi$1 break;
 }

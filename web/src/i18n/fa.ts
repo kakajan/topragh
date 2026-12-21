@@ -7,6 +7,10 @@ export type Messages = {
   nav: {
     search: string;
     browse: string;
+    alphabet: string;
+    converter: string;
+    phrases: string;
+    loanwords: string;
     about: string;
     contribute: string;
   };
@@ -74,6 +78,10 @@ export const fa: Messages = {
   nav: {
     search: 'جستجو',
     browse: 'مرور',
+    alphabet: 'الفبا',
+    converter: 'تبدیل خط',
+    phrases: 'اصطلاحات',
+    loanwords: 'وام‌واژه‌ها',
     about: 'درباره',
     contribute: 'مشارکت',
   },
@@ -90,7 +98,7 @@ export const fa: Messages = {
   home: {
     title: 'جستجو',
     description: 'معنی ترکمنی را به فارسی و انگلیسی، سریع و رایگان پیدا کنید.',
-    trustLine: '۱۴٬۷۵۵ سرواژه · رایگان برای آموزش',
+    trustLine: 'رایگان برای آموزش و پژوهش زبان ترکمنی',
     searchPlaceholder: 'ترکمنی، فارسی یا انگلیسی بنویسید…',
     searchHint: 'جستجو بلافاصله روی همهٔ مدخل‌ها انجام می‌شود.',
     loading: 'در حال آماده‌سازی فهرست…',
@@ -106,9 +114,9 @@ export const fa: Messages = {
     empty: 'برای این حرف مدخلی نیست.',
   },
   entry: {
-    draftNote: 'معنی فارسی هنوز پیش‌نویس است و ممکن است بازبینی شود.',
+    draftNote: 'پیشنهاد اصلاح معنی',
     senses: 'معانی',
-    back: 'بازگشت به جستجو',
+    back: 'خانه',
   },
   about: {
     title: 'درباره توپراق',

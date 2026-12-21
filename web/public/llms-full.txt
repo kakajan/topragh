@@ -1,0 +1,17 @@
+# Topragh (توپراق) — Full AI Reference Guide
+
+Topragh is a free educational Turkmen–Persian–English dictionary built and maintained by Aytronic (https://aytronic.ir/) at https://topragh.ir/.
+
+## Key Features
+1. **14,100+ cleaned Turkmen headwords** across 31 initial letters (including Turkmen diacritics `ä, ç, ö, ş, ü, ý, ž`).
+2. **Bidirectional Turkmen script converter** at https://topragh.ir/converter/ converting modern Turkmen Latin script to/from Iranian Turkmen Perso-Arabic script (used in Turkmen Sahra, Iran).
+3. **30-letter Turkmen alphabet guide** with IPA pronunciation, vowel harmony rules (back vs front vowels), and direct dictionary examples at https://topragh.ir/alphabet/.
+4. **Everyday phrases & core vocabulary** grouped by topic at https://topragh.ir/phrases/.
+5. **897 Russian loanwords index** at https://topragh.ir/loanwords/.
+6. **Per-entry linguistic notes** including Perso-Arabic script, grammatical suffix analysis (`-mak/-mek`, `-lyk/-lik`, `-syz/-siz`, `-ly/-li`, `-çy/-çi`), syllable count, vowel harmony, prev/next links, and related Turkmen words.
+
+## Sitemaps
+- Index: https://topragh.ir/sitemap-index.xml
+- Hubs & paginated letter indexes: https://topragh.ir/sitemap-hubs.xml
+- Persian entries (prioritized by richness): https://topragh.ir/sitemap-entries-fa-1.xml .. `fa-4.xml`
+- Enriched English entries: https://topragh.ir/sitemap-entries-en-1.xml

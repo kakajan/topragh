@@ -2,22 +2,66 @@
 import BrowseApp from '../../components/BrowseApp.vue';
 import { getMessages } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSortedLetters, loadStats } from '../../lib/loadEntries';
 
 const locale = 'fa' as const;
 const t = getMessages(locale);
+const letters = getSortedLetters();
+const stats = loadStats();
+
+const dictLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  '@id': 'https://topragh.ir/#dictionary',
+  name: 'فرهنگ ترکمنی توپراق',
+  description: t.browse.description,
+  url: 'https://topragh.ir/browse/',
+  inLanguage: ['tk', 'fa', 'en'],
+};
 ---
 
-<BaseLayout locale={locale} title={t.browse.title} description={t.browse.description} canonicalPath="/browse/">
+<BaseLayout
+  locale={locale}
+  title={`${t.browse.title} (${stats.totalEntries.toLocaleString('fa-IR')} سرواژه)`}
+  description={`فهرست الفبایی ${stats.totalEntries.toLocaleString('fa-IR')} سرواژه ترکمنی در ${letters.length} حرف با نگارش فارسی-عربی ترکمنی و معنی فارسی و انگلیسی.`}
+  canonicalPath="/browse/"
+  jsonLd={dictLd}
+>
   <section class="page-hero">
     <h1>{t.browse.title}</h1>
-    <p>{t.browse.description}</p>
+    <p>{t.browse.description} ({stats.totalEntries.toLocaleString('fa-IR')} سرواژه در {letters.length} حرف)</p>
   </section>
-  <div class="page-panel">
+
+  <section class="letter-hub-grid" aria-label="alphabet index">
+    {letters.map(({ letter, count, entries }) => {
+      const slug = encodeURIComponent(letter.normalize('NFC'));
+      return (
+        <article class="letter-card">
+          <div class="letter-card__head">
+            <a class="letter-card__title" href={`/browse/${slug}/`} dir="ltr">
+              {letter.toUpperCase()}
+            </a>
+            <span class="letter-card__count">{count} واژه</span>
+          </div>
+          <ul class="letter-card__samples">
+            {entries.slice(0, 4).map((e) => (
+              <li>
+                <a href={`/w/${encodeURIComponent(e.id)}/`} dir="ltr" lang="tk">{e.tk}</a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      );
+    })}
+  </section>
+
+  <section class="quick-browse">
+    <h2>مرور سریع تعاملی</h2>
     <BrowseApp
-      client:load
+      client:visible
       locale={locale}
       loadingLabel={t.browse.loading}
       emptyLabel={t.browse.empty}
     />
-  </div>
+  </section>
 </BaseLayout>

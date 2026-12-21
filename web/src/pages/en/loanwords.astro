@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadCanonicalEntries } from '../../lib/loadEntries';
+import { latinToPersoArabic } from '../../lib/turkmenScript';
+
+const loans = loadCanonicalEntries().filter((e) => e.tags?.includes('russian_loanword'));
+const title = `Russian Loanwords in Turkmen (${loans.length} words)`;
+const description = `Complete curated index of ${loans.length} Russian loanwords used in modern Turkmen, with Perso-Arabic script, English, and Persian glosses.`;
+
+const collectionLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  url: 'https://topragh.ir/en/loanwords/',
+  isPartOf: { '@type': 'DefinedTermSet', '@id': 'https://topragh.ir/#dictionary' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Topragh', item: 'https://topragh.ir/en/' },
+    { '@type': 'ListItem', position: 2, name: 'Russian Loanwords', item: 'https://topragh.ir/en/loanwords/' },
+  ],
+};
+---
+
+<BaseLayout locale="en" title={title} description={description} canonicalPath="/en/loanwords/" jsonLd={[collectionLd, breadcrumbLd]}>
+  <nav class="crumbs" aria-label="breadcrumb">
+    <a href="/en/">Home</a>
+    <span aria-hidden="true"> / </span>
+    <span>Russian Loanwords</span>
+  </nav>
+
+  <section class="page-hero">
+    <h1>Russian Loanwords in Turkmen</h1>
+    <p>Explore {loans.length} Russian loanwords recorded in the Topragh Turkmen dictionary.</p>
+  </section>
+
+  <ul class="hub-word-list">
+    {loans.map((e) => (
+      <li>
+        <a href={`/en/w/${encodeURIComponent(e.id)}/`}>
+          <div class="hub-word-list__head">
+            <strong lang="tk">{e.tk}</strong>
+            <span class="hub-script" dir="rtl" lang="fa-Arab">{latinToPersoArabic(e.tk)}</span>
+          </div>
+          <span class="hub-en" dir="ltr" lang="en">{e.en}</span>
+          <span class="hub-fa" dir="rtl" lang="fa">{e.fa}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

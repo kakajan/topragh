@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getEntriesByLetter } from '../lib/loadEntries';
+import { latinToPersoArabic, TURKMEN_ALPHABET } from '../lib/turkmenScript';
+
+const byLetter = getEntriesByLetter();
+const title = 'راهنمای کامل الفبای ترکمنی (۳۰ حرف با تلفظ و معادل فارسی)';
+const description =
+  'آموزش الفبای لاتین زبان ترکمنی (۳۰ حرف) همراه با معادل خط فارسی-عربی ترکمنی، آوانگاری IPA، واکه‌های پسین و پیشین و لینک به واژگان هر حرف.';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'الفبای ترکمنی چند حرف دارد؟',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'الفبای رسمی لاتین ترکمنی ۳۰ حرف دارد که از میان آن‌ها ۹ حرف صدادار (a, ä, e, i, o, ö, u, ü, y) و ۲۱ حرف بی‌صدا هستند.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'تفاوت حروف خاص ä، ç، ň، ö، ş، ü، ý، ž در ترکمنی چیست؟',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'حرف ý معادل «ی» بی‌صدا، y معادل واکه پسین «ای»، ň معادل «نگ»، ş معادل «ش»، ç معادل «چ»، ž معادل «ژ»، ä معادل «اَ» کشیده، ö شبیه «او» گرد پیشین و ü واکه لب‌گرد پیشین است.',
+      },
+    },
+  ],
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'توپراق', item: 'https://topragh.ir/' },
+    { '@type': 'ListItem', position: 2, name: 'الفبای ترکمنی', item: 'https://topragh.ir/alphabet/' },
+  ],
+};
+---
+
+<BaseLayout locale="fa" title={title} description={description} canonicalPath="/alphabet/" jsonLd={[faqLd, breadcrumbLd]}>
+  <nav class="crumbs" aria-label="breadcrumb">
+    <a href="/">خانه</a>
+    <span aria-hidden="true"> / </span>
+    <span>الفبای ترکمنی</span>
+  </nav>
+
+  <section class="page-hero">
+    <h1>راهنمای الفبای زبان ترکمنی</h1>
+    <p>الفبای رسمی لاتین ترکمنی شامل ۳۰ حرف (۹ واکه و ۲۱ همخوان) است. در جدول زیر معادل فارسی-عربی، تلفظ و فهرست واژگان هر حرف را می‌بینید.</p>
+  </section>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>حرف</th>
+          <th>معادل فارسی-عربی</th>
+          <th>تلفظ IPA</th>
+          <th>نمونه</th>
+          <th>واژگان حرف</th>
+        </tr>
+      </thead>
+      <tbody>
+        {TURKMEN_ALPHABET.map((item) => {
+          const list = byLetter.get(item.letter) || [];
+          const found = list.find((e) => e.id === item.example) || list[0];
+          return (
+            <tr>
+              <td dir="ltr"><strong>{item.upper} {item.letter}</strong></td>
+              <td>{item.fa}</td>
+              <td dir="ltr">{item.ipa}</td>
+              <td>
+                {found ? (
+                  <a href={`/w/${encodeURIComponent(found.id)}/`}>
+                    <strong dir="ltr" lang="tk">{found.tk}</strong> ({latinToPersoArabic(found.tk)}) — {found.fa}
+                  </a>
+                ) : item.example}
+              </td>
+              <td>
+                {list.length > 0 ? (
+                  <a href={`/browse/${encodeURIComponent(item.letter)}/`}>{list.length} واژه</a>
+                ) : '—'}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="home-section">
+    <h2>هماهنگی واکه‌ها (آهنگ مصوت‌ها)</h2>
+    <p>
+      در زبان ترکمنی واکه‌ها به دو گروه <strong>پسین/ستبر</strong> (<code>a, o, u, y</code>) و
+      <strong>پیشین/نازک</strong> (<code>ä, e, i, ö, ü</code>) تقسیم می‌شوند. پسوندهای دستوری
+      مانند مصدر فعل (<code>-mak / -mek</code>)، جمع (<code>-lar / -ler</code>) و اسم معنی
+      (<code>-lyk / -lik</code>) با آخرین واکهٔ ریشه هماهنگ می‌شوند.
+    </p>
+    <p class="helper-cta">
+      <a href="/converter/">آزمایش نوشتن با مبدل خط لاتین ↔ فارسی ترکمنی ←</a>
+    </p>
+  </section>
+</BaseLayout>

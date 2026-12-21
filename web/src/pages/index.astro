@@ -2,17 +2,42 @@
 import SearchApp from '../components/SearchApp.vue';
 import { getMessages } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSortedLetters, loadCanonicalEntries, loadStats, POPULAR_IDS } from '../lib/loadEntries';
+import { latinToPersoArabic } from '../lib/turkmenScript';
 
 const locale = 'fa' as const;
 const t = getMessages(locale);
+const stats = loadStats();
+const letters = getSortedLetters();
+const entries = loadCanonicalEntries();
+const featured = entries.filter((e) => POPULAR_IDS.has(e.id)).slice(0, 24);
+
+const dictLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  '@id': 'https://topragh.ir/#dictionary',
+  name: 'فرهنگ ترکمنی توپراق',
+  description: t.home.description,
+  url: 'https://topragh.ir/',
+  inLanguage: ['tk', 'fa', 'en'],
+};
 ---
 
-<BaseLayout locale={locale} title={t.home.title} description={t.home.description} canonicalPath="/">
+<BaseLayout
+  locale={locale}
+  title="فرهنگ لغت ترکمنی به فارسی و انگلیسی"
+  description={`فرهنگ لغت آنلاین ترکمنی ↔ فارسی و انگلیسی با ${stats.totalEntries.toLocaleString('fa-IR')} سرواژه، نگارش فارسی-عربی ترکمنی، مبدل خط و راهنمای الفبا.`}
+  canonicalPath="/"
+  jsonLd={dictLd}
+>
   <section class="home-hero">
     <h1 class="home-hero__brand">{t.brand}</h1>
     <p class="home-hero__lead">{t.home.description}</p>
-    <p class="home-hero__trust">{t.home.trustLine}</p>
+    <p class="home-hero__trust">
+      {stats.totalEntries.toLocaleString('fa-IR')} سرواژه · {t.home.trustLine}
+    </p>
   </section>
+
   <div class="search-shell">
     <SearchApp
       client:load
@@ -25,4 +50,53 @@ const t = getMessages(locale);
       bothLabel={t.home.both}
     />
   </div>
+
+  <section class="home-section">
+    <h2>ابزارها و راهنماهای زبان ترکمنی</h2>
+    <div class="pillar-grid">
+      <a class="pillar-card" href="/converter/">
+        <strong>مبدل خط ترکمنی (لاتین ↔ فارسی)</strong>
+        <span>تبدیل آنی متن ترکمنی بین خط لاتین ترکمنستان و خط فارسی-عربی ترکمن‌صحرا.</span>
+      </a>
+      <a class="pillar-card" href="/alphabet/">
+        <strong>راهنمای الفبای ترکمنی</strong>
+        <span>آشنایی با ۳۰ حرف الفبای ترکمنی، تلفظ، معادل فارسی و مثال‌های واقعی.</span>
+      </a>
+      <a class="pillar-card" href="/phrases/">
+        <strong>واژگان و اصطلاحات روزمره</strong>
+        <span>احوالپرسی، اعداد، خانواده، زمان و افعال پرکاربرد ترکمنی با معنی فارسی.</span>
+      </a>
+      <a class="pillar-card" href="/loanwords/">
+        <strong>وام‌واژه‌های روسی در ترکمنی</strong>
+        <span>فهرست کامل {stats.loanwordCount.toLocaleString('fa-IR')} وام‌واژه روسی رایج در زبان ترکمنی.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <h2>مرور الفبایی واژگان</h2>
+    <nav class="letter-links" aria-label="alphabetical browse">
+      {letters.map(({ letter, count }) => (
+        <a class="letter-pill" href={`/browse/${encodeURIComponent(letter.normalize('NFC'))}/`} dir="ltr">
+          <span>{letter.toUpperCase()}</span>
+          <small>{count}</small>
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <section class="home-section">
+    <h2>واژگان برگزیده و پرجست‌وجو</h2>
+    <ul class="word-grid">
+      {featured.map((e) => (
+        <li>
+          <a href={`/w/${encodeURIComponent(e.id)}/`}>
+            <strong dir="ltr" lang="tk">{e.tk}</strong>
+            <span class="word-grid__script">{latinToPersoArabic(e.tk)}</span>
+            <span>{e.fa}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </BaseLayout>
