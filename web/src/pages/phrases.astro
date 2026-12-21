@@ -11,11 +11,11 @@ const groups = [
     title: 'احوالپرسی و عبارت‌های روزمره',
     items: [
       { tk: 'Salam', fa: 'سلام', en: 'Hello / Hi', id: 'salam' },
-      { tk: 'Sag bol', fa: 'ممنون / سپاس', en: 'Thank you', id: 'sag-bol' },
-      { tk: 'Hoş geldiňiz', fa: 'خوش آمدید', en: 'Welcome', id: 'hoş-gelmek' },
+      { tk: 'Sag bol', fa: 'ممنون / سپاس', en: 'Thank you', id: 'sag-bol-aýtmak' },
+      { tk: 'Hoş geldiňiz', fa: 'خوش آمدید', en: 'Welcome', id: '' },
       { tk: 'Ertiriňiz haýyrly bolsun', fa: 'صبح بخیر', en: 'Good morning', id: 'ertir' },
       { tk: 'Agşamyňyz haýyrly bolsun', fa: 'عصر/شب بخیر', en: 'Good evening', id: 'agşam' },
-      { tk: 'Bagytly bol', fa: 'خوشبخت باشی', en: 'Be happy', id: 'bagt' },
+      { tk: 'Bagtly bol', fa: 'خوشبخت باشی', en: 'Be happy', id: 'bagt' },
     ],
   },
   {
@@ -26,7 +26,7 @@ const groups = [
       { tk: 'ene', fa: 'مادر / مادربزرگ', en: 'mother / grandmother', id: 'ene' },
       { tk: 'dost', fa: 'دوست', en: 'friend', id: 'dost' },
       { tk: 'aga', fa: 'برادر بزرگ‌تر', en: 'older brother', id: 'aga' },
-      { tk: 'uýa', fa: 'خواهر کوچک‌تر', en: 'younger sister', id: 'uýa' },
+      { tk: 'uýa', fa: 'خواهر / خواهر بزرگ‌تر', en: 'sister / older sister', id: 'uýa' },
       { tk: 'ogul', fa: 'پسر', en: 'son / boy', id: 'ogul' },
     ],
   },
@@ -106,9 +106,17 @@ const breadcrumbLd = {
                 <span class="hub-script" dir="rtl" lang="fa-Arab">{ar}</span>
               </div>
               <span class="hub-fa" dir="rtl" lang="fa">{item.fa}</span>
-              <span class="hub-en" dir="ltr" lang="en" style="padding-inline-end: 2.2rem;">{item.en}</span>
+              <span class="hub-en" dir="ltr" lang="en" style="padding-inline-end: 4.6rem;">{item.en}</span>
             </>
           );
+          const sharePayload = JSON.stringify({
+            id: entry?.id || item.id,
+            tk: item.tk,
+            ar,
+            fa: item.fa,
+            en: item.en,
+            url: entry ? `https://topragh.ir/w/${encodeURIComponent(entry.id)}/` : 'https://topragh.ir/phrases/',
+          });
           return (
             <li class="hub-word-card">
               {entry ? (
@@ -116,15 +124,30 @@ const breadcrumbLd = {
               ) : (
                 <div class="hub-word-static">{content}</div>
               )}
-              <button
-                type="button"
-                class="phrase-copy-btn"
-                data-copy-text={`${item.tk} (${ar}) — ${item.fa}`}
-                data-done="اصطلاح کپی شد"
-                aria-label={`کپی ${item.tk}`}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-              </button>
+              <div class="phrase-actions">
+                <button
+                  type="button"
+                  class="phrase-share-btn"
+                  data-share-card={sharePayload}
+                  aria-label={`ساخت کارت ${item.tk}`}
+                  title="ساخت کارت و اشتراک"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="phrase-copy-btn"
+                  data-copy-text={`${item.tk} (${ar}) — ${item.fa}`}
+                  data-done="اصطلاح کپی شد"
+                  aria-label={`کپی ${item.tk}`}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                </button>
+              </div>
             </li>
           );
         })}

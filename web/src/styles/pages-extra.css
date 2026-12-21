@@ -247,6 +247,20 @@
   }
 }
 
+.action-btn--share {
+  background: var(--color-brand-soft);
+  border-color: color-mix(in srgb, var(--color-brand) 42%, transparent);
+  color: var(--color-brand-deep);
+}
+
+@media (hover: hover) {
+  .action-btn--share:hover {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+}
+
 .action-btn--primary {
   background: var(--color-brand);
   border-color: var(--color-brand);
@@ -398,7 +412,83 @@
   color: var(--color-gold-deep);
 }
 
+.pill--domain {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.pill--register {
+  background: var(--color-gold-soft);
+  color: var(--color-gold-deep);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+}
+
 .pill--link:hover {
+  text-decoration: underline;
+}
+
+.native-eq-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-brand-soft);
+  border: 1px solid color-mix(in srgb, var(--color-brand) 28%, transparent);
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+}
+
+.native-eq-box__label {
+  font-weight: 700;
+  color: var(--color-brand-deep);
+}
+
+.native-eq-box__link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.5rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.native-eq-box__link strong {
+  font-family: var(--font-en);
+  color: var(--color-brand-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.native-eq-box__script {
+  color: var(--color-gold-deep);
+  font-weight: 500;
+}
+
+.native-eq-inline {
+  display: inline-block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--color-brand-deep);
+  font-weight: 600;
+}
+
+.methodology-note {
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.7rem;
+}
+
+.methodology-note a {
+  color: var(--color-brand-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.methodology-note a:hover {
   text-decoration: underline;
 }
 

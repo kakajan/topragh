@@ -126,6 +126,16 @@
       return;
     }
 
+    if (el.hasAttribute('data-share-card')) {
+      try {
+        const payload = JSON.parse(el.getAttribute('data-share-card') || '{}');
+        if (payload && payload.tk) {
+          window.dispatchEvent(new CustomEvent('topragh:open-share-card', { detail: payload }));
+        }
+      } catch {}
+      return;
+    }
+
     if (el.hasAttribute('data-share-url')) {
       const url = el.getAttribute('data-share-url') || location.href;
       const title = el.getAttribute('data-share-title') || document.title;

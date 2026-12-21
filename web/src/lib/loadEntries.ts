@@ -15,6 +15,7 @@ export interface DictStats {
   loanwordCount: number;
   multiSenseCount: number;
   reviewedCount?: number;
+  nativeEquivalentCount?: number;
   enIndexableCount: number;
   updatedAt: string;
 }
@@ -23,7 +24,7 @@ export const POPULAR_IDS = new Set([
   'jem', 'sessiz', 'gury', 'meslik', 'mele', 'bes', 'tüm', 'ata',
   'dert', 'jahan', 'ses', 'kert', 'nal', 'ýaýratmak', 'sersag',
   'ýadadýan', 'delil', 'ýanynda', 'parta', 'sapak', 'ýeňlemek',
-  'salam', 'sag-bol', 'suw', 'çörek', 'öý', 'kitap', 'mekdep', 'watan',
+  'salam', 'sag-bol-aýtmak', 'suw', 'çörek', 'öý', 'kitap', 'mekdep', 'watan',
   'ene', 'gün', 'aý', 'ýyldyz', 'toprak', 'dost', 'söýgi', 'bagt',
 ]);
 
@@ -40,6 +41,13 @@ export function loadCanonicalEntries(): DictEntry[] {
   cachedEntries = JSON.parse(fs.readFileSync(file, 'utf8')) as DictEntry[];
   cachedIndexById = new Map(cachedEntries.map((e, i) => [e.id, i]));
   return cachedEntries;
+}
+
+export function getEntryById(id: string | undefined | null): DictEntry | null {
+  if (!id) return null;
+  const entries = loadCanonicalEntries();
+  const idx = cachedIndexById?.get(id);
+  return idx !== undefined ? (entries[idx] ?? null) : null;
 }
 
 export function loadStats(): DictStats {

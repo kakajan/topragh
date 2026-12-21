@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { getSavedWords, showToast, toggleSavedWord } from '../lib/clientStore';
+import { openShareCardStudio } from '../lib/shareCard';
 import type { WordDiscoveryItem } from '../lib/types';
 
 const props = defineProps<{
@@ -70,6 +71,22 @@ async function onCopy() {
   } catch {}
 }
 
+function onShareCard() {
+  const item = current.value;
+  if (!item) return;
+  openShareCardStudio({
+    id: item.id,
+    tk: item.tk,
+    ar: item.persoArabic,
+    fa: item.fa || undefined,
+    en: item.en || undefined,
+    posFa: item.posFa || undefined,
+    posEn: item.posEn || undefined,
+    syllables: item.syllableCount,
+    url: `https://topragh.ir${prefix.value}/w/${encodeURIComponent(item.id)}/`,
+  });
+}
+
 onMounted(() => {
   refreshSaved();
   window.addEventListener('topragh:saved-changed', refreshSaved);
@@ -91,6 +108,14 @@ onUnmounted(() => {
         <button type="button" class="action-btn action-btn--compact" :class="{ 'is-saved': isSaved }" @click="onSave">
           <svg width="14" height="14" viewBox="0 0 24 24" :fill="isSaved ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
           <span>{{ isSaved ? savedLabel : saveLabel }}</span>
+        </button>
+        <button type="button" class="action-btn action-btn--compact action-btn--share" @click="onShareCard">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="m21 15-5-5L5 21" />
+          </svg>
+          <span>{{ locale === 'fa' ? 'کارت' : 'Card' }}</span>
         </button>
         <button type="button" class="action-btn action-btn--compact" @click="onCopy">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>

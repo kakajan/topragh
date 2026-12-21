@@ -31,8 +31,10 @@ JSON_USAGE_GUIDE.md
 # Separate experimental Astro starter, not part of Topragh
 /awesome-azimuth/
 
-# Backups
+# Backups and audit scratch
 data/canonical/entries.backup-*.json
+data/canonical/backups/
+scripts/audit/work/
 
 # Frontend dependencies and generated output
 web/node_modules/

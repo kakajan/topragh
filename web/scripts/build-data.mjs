@@ -23,7 +23,7 @@ const POPULAR_IDS = new Set([
   'jem', 'sessiz', 'gury', 'meslik', 'mele', 'bes', 'tüm', 'ata',
   'dert', 'jahan', 'ses', 'kert', 'nal', 'ýaýratmak', 'sersag',
   'ýadadýan', 'delil', 'ýanynda', 'parta', 'sapak', 'ýeňlemek',
-  'salam', 'sag-bol', 'suw', 'çörek', 'öý', 'kitap', 'mekdep', 'watan',
+  'salam', 'sag-bol-aýtmak', 'suw', 'çörek', 'öý', 'kitap', 'mekdep', 'watan',
   'ene', 'gün', 'aý', 'ýyldyz', 'toprak', 'dost', 'söýgi', 'bagt',
 ]);
 

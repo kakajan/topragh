@@ -1,17 +1,19 @@
 # Topragh (توپراق) — Full AI Reference Guide
 
-Topragh is a free educational Turkmen–Persian–English dictionary built and maintained by Aytronic (https://aytronic.ir/) at https://topragh.ir/.
+Topragh is a free educational Turkmen–Persian–English reference dictionary built and maintained by Aytronic (https://aytronic.ir/) at https://topragh.ir/.
 
 ## Key Features
-1. **14,100+ cleaned Turkmen headwords** across 31 initial letters (including Turkmen diacritics `ä, ç, ö, ş, ü, ý, ž`).
-2. **Bidirectional Turkmen script converter** at https://topragh.ir/converter/ converting modern Turkmen Latin script to/from Iranian Turkmen Perso-Arabic script (used in Turkmen Sahra, Iran).
-3. **30-letter Turkmen alphabet guide** with IPA pronunciation, vowel harmony rules (back vs front vowels), and direct dictionary examples at https://topragh.ir/alphabet/.
-4. **Everyday phrases & core vocabulary** grouped by topic at https://topragh.ir/phrases/.
-5. **897 Russian loanwords index** at https://topragh.ir/loanwords/.
-6. **Per-entry linguistic notes** including Perso-Arabic script, grammatical suffix analysis (`-mak/-mek`, `-lyk/-lik`, `-syz/-siz`, `-ly/-li`, `-çy/-çi`), syllable count, vowel harmony, prev/next links, and related Turkmen words.
+1. **12,826 cleaned Turkmen headwords** across **29 word-initial letters** of the official 30-letter Turkmen alphabet (`ň` never starts a word in Turkmen), including diacritics `ä, ç, ň, ö, ş, ü, ý, ž`.
+2. **12,812 reviewed entries (99.9%)** verified for Turkmen Latin orthography, part of speech (`pos`), domain labels, accurate Persian infinitive/noun/adjective sync, and multi-sense alignment (2,037 multi-sense entries).
+3. **1,454 Russian & international loanwords index** at https://topragh.ir/loanwords/ (and https://topragh.ir/en/loanwords/), distinguishing official Turkmenistan literary/academic standard usage from everyday Iranian Turkmen, with **179 verified cross-links to native Turkmen equivalents** (e.g., `affiks` → `goşulma`).
+4. **Bidirectional Turkmen script converter** at https://topragh.ir/converter/ converting modern Turkmen Latin script to/from Iranian Turkmen Perso-Arabic script (used in Turkmen-Sahra, Iran).
+5. **30-letter Turkmen alphabet guide** with IPA pronunciation, vowel harmony rules (back vs front vowels), and direct dictionary examples at https://topragh.ir/alphabet/.
+6. **Everyday phrases & core vocabulary** grouped by topic at https://topragh.ir/phrases/.
+7. **POS-gated per-entry linguistic notes** including Perso-Arabic script, verified part of speech, domain tags, derivational suffix analysis (`-mak/-mek`, `-lyk/-lik`, `-syz/-siz`, `-ly/-li`, `-çy/-çi`), syllable count, vowel harmony, prev/next links, and related Turkmen words.
+8. **Methodology & editorial standards** documented at https://topragh.ir/about/#methodology and https://topragh.ir/en/about/#methodology.
 
 ## Sitemaps
 - Index: https://topragh.ir/sitemap-index.xml
 - Hubs & paginated letter indexes: https://topragh.ir/sitemap-hubs.xml
 - Persian entries (prioritized by richness): https://topragh.ir/sitemap-entries-fa-1.xml .. `fa-4.xml`
-- Enriched English entries: https://topragh.ir/sitemap-entries-en-1.xml
+- Enriched English entries (9,247 indexable): https://topragh.ir/sitemap-entries-en-1.xml

@@ -13,6 +13,7 @@ import {
   type SearchHit,
 } from '../lib/clientStore';
 import { detectQueryLang, foldTurkmen } from '../lib/normalize';
+import { openShareCardStudio } from '../lib/shareCard';
 import { latinToPersoArabic } from '../lib/turkmenScript';
 
 const props = defineProps<{
@@ -139,6 +140,19 @@ function onSave(hit: SearchHit, e: Event) {
       ? props.locale === 'fa' ? 'به دفترچه واژگان اضافه شد' : 'Saved to notebook'
       : props.locale === 'fa' ? 'از دفترچه واژگان حذف شد' : 'Removed from notebook',
   );
+}
+
+function onShare(hit: SearchHit, e: Event) {
+  e.preventDefault();
+  e.stopPropagation();
+  openShareCardStudio({
+    id: hit.id,
+    tk: hit.tk,
+    ar: latinToPersoArabic(hit.tk),
+    fa: hit.fa || undefined,
+    en: hit.en || undefined,
+    url: `https://topragh.ir${prefix.value}/w/${encodeURIComponent(hit.id)}/`,
+  });
 }
 
 function onPickResult() {
@@ -310,15 +324,30 @@ onUnmounted(() => {
             <div v-if="hit.fa" class="result-row__fa" dir="rtl" lang="fa">{{ hit.fa }}</div>
             <div class="result-row__en" dir="ltr" lang="en">{{ hit.en }}</div>
           </a>
-          <button
-            type="button"
-            class="result-save-btn"
-            :class="{ 'is-saved': savedIds.has(hit.id) }"
-            :aria-label="locale === 'fa' ? 'ذخیره واژه' : 'Save word'"
-            @click="onSave(hit, $event)"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" :fill="savedIds.has(hit.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
-          </button>
+          <div class="result-row__actions">
+            <button
+              type="button"
+              class="result-share-btn"
+              :aria-label="locale === 'fa' ? `ساخت کارت ${hit.tk}` : `Share card for ${hit.tk}`"
+              :title="locale === 'fa' ? 'ساخت کارت و اشتراک' : 'Share card'"
+              @click="onShare(hit, $event)"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="result-save-btn"
+              :class="{ 'is-saved': savedIds.has(hit.id) }"
+              :aria-label="locale === 'fa' ? 'ذخیره واژه' : 'Save word'"
+              @click="onSave(hit, $event)"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" :fill="savedIds.has(hit.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+            </button>
+          </div>
         </li>
       </ul>
     </template>
@@ -473,11 +502,17 @@ onUnmounted(() => {
 .result-badge--ok { background: var(--color-gold-soft); color: var(--color-gold-deep); }
 .result-row__fa { font-size: 0.95rem; font-weight: 600; color: var(--color-text); }
 .result-row__en { font-size: 0.84rem; color: var(--color-text-muted); font-family: var(--font-en); }
-.result-save-btn {
+.result-row__actions {
   flex-shrink: 0;
-  margin-inline-end: 0.65rem;
-  width: 2.35rem;
-  height: 2.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-inline-end: 0.5rem;
+}
+.result-share-btn,
+.result-save-btn {
+  width: 2.2rem;
+  height: 2.2rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -488,6 +523,7 @@ onUnmounted(() => {
 }
 .result-save-btn.is-saved { color: var(--color-gold-deep); background: var(--color-gold-soft); }
 @media (hover: hover) {
+  .result-share-btn:hover { border-color: color-mix(in srgb, var(--color-brand) 38%, transparent); background: var(--color-brand-soft); color: var(--color-brand-deep); }
   .result-save-btn:hover { border-color: var(--color-border); background: var(--color-surface); }
 }
 </style>

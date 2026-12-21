@@ -64,8 +64,8 @@ export const en: Messages = {
         body: 'The core lexicon is based on the Peace Corps Turkmen–English dictionary (1996–1999), shared for free educational use.',
       },
       {
-        heading: 'About the Persian glosses',
-        body: 'Persian meanings started as machine drafts. We revise them step by step, and your corrections make them better. When you see a “draft” label, it is not final yet.',
+        heading: 'Editorial review & Persian glosses',
+        body: 'Every Topragh entry undergoes cleaning of OCR/source artifacts plus systematic lexicographic review covering the official 30-letter Turkmen alphabet, part of speech, domain tags, and accurate Persian and English glosses. If you spot any nuance to improve, share it via the contribute page.',
       },
       {
         heading: 'Who maintains it',
@@ -137,5 +137,6 @@ export const en: Messages = {
     recentSearches: 'Recent searches',
     starterQueries: 'Try searching',
     copied: 'Copied',
+    shareCard: 'Share card',
   },
 };

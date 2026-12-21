@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadCanonicalEntries } from '../lib/loadEntries';
+import { getEntryById, loadCanonicalEntries } from '../lib/loadEntries';
 import { latinToPersoArabic } from '../lib/turkmenScript';
 
-const loans = loadCanonicalEntries().filter((e) => e.tags?.includes('russian_loanword'));
+const loans = loadCanonicalEntries().filter(
+  (e) => e.tags?.includes('russian_loanword') || e.origin === 'russian' || e.origin === 'international'
+);
+const withNative = loans.filter((e) => e.native_equivalent && getEntryById(e.native_equivalent)).length;
 const title = `وام‌واژه‌های روسی در زبان ترکمنی (${loans.length.toLocaleString('fa-IR')} واژه)`;
 const description = `فهرست کامل ${loans.length.toLocaleString('fa-IR')} وام‌واژه روسی رایج در زبان ترکمنی به همراه نگارش فارسی-عربی ترکمنی و معنی فارسی و انگلیسی.`;
 
@@ -35,7 +38,14 @@ const breadcrumbLd = {
 
   <section class="page-hero">
     <h1>وام‌واژه‌های روسی در زبان ترکمنی</h1>
-    <p>مجموعه {loans.length.toLocaleString('fa-IR')} واژه با ریشه روسی که در زبان ترکمنی معاصر به کار می‌روند.</p>
+    <p>مجموعه {loans.length.toLocaleString('fa-IR')} واژه با ریشه روسی یا بین‌المللی که از طریق زبان روسی وارد ترکمنی رسمی و علمی ترکمنستان شده‌اند. {withNative > 0 ? `برای ${withNative.toLocaleString('fa-IR')} مدخل، معادل اصیل ترکمنی هم پیوند شده است.` : ''}</p>
+  </section>
+
+  <section class="callout-panel" style="margin-bottom: 1.4rem;">
+    <h2>تفاوت کاربرد در ترکمنستان و ترکمن‌صحرا</h2>
+    <p>
+      بسیاری از این واژه‌ها (به‌ویژه اصطلاحات علمی، اداری و دانشگاهی مانند <a href="/w/affiks/"><strong dir="ltr" lang="tk">affiks</strong></a>) بخشی از زبان معیار و کتاب‌های درسی <strong>ترکمنستان</strong> هستند؛ اما در ترکمنی روزمرهٔ ایران (ترکمن‌صحرا) اغلب به‌کار نمی‌روند یا معادل‌های اصیل ترکمنی (مانند <a href="/w/go%C5%9Fulma/"><strong dir="ltr" lang="tk">goşulma</strong></a>) جای آن‌ها را می‌گیرند.
+    </p>
   </section>
 
   <div class="inline-filter-wrap">
@@ -62,6 +72,9 @@ const breadcrumbLd = {
           </div>
           <span class="hub-fa" dir="rtl" lang="fa">{e.fa}</span>
           <span class="hub-en" dir="ltr" lang="en">{e.en}</span>
+          {e.native_equivalent && getEntryById(e.native_equivalent) && (
+            <span class="native-eq-inline">معادل اصیل: <bdi dir="ltr">{getEntryById(e.native_equivalent)!.tk}</bdi></span>
+          )}
         </a>
       </li>
     ))}

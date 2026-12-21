@@ -245,39 +245,88 @@ function isCurrent(href: string, key: string) {
       </main>
 
       <footer class="site-footer">
+        <div class="site-footer__ornament" aria-hidden="true">
+          <span class="site-footer__crest">
+            <svg width="26" height="16" viewBox="0 0 26 16" fill="none">
+              <path d="M13 1.2L21.5 8L13 14.8L4.5 8L13 1.2Z" stroke="currentColor" stroke-width="1.35" />
+              <path d="M13 4.4L17.4 8L13 11.6L8.6 8L13 4.4Z" fill="currentColor" opacity="0.24" />
+              <circle cx="13" cy="8" r="1.45" fill="currentColor" />
+              <path d="M1 8h2M23 8h2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            </svg>
+          </span>
+        </div>
+
         <div class="site-footer__inner">
           <div class="footer-grid">
             <div class="footer-brand">
-              <a class="brand" href={localePath(locale, '')}>
-                <img class="brand__logo" src="/favicon.svg" width="34" height="34" alt="" decoding="async" />
-                <span class="brand__name">{t.brand}</span>
-              </a>
+              <div class="footer-brand__lockup">
+                <a class="brand" href={localePath(locale, '')}>
+                  <img class="brand__logo" src="/favicon.svg" width="36" height="36" alt="" decoding="async" />
+                  <span class="brand__name">{t.brand}</span>
+                </a>
+                <span class="footer-brand__script" dir={locale === 'fa' ? 'ltr' : 'rtl'}>{t.brandLatin}</span>
+              </div>
               <p class="footer-brand__desc">{t.footer.blurb}</p>
+              <div class="footer-actions">
+                <button type="button" class="footer-pill footer-pill--primary" data-open-search>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <span>{t.ui.quickSearchTrigger}</span>
+                </button>
+                <a class="footer-pill" href={altHref} hreflang={altLocale}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                  </svg>
+                  <span>{locale === 'fa' ? t.langSwitch.en : t.langSwitch.fa}</span>
+                </a>
+                <a class="footer-pill" href={SITE.githubRepo} rel="noopener noreferrer" target="_blank" aria-label="GitHub">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+                  </svg>
+                  <span dir="ltr">GitHub</span>
+                </a>
+              </div>
             </div>
-            <div class="footer-col">
-              <h2>{t.footer.explore}</h2>
-              <ul>
-                <li><a href={localePath(locale, 'browse')}>{t.nav.browse}</a></li>
-                <li><a href={localePath(locale, 'alphabet')}>{t.nav.alphabet}</a></li>
-                <li><a href={localePath(locale, 'converter')}>{t.nav.converter}</a></li>
-                <li><a href={localePath(locale, 'phrases')}>{t.nav.phrases}</a></li>
-              </ul>
-            </div>
-            <div class="footer-col">
-              <h2>{t.footer.guides}</h2>
-              <ul>
-                <li><a href={localePath(locale, 'loanwords')}>{t.nav.loanwords}</a></li>
-                <li><a href={localePath(locale, 'about')}>{t.nav.about}</a></li>
-                <li><a href={localePath(locale, 'contribute')}>{t.nav.contribute}</a></li>
-              </ul>
-            </div>
+
+            <nav class="footer-nav-grid" aria-label={t.footer.explore}>
+              <div class="footer-col">
+                <h2>{t.footer.explore}</h2>
+                <ul>
+                  <li><a href={localePath(locale, 'browse')}>{t.nav.browse}</a></li>
+                  <li><a href={localePath(locale, 'alphabet')}>{t.nav.alphabet}</a></li>
+                  <li><a href={localePath(locale, 'converter')}>{t.nav.converter}</a></li>
+                  <li><a href={localePath(locale, 'phrases')}>{t.nav.phrases}</a></li>
+                </ul>
+              </div>
+              <div class="footer-col">
+                <h2>{t.footer.guides}</h2>
+                <ul>
+                  <li><a href={localePath(locale, 'loanwords')}>{t.nav.loanwords}</a></li>
+                  <li><a href={localePath(locale, 'about')}>{t.nav.about}</a></li>
+                  <li><a href={localePath(locale, 'contribute')}>{t.nav.contribute}</a></li>
+                  <li>
+                    <button type="button" class="footer-link-btn" data-open-saved>
+                      {locale === 'fa' ? 'دفترچه واژگان' : 'Saved words'}
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </nav>
           </div>
+
           <div class="footer-bottom">
-            <p>
-              {t.footer.developedBy}{' '}
-              <a href={SITE.aytronic} rel="noopener noreferrer" target="_blank">{t.footer.aytronic}</a>
-            </p>
-            <p>{t.tagline}</p>
+            <div class="footer-bottom__meta">
+              <p>
+                {t.footer.developedBy}{' '}
+                <a href={SITE.aytronic} rel="noopener noreferrer" target="_blank">{t.footer.aytronic}</a>
+              </p>
+              <span class="footer-bottom__dot" aria-hidden="true" />
+              <p>{t.tagline}</p>
+            </div>
+            <p class="footer-bottom__trust">{t.home.trustLine}</p>
           </div>
         </div>
       </footer>
@@ -300,6 +349,11 @@ function isCurrent(href: string, key: string) {
       verifiedLabel={t.ui.verified}
       draftLabel={t.home.draft}
       loadingLabel={t.home.loading}
+      keyboardLabel={t.ui.keyboardLabel}
+      starterLabel={t.ui.starterQueries}
+      clearSearchLabel={t.ui.clearSearch}
+      retryLabel={t.ui.retry}
+      resultsCountLabel={t.ui.resultsCount}
     />
 
     <script is:inline src="/scripts/topragh-ui.js" defer></script>

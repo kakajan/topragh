@@ -284,9 +284,92 @@ export function getVowelHarmony(tk: string): 'back' | 'front' | 'mixed' {
   return 'front';
 }
 
+export const POS_LABELS_FA: Record<string, string> = {
+  noun: 'اسم',
+  verb: 'فعل (مصدر)',
+  adjective: 'صفت',
+  adverb: 'قید',
+  pronoun: 'ضمیر',
+  numeral: 'عدد',
+  postposition: 'پسین‌واژه (حرف اضافه پسین)',
+  conjunction: 'حرف ربط',
+  particle: 'ادات',
+  interjection: 'شبهِ‌جمله (صوت)',
+  phrase: 'عبارت / اصطلاح',
+  multi: 'چندنقشی',
+};
+
+export const POS_LABELS_EN: Record<string, string> = {
+  noun: 'Noun',
+  verb: 'Verb (infinitive)',
+  adjective: 'Adjective',
+  adverb: 'Adverb',
+  pronoun: 'Pronoun',
+  numeral: 'Numeral',
+  postposition: 'Postposition',
+  conjunction: 'Conjunction',
+  particle: 'Particle',
+  interjection: 'Interjection',
+  phrase: 'Phrase / idiom',
+  multi: 'Multiple parts of speech',
+};
+
+export const DOMAIN_LABELS_FA: Record<string, string> = {
+  grammar: 'دستور زبان',
+  anatomy: 'آناتومی',
+  botany: 'گیاه‌شناسی',
+  zoology: 'جانورشناسی',
+  medicine: 'پزشکی',
+  carpet: 'قالی‌بافی',
+  music: 'موسیقی',
+  equestrian: 'اسب‌داری و سوارکاری',
+  law: 'حقوق',
+  math: 'ریاضیات',
+  geography: 'جغرافیا',
+  kinship: 'خویشاوندی',
+  religion: 'دین و آیین',
+  military: 'نظامی',
+  economics: 'اقتصاد',
+  computing: 'رایانه و فناوری',
+  colloquial: 'محاوره‌ای',
+  archaic: 'کهن / آرکائیک',
+  figurative: 'مجازی',
+};
+
+export const DOMAIN_LABELS_EN: Record<string, string> = {
+  grammar: 'Grammar',
+  anatomy: 'Anatomy',
+  botany: 'Botany',
+  zoology: 'Zoology',
+  medicine: 'Medicine',
+  carpet: 'Carpet-weaving',
+  music: 'Music',
+  equestrian: 'Equestrian',
+  law: 'Law',
+  math: 'Mathematics',
+  geography: 'Geography',
+  kinship: 'Kinship',
+  religion: 'Religion',
+  military: 'Military',
+  economics: 'Economics',
+  computing: 'Computing',
+  colloquial: 'Colloquial',
+  archaic: 'Archaic',
+  figurative: 'Figurative',
+};
+
+const NON_DERIVED_LYK_NOUNS = new Set([
+  'balyk', 'salyk', 'çalyk', 'ýalyk', 'galyk', 'bölük', 'sülük', 'çilik',
+  'ýilik', 'kilik', 'tüýlük', 'gülük', 'dölük', 'döwük', 'göwük', 'öwük',
+]);
+
 export interface MorphologyInfo {
   posFa: string;
   posEn: string;
+  domainFa: string | null;
+  domainEn: string | null;
+  origin: 'native' | 'russian' | 'international';
+  usage: 'general' | 'turkmenistan_standard';
   notesFa: string[];
   notesEn: string[];
   isLoanword: boolean;
@@ -297,64 +380,92 @@ export interface MorphologyInfo {
 export function analyzeMorphology(entry: DictEntry): MorphologyInfo {
   const tk = entry.tk.toLowerCase().trim();
   const tags = entry.tags || [];
-  const isLoanword = tags.includes('russian_loanword');
+  const origin = entry.origin || (tags.includes('russian_loanword') ? 'russian' : 'native');
+  const usage = entry.usage || 'general';
+  const isLoanword = origin === 'russian' || origin === 'international' || tags.includes('russian_loanword');
   const isCompound = tk.includes(' ') || tk.includes('-');
   const syllableCount = Math.max(1, [...tk].filter((c) => VOWELS.has(c)).length);
   const notesFa: string[] = [];
   const notesEn: string[] = [];
 
+  const pos = entry.pos;
+  const posList = entry.pos_list || [];
+  const isVerb = pos === 'verb' || posList.includes('verb') || (!pos && tags.includes('verb'));
+  const isNoun = pos === 'noun' || posList.includes('noun') || (!pos && tags.includes('noun'));
+  const isAdj = pos === 'adjective' || posList.includes('adjective') || (!pos && tags.includes('adjective'));
+  const isAdv = pos === 'adverb' || posList.includes('adverb') || (!pos && tags.includes('adverb'));
+
   let posFa = 'واژه / اسم یا صفت';
   let posEn = 'Lexical entry';
 
-  if (tags.includes('verb') || /(mak|mek)$/.test(tk)) {
-    posFa = 'مصدر فعل';
-    posEn = 'Verb (infinitive)';
+  if (pos === 'multi' && posList.length > 0) {
+    posFa = posList.map((p) => POS_LABELS_FA[p] || p).join(' / ');
+    posEn = posList.map((p) => POS_LABELS_EN[p] || p).join(' / ');
+  } else if (pos && POS_LABELS_FA[pos]) {
+    posFa = POS_LABELS_FA[pos]!;
+    posEn = POS_LABELS_EN[pos]!;
+  } else if (tags.includes('verb')) {
+    posFa = POS_LABELS_FA.verb!;
+    posEn = POS_LABELS_EN.verb!;
+  } else if (tags.includes('adjective')) {
+    posFa = POS_LABELS_FA.adjective!;
+    posEn = POS_LABELS_EN.adjective!;
+  } else if (tags.includes('noun')) {
+    posFa = POS_LABELS_FA.noun!;
+    posEn = POS_LABELS_EN.noun!;
+  } else if (tags.includes('adverb')) {
+    posFa = POS_LABELS_FA.adverb!;
+    posEn = POS_LABELS_EN.adverb!;
+  }
+
+  // Guard every derivational suffix rule strictly with verified POS so nouns/numerals/postpositions are never mislabeled
+  if (isVerb && /(mak|mek)$/.test(tk)) {
     if (tk.endsWith('mak')) {
       notesFa.push('با پسوند مصدری «-mak» ساخته شده است (آهنگ واکه‌های پسین/ستبر).');
       notesEn.push('Ends with the back-vowel infinitive suffix “-mak”.');
-    } else if (tk.endsWith('mek')) {
+    } else {
       notesFa.push('با پسوند مصدری «-mek» ساخته شده است (آهنگ واکه‌های پیشین/نازک).');
       notesEn.push('Ends with the front-vowel infinitive suffix “-mek”.');
     }
-  } else if (/(lyk|lik|luk|lük)$/.test(tk)) {
-    posFa = 'اسم مصدر / اسم معنی';
-    posEn = 'Abstract noun';
-    notesFa.push('پسوند «-lyk/-lik/-luk/-lük» در ترکمنی اسم معنی یا ویژگی می‌سازد.');
-    notesEn.push('The suffix “-lyk/-lik/-luk/-lük” forms abstract nouns in Turkmen.');
-  } else if (/(syz|siz|suz|süz)$/.test(tk)) {
-    posFa = 'صفت منفی (بی‌...)';
-    posEn = 'Privative adjective (“without …”)';
+  }
+  if (isNoun && !isCompound && tk.length >= 6 && !NON_DERIVED_LYK_NOUNS.has(tk) && /(lyk|lik|luk|lük)$/.test(tk)) {
+    notesFa.push('پسوند «-lyk/-lik/-luk/-lük» در ترکمنی معمولاً اسم معنی یا ویژگی می‌سازد.');
+    notesEn.push('The suffix “-lyk/-lik/-luk/-lük” typically forms abstract nouns in Turkmen.');
+  }
+  if ((isAdj || isAdv) && !isCompound && tk.length >= 5 && /(syz|siz|suz|süz)$/.test(tk)) {
     notesFa.push('پسوند «-syz/-siz» معادل پیشوند «بی‌/نا» در فارسی است.');
     notesEn.push('The suffix “-syz/-siz/-suz/-süz” corresponds to English “-less” or “un-”.');
-  } else if (/(ly|li|lu|lü)$/.test(tk)) {
-    posFa = 'صفت نسبی (با.../دارای...)';
-    posEn = 'Adjective (“having / characterized by …”)';
-    notesFa.push('پسوند «-ly/-li» صفت دارندگی می‌سازد.');
+  }
+  if (isAdj && !isCompound && tk.length >= 5 && /(ly|li|lu|lü)$/.test(tk)) {
+    notesFa.push('پسوند «-ly/-li» صفت دارندگی و نسبت می‌سازد.');
     notesEn.push('The suffix “-ly/-li/-lu/-lü” forms possessive/attributive adjectives.');
-  } else if (/(çy|çi|jy|ji)$/.test(tk)) {
-    posFa = 'اسم فاعل / شغل';
-    posEn = 'Agent / occupational noun';
+  }
+  if (isNoun && !isCompound && tk.length >= 4 && /(çy|çi|jy|ji)$/.test(tk)) {
     notesFa.push('پسوند «-çy/-çi» (مانند «-چی» در فارسی) نام پیشه یا کنشگر می‌سازد.');
     notesEn.push('The suffix “-çy/-çi/-jy/-ji” denotes a practitioner or agent.');
-  } else if (tags.includes('adjective')) {
-    posFa = 'صفت';
-    posEn = 'Adjective';
-  } else if (tags.includes('noun')) {
-    posFa = 'اسم';
-    posEn = 'Noun';
-  } else if (tags.includes('adverb')) {
-    posFa = 'قید';
-    posEn = 'Adverb';
   }
 
-  if (isLoanword) {
-    notesFa.push('این واژه به‌عنوان وام‌واژه روسی در فرهنگ ترکمنی ثبت شده است.');
-    notesEn.push('Marked as a Russian loanword used in modern Turkmen.');
+  const domainKey = (entry.domain || '').toLowerCase().trim();
+  const domainFa = domainKey ? (DOMAIN_LABELS_FA[domainKey] || null) : null;
+  const domainEn = domainKey ? (DOMAIN_LABELS_EN[domainKey] || null) : null;
+  if (domainFa && domainEn) {
+    notesFa.push(`حوزهٔ کاربرد: ${domainFa}.`);
+    notesEn.push(`Domain: ${domainEn}.`);
   }
+
+  if (isLoanword && usage === 'turkmenistan_standard') {
+    notesFa.push('وام‌واژه روسی/بین‌المللی — عمدتاً در ترکمنیِ رسمی و متون علمی ترکمنستان به کار می‌رود و در ترکمنیِ ایران کاربرد کمی دارد.');
+    notesEn.push('Russian/international loanword — primarily used in official Turkmenistan literary/academic Turkmen, less common in Iranian Turkmen.');
+  } else if (isLoanword) {
+    notesFa.push('این واژه به‌عنوان وام‌واژه روسی یا بین‌المللی در فرهنگ ترکمنی ثبت شده است.');
+    notesEn.push('Marked as a Russian or international loanword used in modern Turkmen.');
+  }
+
   if (isCompound) {
-    notesFa.push('یک ترکیب/عبارت چندبخشی در زبان ترکمنی است.');
+    notesFa.push('یک ترکیب یا عبارت چندبخشی در زبان ترکمنی است.');
     notesEn.push('A multi-word compound expression in Turkmen.');
   }
+
   const harmony = getVowelHarmony(tk);
   if (harmony === 'back') {
     notesFa.push('هماهنگی واکه‌ها: پسین (a, o, u, y).');
@@ -367,7 +478,7 @@ export function analyzeMorphology(entry: DictEntry): MorphologyInfo {
     notesEn.push('Vowel harmony: mixed (typical of compounds or loanwords).');
   }
 
-  return { posFa, posEn, notesFa, notesEn, isLoanword, isCompound, syllableCount };
+  return { posFa, posEn, domainFa, domainEn, origin, usage, notesFa, notesEn, isLoanword, isCompound, syllableCount };
 }
 
 export const TURKMEN_ALPHABET = [

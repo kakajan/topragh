@@ -1,15 +1,15 @@
 # Topragh (توپراق) — Turkmen ↔ Persian & English Dictionary
 
-> Free online Turkmen–Persian–English dictionary with 13,740 cleaned headwords, Perso-Arabic Turkmen script conversion, alphabet guide, morphology notes, and Russian loanword index.
+> Free online Turkmen–Persian–English reference dictionary with 12,826 cleaned headwords across 29 word-initial letters (official 30-letter Turkmen alphabet; `ň` never starts a word), 12,812 reviewed entries (99.9%), Perso-Arabic Turkmen script conversion, alphabet guide, verified POS/morphology notes, and 1,454 Russian/international loanwords (with 179 linked native Turkmen equivalents).
 
 - Homepage (Persian): https://topragh.ir/
 - Homepage (English): https://topragh.ir/en/
-- Alphabetical Browse: https://topragh.ir/browse/ | https://topragh.ir/en/browse/
+- Alphabetical Browse (29 initial letters): https://topragh.ir/browse/ | https://topragh.ir/en/browse/
 - Turkmen Script Converter (Latin ↔ Perso-Arabic): https://topragh.ir/converter/ | https://topragh.ir/en/converter/
 - Turkmen Alphabet Guide (30 letters, IPA): https://topragh.ir/alphabet/ | https://topragh.ir/en/alphabet/
 - Everyday Phrases & Vocabulary: https://topragh.ir/phrases/ | https://topragh.ir/en/phrases/
-- Russian Loanwords Index (903 entries): https://topragh.ir/loanwords/ | https://topragh.ir/en/loanwords/
-- About & Sources: https://topragh.ir/about/ | https://topragh.ir/en/about/
+- Russian & International Loanwords Index (1,454 entries): https://topragh.ir/loanwords/ | https://topragh.ir/en/loanwords/
+- About & Methodology: https://topragh.ir/about/#methodology | https://topragh.ir/en/about/#methodology
 - Contribute Corrections: https://topragh.ir/contribute/ | https://github.com/kakajan/topragh
 
 ## Citation format
@@ -18,4 +18,4 @@ Canonical entry URLs use percent-encoded UTF-8 with trailing slashes:
 - English: `https://topragh.ir/en/w/{id}/`
 
 ## Data note
-Core lexicon is adapted from the Peace Corps Turkmen–English dictionary (1996–1999) for free educational use. Persian glosses are actively improved via community contributions. Maintained by Aytronic (https://aytronic.ir/).
+Core lexicon is adapted from the Peace Corps Turkmen–English dictionary (1996–1999) for free educational use and underwent a full 100% lexicographic audit plus adversarial QA review (12,812 reviewed entries, 4,530 canonical 301 redirects). Maintained by Aytronic (https://aytronic.ir/).

@@ -57,6 +57,15 @@ const faqLd = {
         <p>{section.body}</p>
       </section>
     ))}
+    <section id="methodology" class="prose-section">
+      <h2>Lexicography Methodology &amp; Quality Standards</h2>
+      <ul>
+        <li><strong>Official 30-letter alphabet:</strong> All headwords are normalized to NFC Turkmen Latin orthography across the 29 valid word-initial letters (velar nasal <code>ň</code> never starts a word in Turkmen).</li>
+        <li><strong>Iranian Turkmen Perso-Arabic script:</strong> Bidirectional conversion preserves exact vowel distinctions (<code>ä → أ</code>, short <code>e → اِ / ـِ / ه</code>, <code>ň → نگ</code>, rounded vowels <code>o/ö/u/ü</code>, and vowel-harmony <code>g/k → غ/گ, ق/ک</code>).</li>
+        <li><strong>Part-of-speech &amp; gloss integrity:</strong> Turkmen infinitive verbs (<code>-mak/-mek</code>) strictly map to Persian infinitives, while nouns/adjectives/postpositions carry non-verbal glosses. Morphological notes are gated on verified POS tags rather than raw suffix heuristics.</li>
+        <li><strong>Loanword register &amp; native equivalents:</strong> Russian and international loanwords borrowed via Russian (often specific to Turkmenistan's official literary standard) are clearly labeled and cross-linked to native Turkmen equivalents where available.</li>
+      </ul>
+    </section>
     <p style="margin: 0.25rem 0 0;">
       <a class="cta" href={localePath(locale, 'contribute')}>
         <span>{t.about.contributeLink}</span>

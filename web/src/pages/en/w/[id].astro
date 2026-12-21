@@ -2,6 +2,7 @@
 import { getMessages, localePath } from '../../../i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {
+  getEntryById,
   getPrevNext,
   getRelatedEntries,
   isEnIndexable,
@@ -28,6 +29,7 @@ const t = getMessages(locale);
 
 const persoArabic = latinToPersoArabic(entry.tk);
 const morph = analyzeMorphology(entry);
+const nativeEqEntry = entry.native_equivalent ? getEntryById(entry.native_equivalent) : null;
 const { prev, next } = getPrevNext(entry);
 const related = getRelatedEntries(entry, 8);
 const letterSlug = encodeURIComponent(entry.letter.normalize('NFC'));
@@ -40,6 +42,23 @@ const savePayload = JSON.stringify({
   fa: entry.fa || '',
   en: entry.en || '',
   ar: persoArabic,
+});
+const shareCardPayload = JSON.stringify({
+  id: entry.id,
+  tk: entry.tk,
+  ar: persoArabic,
+  fa: entry.fa || undefined,
+  en: entry.en || undefined,
+  posFa: morph.posFa,
+  posEn: morph.posEn,
+  domainFa: morph.domainFa || undefined,
+  domainEn: morph.domainEn || undefined,
+  syllables: morph.syllableCount,
+  senses: (entry.senses || []).slice(0, 3).map((s) => ({
+    fa: s.fa || undefined,
+    en: s.en || undefined,
+  })),
+  url: `https://topragh.ir/en/w/${encodedId}/`,
 });
 
 const title = `${entry.tk} meaning in English & Persian`;
@@ -143,9 +162,13 @@ const breadcrumbLd = {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><rect x="8" y="2" width="8" height="4" rx="1" /></svg>
           <span>Copy meaning</span>
         </button>
-        <button type="button" class="action-btn" data-share-url={`https://topragh.ir/en/w/${encodedId}/`} data-share-title={`${entry.tk} meaning — Topragh`} data-done="Link copied">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>
-          <span>Share</span>
+        <button type="button" class="action-btn action-btn--share" data-share-card={shareCardPayload}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="m21 15-5-5L5 21" />
+          </svg>
+          <span>Share card</span>
         </button>
       </div>
     </header>
@@ -176,10 +199,28 @@ const breadcrumbLd = {
       )}
       <div class="entry-meta-bar">
         <span class="pill">{morph.posEn}</span>
+        {morph.domainEn && <span class="pill pill--domain">{morph.domainEn}</span>}
         <span class="pill tnum">{morph.syllableCount} syllables</span>
-        {morph.isLoanword && <a class="pill pill--gold pill--link" href="/en/loanwords/">Russian loanword</a>}
+        {morph.isLoanword && (
+          <a
+            class={morph.usage === 'turkmenistan_standard' ? 'pill pill--register pill--link' : 'pill pill--gold pill--link'}
+            href="/en/loanwords/"
+          >
+            {morph.usage === 'turkmenistan_standard' ? 'Russian loanword · Turkmenistan std.' : 'Russian loanword'}
+          </a>
+        )}
         <a class="edit-link" href={localePath(locale, 'contribute')}>{t.entry.draftNote}</a>
       </div>
+      {nativeEqEntry && (
+        <div class="native-eq-box" role="note">
+          <span class="native-eq-box__label">Native Turkmen equivalent:</span>
+          <a class="native-eq-box__link" href={`/en/w/${encodeURIComponent(nativeEqEntry.id)}/`}>
+            <strong lang="tk">{nativeEqEntry.tk}</strong>
+            <span class="native-eq-box__script" dir="rtl" lang="fa-Arab">({latinToPersoArabic(nativeEqEntry.tk)})</span>
+            {nativeEqEntry.en && <span>— {nativeEqEntry.en}</span>}
+          </a>
+        </div>
+      )}
     </section>
 
     <section class="entry-notes">
@@ -195,6 +236,9 @@ const breadcrumbLd = {
         <span>Open this word in the script converter</span>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </a>
+      <p class="methodology-note">
+        Editorial standards: <a href="/en/about/#methodology">Topragh lexicography methodology</a>
+      </p>
     </section>
 
     {related.length > 0 && (

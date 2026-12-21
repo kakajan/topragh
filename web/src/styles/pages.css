@@ -378,10 +378,17 @@
   line-height: 1.45;
 }
 
-.phrase-copy-btn {
+.phrase-actions {
   position: absolute;
   inset-block-end: 0.65rem;
   inset-inline-end: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.phrase-share-btn,
+.phrase-copy-btn {
   width: 2rem;
   height: 2rem;
   display: inline-grid;
@@ -394,6 +401,7 @@
 }
 
 @media (hover: hover) {
+  .phrase-share-btn:hover,
   .phrase-copy-btn:hover {
     border-color: var(--color-brand);
     color: var(--color-brand-deep);
