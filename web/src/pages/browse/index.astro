@@ -1,5 +1,6 @@
 ---
 import BrowseApp from '../../components/BrowseApp.vue';
+import GolDivider from '../../components/GolDivider.astro';
 import { getMessages } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getSortedLetters, loadStats } from '../../lib/loadEntries';
@@ -29,10 +30,10 @@ const dictLd = {
 >
   <section class="page-hero">
     <h1>{t.browse.title}</h1>
-    <p>{t.browse.description} ({stats.totalEntries.toLocaleString('fa-IR')} سرواژه در {letters.length} حرف)</p>
+    <p>{t.browse.description} ({stats.totalEntries.toLocaleString('fa-IR')} سرواژه در {letters.length.toLocaleString('fa-IR')} حرف)</p>
   </section>
 
-  <section class="letter-hub-grid" aria-label="alphabet index">
+  <section class="letter-hub-grid" aria-label="فهرست الفبایی">
     {letters.map(({ letter, count, entries }) => {
       const slug = encodeURIComponent(letter.normalize('NFC'));
       return (
@@ -41,7 +42,7 @@ const dictLd = {
             <a class="letter-card__title" href={`/browse/${slug}/`} dir="ltr">
               {letter.toUpperCase()}
             </a>
-            <span class="letter-card__count">{count} واژه</span>
+            <span class="letter-card__count">{count.toLocaleString('fa-IR')} واژه</span>
           </div>
           <ul class="letter-card__samples">
             {entries.slice(0, 4).map((e) => (
@@ -54,6 +55,8 @@ const dictLd = {
       );
     })}
   </section>
+
+  <GolDivider />
 
   <section class="quick-browse">
     <h2>مرور سریع تعاملی</h2>

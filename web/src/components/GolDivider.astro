@@ -1,0 +1,13 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+<div class={`gol-divider ${className}`.trim()} aria-hidden="true">
+  <svg width="24" height="16" viewBox="0 0 24 16" fill="none">
+    <path d="M12 1L20 8L12 15L4 8L12 1Z" stroke="currentColor" stroke-width="1.4" />
+    <path d="M12 4.5L16 8L12 11.5L8 8L12 4.5Z" fill="currentColor" opacity="0.28" />
+    <circle cx="12" cy="8" r="1.4" fill="currentColor" />
+  </svg>
+</div>

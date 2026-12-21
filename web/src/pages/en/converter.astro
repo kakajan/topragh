@@ -1,11 +1,16 @@
 ---
 import ScriptConverter from '../../components/ScriptConverter.vue';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getEntriesByLetter, loadCanonicalEntries } from '../../lib/loadEntries';
 import { TURKMEN_ALPHABET } from '../../lib/turkmenScript';
+
+const allEntries = loadCanonicalEntries();
+const entryById = new Map(allEntries.map((e) => [e.id, e]));
+const byLetter = getEntriesByLetter();
 
 const title = 'Turkmen Script Converter (Latin ↔ Perso-Arabic)';
 const description =
-  'Free online Turkmen transliteration tool converting between standard Turkmen Latin script and Iranian Turkmen Perso-Arabic script with a letter mapping table.';
+  'Free online converter between the official Turkmen Latin alphabet and the Iranian Turkmen Perso-Arabic script, with a full 30-letter correspondence chart.';
 
 const appLd = {
   '@context': 'https://schema.org',
@@ -29,21 +34,21 @@ const breadcrumbLd = {
 ---
 
 <BaseLayout locale="en" title={title} description={description} canonicalPath="/en/converter/" jsonLd={[appLd, breadcrumbLd]}>
-  <nav class="crumbs" aria-label="breadcrumb">
+  <nav class="crumbs" aria-label="Breadcrumb">
     <a href="/en/">Home</a>
-    <span aria-hidden="true"> / </span>
+    <span class="crumbs__sep" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
     <span>Script Converter</span>
   </nav>
 
   <section class="page-hero">
     <h1>Turkmen Script Converter (Latin ↔ Perso-Arabic)</h1>
-    <p>Instantly convert Turkmen text between modern Latin orthography and Iranian Turkmen Perso-Arabic script.</p>
+    <p>Type Turkmen text in Latin script to convert it instantly to Iranian Turkmen Perso-Arabic script, or vice versa.</p>
   </section>
 
   <ScriptConverter client:load locale="en" />
 
   <section class="home-section">
-    <h2>Turkmen script mapping table</h2>
+    <h2>Letter Correspondence Table</h2>
     <div class="table-wrap">
       <table class="data-table">
         <thead>
@@ -51,18 +56,32 @@ const breadcrumbLd = {
             <th>Latin</th>
             <th>Perso-Arabic</th>
             <th>IPA</th>
-            <th>Browse letter</th>
+            <th>Example</th>
           </tr>
         </thead>
         <tbody>
-          {TURKMEN_ALPHABET.map((row) => (
-            <tr>
-              <td><strong>{row.upper} {row.letter}</strong></td>
-              <td dir="rtl">{row.fa}</td>
-              <td>{row.ipa}</td>
-              <td><a href={`/en/browse/${encodeURIComponent(row.letter)}/`}>{row.example}</a></td>
-            </tr>
-          ))}
+          {TURKMEN_ALPHABET.map((row) => {
+            const hasBrowse = (byLetter.get(row.letter)?.length || 0) > 0;
+            const exampleEntry = entryById.get(row.example) || (row.letter === 'ň' ? entryById.get('deňiz') : undefined);
+            return (
+              <tr>
+                <td>
+                  {hasBrowse ? (
+                    <a href={`/en/browse/${encodeURIComponent(row.letter)}/`}><strong>{row.upper} {row.letter}</strong></a>
+                  ) : (
+                    <strong>{row.upper} {row.letter}</strong>
+                  )}
+                </td>
+                <td dir="rtl" lang="fa-Arab">{row.fa}</td>
+                <td>{row.ipa}</td>
+                <td>
+                  {exampleEntry ? (
+                    <a href={`/en/w/${encodeURIComponent(exampleEntry.id)}/`}>{exampleEntry.tk}</a>
+                  ) : row.example}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

@@ -1,8 +1,10 @@
 ---
+import GolDivider from '../components/GolDivider.astro';
 import SearchApp from '../components/SearchApp.vue';
+import WordDiscovery from '../components/WordDiscovery.vue';
 import { getMessages } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getSortedLetters, loadCanonicalEntries, loadStats, POPULAR_IDS } from '../lib/loadEntries';
+import { getDiscoveryPool, getSortedLetters, loadCanonicalEntries, loadStats, POPULAR_IDS } from '../lib/loadEntries';
 import { latinToPersoArabic } from '../lib/turkmenScript';
 
 const locale = 'fa' as const;
@@ -11,6 +13,7 @@ const stats = loadStats();
 const letters = getSortedLetters();
 const entries = loadCanonicalEntries();
 const featured = entries.filter((e) => POPULAR_IDS.has(e.id)).slice(0, 24);
+const discoveryPool = getDiscoveryPool(36);
 
 const dictLd = {
   '@context': 'https://schema.org',
@@ -33,9 +36,13 @@ const dictLd = {
   <section class="home-hero">
     <h1 class="home-hero__brand">{t.brand}</h1>
     <p class="home-hero__lead">{t.home.description}</p>
-    <p class="home-hero__trust">
-      {stats.totalEntries.toLocaleString('fa-IR')} سرواژه · {t.home.trustLine}
-    </p>
+    <div class="trust-strip">
+      <span class="trust-pill"><strong>{stats.totalEntries.toLocaleString('fa-IR')}</strong> سرواژه</span>
+      {stats.reviewedCount && (
+        <span class="trust-pill"><strong>{stats.reviewedCount.toLocaleString('fa-IR')}</strong> بازبینی‌شده</span>
+      )}
+      <span class="trust-pill"><strong>۳۰</strong> حرف الفبا</span>
+    </div>
   </section>
 
   <div class="search-shell">
@@ -47,35 +54,81 @@ const dictLd = {
       emptyLabel={t.home.empty}
       loadingLabel={t.home.loading}
       draftLabel={t.home.draft}
-      bothLabel={t.home.both}
+      verifiedLabel={t.ui.verified}
+      filterAllLabel={t.ui.filterAll}
+      filterReviewedLabel={t.ui.filterReviewed}
+      filterStartsLabel={t.ui.filterStartsWith}
+      keyboardLabel={t.ui.keyboardLabel}
+      resultsCountLabel={t.ui.resultsCount}
+      retryLabel={t.ui.retry}
+      tryConverterLabel={t.ui.tryConverter}
+      clearLabel={t.ui.clearSearch}
+      recentLabel={t.ui.recentSearches}
+      clearRecentLabel={t.ui.quickSearchClearRecent}
+      starterLabel={t.ui.starterQueries}
     />
   </div>
+
+  <section class="home-section">
+    <WordDiscovery
+      client:visible
+      locale={locale}
+      pool={discoveryPool}
+      eyebrow={t.ui.discoveryEyebrow}
+      shuffleLabel={t.ui.discoveryShuffle}
+      openEntryLabel={t.ui.discoveryOpenEntry}
+      copyLabel={t.ui.discoveryCopy}
+      saveLabel={t.ui.notebookSave}
+      savedLabel={t.ui.notebookSaved}
+      copiedLabel={t.ui.copied}
+    />
+  </section>
 
   <section class="home-section">
     <h2>ابزارها و راهنماهای زبان ترکمنی</h2>
     <div class="pillar-grid">
       <a class="pillar-card" href="/converter/">
-        <strong>مبدل خط ترکمنی (لاتین ↔ فارسی)</strong>
-        <span>تبدیل آنی متن ترکمنی بین خط لاتین ترکمنستان و خط فارسی-عربی ترکمن‌صحرا.</span>
+        <span class="pillar-card__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4" /><path d="M17 14H3l4 4" /></svg>
+        </span>
+        <strong>مبدل خط ترکمنی</strong>
+        <span>تبدیل آنی متن ترکمنی بین خط لاتین و خط فارسی-عربی ترکمن‌صحرا.</span>
       </a>
       <a class="pillar-card" href="/alphabet/">
+        <span class="pillar-card__icon pillar-card__icon--gold" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
+        </span>
         <strong>راهنمای الفبای ترکمنی</strong>
-        <span>آشنایی با ۳۰ حرف الفبای ترکمنی، تلفظ، معادل فارسی و مثال‌های واقعی.</span>
+        <span>۳۰ حرف الفبا با معادل فارسی، آوانگاری IPA و آهنگ مصوت‌ها.</span>
       </a>
       <a class="pillar-card" href="/phrases/">
+        <span class="pillar-card__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+        </span>
         <strong>واژگان و اصطلاحات روزمره</strong>
-        <span>احوالپرسی، اعداد، خانواده، زمان و افعال پرکاربرد ترکمنی با معنی فارسی.</span>
+        <span>احوالپرسی، خانواده، خوراک و واژگان پرکاربرد با کپی سریع.</span>
       </a>
       <a class="pillar-card" href="/loanwords/">
-        <strong>وام‌واژه‌های روسی در ترکمنی</strong>
-        <span>فهرست کامل {stats.loanwordCount.toLocaleString('fa-IR')} وام‌واژه روسی رایج در زبان ترکمنی.</span>
+        <span class="pillar-card__icon pillar-card__icon--gold" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></svg>
+        </span>
+        <strong>وام‌واژه‌های روسی</strong>
+        <span>فهرست {stats.loanwordCount.toLocaleString('fa-IR')} وام‌واژه روسی رایج در زبان ترکمنی.</span>
       </a>
     </div>
   </section>
 
-  <section class="home-section">
-    <h2>مرور الفبایی واژگان</h2>
-    <nav class="letter-links" aria-label="alphabetical browse">
+  <GolDivider />
+
+  <section class="home-section" style="margin-top: 0;">
+    <div class="section-head">
+      <h2>مرور الفبایی واژگان</h2>
+      <a class="section-link" href="/browse/">
+        <span>مشاهده همه</span>
+        <svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
+    </div>
+    <nav class="letter-links" aria-label="مرور الفبایی">
       {letters.map(({ letter, count }) => (
         <a class="letter-pill" href={`/browse/${encodeURIComponent(letter.normalize('NFC'))}/`} dir="ltr">
           <span>{letter.toUpperCase()}</span>
@@ -86,7 +139,7 @@ const dictLd = {
   </section>
 
   <section class="home-section">
-    <h2>واژگان برگزیده و پرجست‌وجو</h2>
+    <h2>واژگان برگزیده و پرجستجو</h2>
     <ul class="word-grid">
       {featured.map((e) => (
         <li>

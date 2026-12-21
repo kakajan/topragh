@@ -25,10 +25,7 @@ export function getStaticPaths() {
     for (let p = 1; p <= totalPages; p++) {
       const start = (p - 1) * PAGE_SIZE;
       paths.push({
-        params: {
-          letter,
-          page: p === 1 ? undefined : String(p),
-        },
+        params: { letter, page: p === 1 ? undefined : String(p) },
         props: {
           letter,
           pageNum: p,
@@ -51,7 +48,7 @@ const title =
   pageNum === 1
     ? `Turkmen words starting with ${upper} (${totalCount})`
     : `Turkmen words starting with ${upper} — Page ${pageNum}`;
-const description = `Browse ${totalCount} Turkmen dictionary headwords starting with ${upper} with Perso-Arabic script, English, and Persian meanings (page ${pageNum} of ${totalPages}).`;
+const description = `Browse ${totalCount} Turkmen dictionary entries starting with letter ${upper} with Perso-Arabic script and English/Persian glosses (page ${pageNum} of ${totalPages}).`;
 
 const prevPath =
   pageNum <= 1 ? null : pageNum === 2 ? `/en/browse/${letterEnc}/` : `/en/browse/${letterEnc}/${pageNum - 1}/`;
@@ -86,17 +83,17 @@ const breadcrumbLd = {
   nextPath={nextPath}
   jsonLd={[collectionLd, breadcrumbLd]}
 >
-  <nav class="crumbs" aria-label="breadcrumb">
+  <nav class="crumbs" aria-label="Breadcrumb">
     <a href="/en/">Home</a>
-    <span aria-hidden="true"> / </span>
+    <span class="crumbs__sep" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
     <a href="/en/browse/">Browse</a>
-    <span aria-hidden="true"> / </span>
+    <span class="crumbs__sep" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
     <span>Letter {upper}</span>
   </nav>
 
   <section class="page-hero">
     <h1>Turkmen words starting with {upper}</h1>
-    <p>{totalCount} headwords — page {pageNum} of {totalPages}</p>
+    <p class="tnum">{totalCount.toLocaleString('en-US')} headwords — Page {pageNum} of {totalPages}</p>
   </section>
 
   <nav class="letter-links" aria-label="letters">
@@ -122,8 +119,8 @@ const breadcrumbLd = {
             <strong lang="tk">{e.tk}</strong>
             <span class="hub-script" dir="rtl" lang="fa-Arab">{latinToPersoArabic(e.tk)}</span>
           </div>
-          <span class="hub-en" dir="ltr" lang="en">{e.en}</span>
-          <span class="hub-fa" dir="rtl" lang="fa">{e.fa}</span>
+          <span class="hub-en" lang="en" style="color: var(--color-text); font-size: 0.92rem;">{e.en}</span>
+          <span class="hub-fa" dir="rtl" lang="fa" style="color: var(--color-text-muted); font-size: 0.85rem;">{e.fa}</span>
         </a>
       </li>
     ))}
@@ -131,18 +128,28 @@ const breadcrumbLd = {
 
   {totalPages > 1 && (
     <nav class="hub-pager" aria-label="pages">
-      {prevPath && <a href={prevPath}>← Previous</a>}
+      {prevPath ? (
+        <a href={prevPath}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          Previous
+        </a>
+      ) : <span />}
       <div class="hub-pager__nums">
         {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => {
           const href = n === 1 ? `/en/browse/${letterEnc}/` : `/en/browse/${letterEnc}/${n}/`;
           return (
-            <a href={href} class={n === pageNum ? 'is-active' : undefined}>
+            <a href={href} class={n === pageNum ? 'is-active' : undefined} aria-current={n === pageNum ? 'page' : undefined}>
               {n}
             </a>
           );
         })}
       </div>
-      {nextPath && <a href={nextPath}>Next →</a>}
+      {nextPath ? (
+        <a href={nextPath}>
+          Next
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </a>
+      ) : <span />}
     </nav>
   )}
 </BaseLayout>

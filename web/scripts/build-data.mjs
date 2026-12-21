@@ -18,7 +18,7 @@ const publicDir = path.join(webRoot, 'public');
 const outDir = path.join(publicDir, 'data');
 const lettersDir = path.join(outDir, 'letters');
 
-const FOLD = { ä: 'a', ç: 'c', ň: 'n', ö: 'o', ş: 's', ü: 'u', ý: 'y', ž: 'z' };
+const FOLD = { ä: 'a', ç: 'c', ň: 'n', ñ: 'n', ö: 'o', ş: 's', ü: 'u', ý: 'y', ÿ: 'y', ž: 'z' };
 const POPULAR_IDS = new Set([
   'jem', 'sessiz', 'gury', 'meslik', 'mele', 'bes', 'tüm', 'ata',
   'dert', 'jahan', 'ses', 'kert', 'nal', 'ýaýratmak', 'sersag',
@@ -68,7 +68,7 @@ console.log(`source=${entriesPath} count=${entries.length}`);
 // Search index — indexes normalized Perso-Arabic script (tkArab) and normalized fa while storing originals!
 const mini = new MiniSearch({
   fields: ['tk', 'tkFold', 'tkArab', 'en', 'fa'],
-  storeFields: ['tk', 'en', 'fa', 'letter'],
+  storeFields: ['tk', 'en', 'fa', 'letter', 'rv'],
   searchOptions: { boost: { tk: 4, tkFold: 3, tkArab: 3, fa: 2, en: 2 }, prefix: true, fuzzy: 0.15 },
 });
 const indexDocs = entries.map((e) => ({
@@ -79,6 +79,7 @@ const indexDocs = entries.map((e) => ({
   en: e.en || '',
   fa: normalizePersoArabic(e.fa || ''),
   letter: e.letter,
+  rv: e.fa_status === 'reviewed' ? 1 : 0,
 }));
 const storeById = new Map(entries.map((e) => [e.id, e]));
 mini.addAll(indexDocs);

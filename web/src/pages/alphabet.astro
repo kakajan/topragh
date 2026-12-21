@@ -1,4 +1,5 @@
 ---
+import GolDivider from '../components/GolDivider.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getEntriesByLetter, loadCanonicalEntries } from '../lib/loadEntries';
 import { latinToPersoArabic, TURKMEN_ALPHABET } from '../lib/turkmenScript';
@@ -7,31 +8,32 @@ const allEntries = loadCanonicalEntries();
 const entryById = new Map(allEntries.map((e) => [e.id, e]));
 const containsN = allEntries.filter((e) => e.tk.toLowerCase().includes('ň')).length;
 const byLetter = getEntriesByLetter();
+const VOWELS = new Set(['a', 'ä', 'e', 'i', 'o', 'ö', 'u', 'ü', 'y']);
+const SPECIALS = new Set(['ä', 'ç', 'ň', 'ö', 'ş', 'ü', 'ý', 'ž']);
+
 const title = 'راهنمای کامل الفبای ترکمنی (۳۰ حرف با تلفظ و معادل فارسی)';
 const description =
   'آموزش الفبای لاتین زبان ترکمنی (۳۰ حرف) همراه با معادل خط فارسی-عربی ترکمنی، آوانگاری IPA، واکه‌های پسین و پیشین و لینک به واژگان هر حرف.';
 
+const faqs = [
+  {
+    q: 'الفبای ترکمنی چند حرف دارد؟',
+    a: 'الفبای رسمی لاتین ترکمنی ۳۰ حرف دارد که از میان آن‌ها ۹ حرف صدادار (a, ä, e, i, o, ö, u, ü, y) و ۲۱ حرف بی‌صدا هستند.',
+  },
+  {
+    q: 'تفاوت حروف خاص ä، ç، ň، ö، ş، ü، ý، ž در ترکمنی چیست؟',
+    a: 'حرف ý معادل «ی» بی‌صدا، y معادل واکه پسین «ای»، ň معادل «نگ»، ş معادل «ش»، ç معادل «چ»، ž معادل «ژ»، ä معادل «اَ» کشیده، ö شبیه «او» گرد پیشین و ü واکه لب‌گرد پیشین است.',
+  },
+];
+
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'الفبای ترکمنی چند حرف دارد؟',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'الفبای رسمی لاتین ترکمنی ۳۰ حرف دارد که از میان آن‌ها ۹ حرف صدادار (a, ä, e, i, o, ö, u, ü, y) و ۲۱ حرف بی‌صدا هستند.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'تفاوت حروف خاص ä، ç، ň، ö، ş، ü، ý، ž در ترکمنی چیست؟',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'حرف ý معادل «ی» بی‌صدا، y معادل واکه پسین «ای»، ň معادل «نگ»، ş معادل «ش»، ç معادل «چ»، ž معادل «ژ»، ä معادل «اَ» کشیده، ö شبیه «او» گرد پیشین و ü واکه لب‌گرد پیشین است.',
-      },
-    },
-  ],
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
 };
 
 const breadcrumbLd = {
@@ -45,81 +47,152 @@ const breadcrumbLd = {
 ---
 
 <BaseLayout locale="fa" title={title} description={description} canonicalPath="/alphabet/" jsonLd={[faqLd, breadcrumbLd]}>
-  <nav class="crumbs" aria-label="breadcrumb">
+  <nav class="crumbs" aria-label="مسیر صفحه">
     <a href="/">خانه</a>
-    <span aria-hidden="true"> / </span>
+    <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
     <span>الفبای ترکمنی</span>
   </nav>
 
   <section class="page-hero">
     <h1>راهنمای الفبای زبان ترکمنی</h1>
-    <p>الفبای رسمی لاتین ترکمنی شامل ۳۰ حرف (۹ واکه و ۲۱ همخوان) است. در جدول زیر معادل فارسی-عربی، تلفظ و فهرست واژگان هر حرف را می‌بینید.</p>
+    <p>الفبای رسمی لاتین ترکمنی شامل ۳۰ حرف (۹ واکه و ۲۱ همخوان) است. روی فیلترها بزنید تا حروف صدادار، بی‌صدا یا ۸ حرف خاص ترکمنی را جداگانه ببینید.</p>
   </section>
 
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>حرف</th>
-          <th>معادل فارسی-عربی</th>
-          <th>تلفظ IPA</th>
-          <th>نمونه</th>
-          <th>واژگان حرف</th>
-        </tr>
-      </thead>
-      <tbody>
-        {TURKMEN_ALPHABET.map((item) => {
-          const list = byLetter.get(item.letter) || [];
-          const found = entryById.get(item.example) || list.find((e) => e.id === item.example) || list[0];
-          const isVelarN = item.letter === 'ň';
-          return (
-            <tr>
-              <td dir="ltr"><strong>{item.upper} {item.letter}</strong></td>
-              <td>{item.fa}</td>
-              <td dir="ltr">{item.ipa}</td>
-              <td>
-                {found ? (
-                  <a href={`/w/${encodeURIComponent(found.id)}/`}>
-                    <strong dir="ltr" lang="tk">{found.tk}</strong> ({latinToPersoArabic(found.tk)}) — {found.fa}
-                  </a>
-                ) : item.example}
-              </td>
-              <td>
-                {list.length > 0 ? (
-                  <a href={`/browse/${encodeURIComponent(item.letter)}/`}>{list.length} واژه</a>
-                ) : isVelarN ? (
-                  <span class="alphabet-note-inline" title="هیچ واژه‌ای در ترکمنی با ň آغاز نمی‌شود">
-                    آغاز نمی‌شود* ({containsN} میانی/پایانی)
-                  </span>
-                ) : '—'}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+  <div class="filter-bar" role="group" aria-label="فیلتر حروف الفبا">
+    <button type="button" class="filter-chip is-active" data-letter-filter="all" aria-pressed="true">همه ۳۰ حرف</button>
+    <button type="button" class="filter-chip" data-letter-filter="vowel" aria-pressed="false">۹ واکه</button>
+    <button type="button" class="filter-chip" data-letter-filter="consonant" aria-pressed="false">۲۱ همخوان</button>
+    <button type="button" class="filter-chip" data-letter-filter="special" aria-pressed="false">۸ حرف خاص ترکمنی</button>
   </div>
 
-  <section class="home-section">
-    <h2>نکته آواشناسی درباره حرف Ň ň</h2>
+  <div class="alpha-grid">
+    {TURKMEN_ALPHABET.map((item) => {
+      const isVowel = VOWELS.has(item.letter);
+      const isSpecial = SPECIALS.has(item.letter);
+      const list = byLetter.get(item.letter) || [];
+      const found = entryById.get(item.example) || list[0];
+      return (
+        <article
+          class={`alpha-tile ${isVowel ? 'alpha-tile--vowel' : ''} ${isSpecial ? 'alpha-tile--special' : ''}`}
+          data-alpha-tile
+          data-kind={isVowel ? 'vowel' : 'consonant'}
+          data-special={isSpecial ? '1' : '0'}
+        >
+          <div class="alpha-tile__head">
+            <span class="alpha-tile__latin" dir="ltr">{item.upper} {item.letter}</span>
+            <span class="alpha-tile__ipa" dir="ltr">{item.ipa}</span>
+          </div>
+          <span class="alpha-tile__fa">{item.fa}</span>
+          <div class="alpha-tile__meta">
+            {found ? (
+              <a href={`/w/${encodeURIComponent(found.id)}/`} dir="ltr" lang="tk">{found.tk}</a>
+            ) : <span>{item.example}</span>}
+            {list.length > 0 ? (
+              <a class="tnum" href={`/browse/${encodeURIComponent(item.letter)}/`}>{list.length.toLocaleString('fa-IR')} واژه</a>
+            ) : (
+              <span class="tnum">{containsN.toLocaleString('fa-IR')} میانی</span>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <section class="callout-panel">
+    <h2>نکته آواشناسی درباره حرف <bdi dir="ltr">Ň ň</bdi></h2>
     <p>
-      در زبان ترکمنی هیچ واژه‌ای با همخوان خیشومی نرم‌کامی <strong dir="ltr">ň</strong> (<code>/ŋ/</code>، معادل «نگ») آغاز نمی‌شود؛ به همین دلیل در فهرست الفبایی مدخل آغازشده با این حرف وجود ندارد. با این حال، این حرف در میانه و پایان {containsN.toLocaleString('fa-IR')} واژهٔ این فرهنگ بسیار پرکاربرد است؛ برای نمونه:
-      <a href="/w/de%C5%88iz/"><strong dir="ltr" lang="tk">deňiz</strong> (دریا)</a>،
-      <a href="/w/da%C5%88/"><strong dir="ltr" lang="tk">daň</strong> (سپیده‌دم)</a> و
+      در زبان ترکمنی هیچ واژه‌ای با همخوان خیشومی نرم‌کامی <strong dir="ltr">ň</strong> (<code>/ŋ/</code>، معادل «نگ») آغاز نمی‌شود؛ اما در میانه و پایان {containsN.toLocaleString('fa-IR')} واژهٔ این فرهنگ حضور دارد، مثل:{' '}
+      <a href="/w/de%C5%88iz/"><strong dir="ltr" lang="tk">deňiz</strong> (دریا)</a>،{' '}
+      <a href="/w/da%C5%88/"><strong dir="ltr" lang="tk">daň</strong> (سپیده‌دم)</a> و{' '}
       <a href="/w/re%C5%88k/"><strong dir="ltr" lang="tk">reňk</strong> (رنگ)</a>.
     </p>
   </section>
 
   <section class="home-section">
     <h2>هماهنگی واکه‌ها (آهنگ مصوت‌ها)</h2>
-    <p>
-      در زبان ترکمنی واکه‌ها به دو گروه <strong>پسین/ستبر</strong> (<code>a, o, u, y</code>) و
-      <strong>پیشین/نازک</strong> (<code>ä, e, i, ö, ü</code>) تقسیم می‌شوند. پسوندهای دستوری
-      مانند مصدر فعل (<code>-mak / -mek</code>)، جمع (<code>-lar / -ler</code>) و اسم معنی
-      (<code>-lyk / -lik</code>) با آخرین واکهٔ ریشه هماهنگ می‌شوند.
-    </p>
-    <p class="helper-cta">
-      <a href="/converter/">آزمایش نوشتن با مبدل خط لاتین ↔ فارسی ترکمنی ←</a>
+    <div class="harmony-grid">
+      <div class="harmony-card">
+        <h3>واکه‌های پسین (ستبر)</h3>
+        <div class="harmony-vowels" dir="ltr">
+          <span>a</span><span>o</span><span>u</span><span>y</span>
+        </div>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+          پسوندهای همراه: <code dir="ltr">-mak</code>، <code dir="ltr">-lar</code>، <code dir="ltr">-lyk</code>
+        </p>
+      </div>
+      <div class="harmony-card harmony-card--front">
+        <h3>واکه‌های پیشین (نازک)</h3>
+        <div class="harmony-vowels" dir="ltr">
+          <span>ä</span><span>e</span><span>i</span><span>ö</span><span>ü</span>
+        </div>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+          پسوندهای همراه: <code dir="ltr">-mek</code>، <code dir="ltr">-ler</code>، <code dir="ltr">-lik</code>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <GolDivider />
+
+  <section class="home-section" style="margin-top: 0;">
+    <h2>جدول کامل مرجع الفبا</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>حرف</th>
+            <th>معادل فارسی-عربی</th>
+            <th>تلفظ IPA</th>
+            <th>نمونه</th>
+            <th>واژگان حرف</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TURKMEN_ALPHABET.map((item) => {
+            const list = byLetter.get(item.letter) || [];
+            const found = entryById.get(item.example) || list[0];
+            return (
+              <tr>
+                <td dir="ltr"><strong>{item.upper} {item.letter}</strong></td>
+                <td>{item.fa}</td>
+                <td dir="ltr">{item.ipa}</td>
+                <td>
+                  {found ? (
+                    <a href={`/w/${encodeURIComponent(found.id)}/`}>
+                      <strong dir="ltr" lang="tk">{found.tk}</strong> ({latinToPersoArabic(found.tk)}) — {found.fa}
+                    </a>
+                  ) : item.example}
+                </td>
+                <td class="tnum">
+                  {list.length > 0 ? (
+                    <a href={`/browse/${encodeURIComponent(item.letter)}/`}>{list.length.toLocaleString('fa-IR')} واژه</a>
+                  ) : (
+                    <span class="alphabet-note-inline">آغاز نمی‌شود ({containsN.toLocaleString('fa-IR')} میانی/پایانی)</span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <h2>پرسش‌های پرتکرار</h2>
+    <div class="faq-list">
+      {faqs.map((f, i) => (
+        <details class="faq-item" open={i === 0}>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <p style="margin-top: 1.25rem;">
+      <a class="cta" href="/converter/">
+        <span>آزمایش نوشتن در مبدل خط</span>
+        <svg class="icon-dir" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
     </p>
   </section>
 </BaseLayout>

@@ -1,4 +1,5 @@
 ---
+import GolDivider from '../../components/GolDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getEntriesByLetter, loadCanonicalEntries } from '../../lib/loadEntries';
 import { latinToPersoArabic, TURKMEN_ALPHABET } from '../../lib/turkmenScript';
@@ -7,31 +8,32 @@ const allEntries = loadCanonicalEntries();
 const entryById = new Map(allEntries.map((e) => [e.id, e]));
 const containsN = allEntries.filter((e) => e.tk.toLowerCase().includes('ň')).length;
 const byLetter = getEntriesByLetter();
+const VOWELS = new Set(['a', 'ä', 'e', 'i', 'o', 'ö', 'u', 'ü', 'y']);
+const SPECIALS = new Set(['ä', 'ç', 'ň', 'ö', 'ş', 'ü', 'ý', 'ž']);
+
 const title = 'Turkmen Alphabet Guide (30 Letters, IPA & Perso-Arabic)';
 const description =
-  'Complete guide to the 30-letter modern Turkmen Latin alphabet with IPA pronunciation, Iranian Turkmen Perso-Arabic equivalents, vowel harmony rules, and dictionary links.';
+  'Complete guide to the official 30-letter Turkmen Latin alphabet with Perso-Arabic equivalents, IPA pronunciation, vowel harmony, and browsable examples.';
+
+const faqs = [
+  {
+    q: 'How many letters are in the Turkmen alphabet?',
+    a: 'The official Turkmen Latin alphabet has 30 letters: 9 vowels (a, ä, e, i, o, ö, u, ü, y) and 21 consonants.',
+  },
+  {
+    q: 'What do the special Turkmen letters ä, ç, ň, ö, ş, ü, ý, ž sound like?',
+    a: 'ý is consonant y, y is back vowel /ɯ/, ň is velar ng /ŋ/, ş is sh /ʃ/, ç is ch /tʃ/, ž is zh /ʒ/, ä is open /æː/, ö is front rounded /ø/, and ü is front rounded /y/.',
+  },
+];
 
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'How many letters are in the Turkmen alphabet?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'The official Turkmen Latin alphabet has 30 letters: 9 vowels (a, ä, e, i, o, ö, u, ü, y) and 21 consonants.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'What is the difference between y and ý in Turkmen?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'In Turkmen Latin orthography, y is the close back unrounded vowel /ɯ/ (like Turkish ı), whereas ý is the consonant /j/ (like English y in yes).',
-      },
-    },
-  ],
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
 };
 
 const breadcrumbLd = {
@@ -39,86 +41,158 @@ const breadcrumbLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Topragh', item: 'https://topragh.ir/en/' },
-    { '@type': 'ListItem', position: 2, name: 'Turkmen Alphabet', item: 'https://topragh.ir/en/alphabet/' },
+    { '@type': 'ListItem', position: 2, name: 'Alphabet Guide', item: 'https://topragh.ir/en/alphabet/' },
   ],
 };
 ---
 
 <BaseLayout locale="en" title={title} description={description} canonicalPath="/en/alphabet/" jsonLd={[faqLd, breadcrumbLd]}>
-  <nav class="crumbs" aria-label="breadcrumb">
+  <nav class="crumbs" aria-label="Breadcrumb">
     <a href="/en/">Home</a>
-    <span aria-hidden="true"> / </span>
+    <span class="crumbs__sep" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
     <span>Alphabet Guide</span>
   </nav>
 
   <section class="page-hero">
     <h1>Turkmen Alphabet Guide</h1>
-    <p>The modern Turkmen Latin alphabet consists of 30 letters (9 vowels and 21 consonants), shown here with Perso-Arabic equivalents and IPA pronunciation.</p>
+    <p>The official Turkmen Latin alphabet has 30 letters (9 vowels and 21 consonants). Filter below to explore vowels, consonants, or the 8 special Turkmen letters.</p>
   </section>
 
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Letter</th>
-          <th>Perso-Arabic</th>
-          <th>IPA</th>
-          <th>Example</th>
-          <th>Entries</th>
-        </tr>
-      </thead>
-      <tbody>
-        {TURKMEN_ALPHABET.map((item) => {
-          const list = byLetter.get(item.letter) || [];
-          const found = entryById.get(item.example) || list.find((e) => e.id === item.example) || list[0];
-          const isVelarN = item.letter === 'ň';
-          return (
-            <tr>
-              <td><strong>{item.upper} {item.letter}</strong></td>
-              <td dir="rtl">{item.fa}</td>
-              <td>{item.ipa}</td>
-              <td>
-                {found ? (
-                  <a href={`/en/w/${encodeURIComponent(found.id)}/`}>
-                    <strong lang="tk">{found.tk}</strong> ({latinToPersoArabic(found.tk)}) — {found.en}
-                  </a>
-                ) : item.example}
-              </td>
-              <td>
-                {list.length > 0 ? (
-                  <a href={`/en/browse/${encodeURIComponent(item.letter)}/`}>{list.length} words</a>
-                ) : isVelarN ? (
-                  <span class="alphabet-note-inline">No word-initial* ({containsN} medial/final)</span>
-                ) : '—'}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+  <div class="filter-bar" role="group" aria-label="Alphabet filters">
+    <button type="button" class="filter-chip is-active" data-letter-filter="all" aria-pressed="true">All 30</button>
+    <button type="button" class="filter-chip" data-letter-filter="vowel" aria-pressed="false">9 Vowels</button>
+    <button type="button" class="filter-chip" data-letter-filter="consonant" aria-pressed="false">21 Consonants</button>
+    <button type="button" class="filter-chip" data-letter-filter="special" aria-pressed="false">8 Special</button>
   </div>
 
-  <section class="home-section">
-    <h2>Why does Ň ň have no starting words?</h2>
+  <div class="alpha-grid">
+    {TURKMEN_ALPHABET.map((item) => {
+      const isVowel = VOWELS.has(item.letter);
+      const isSpecial = SPECIALS.has(item.letter);
+      const list = byLetter.get(item.letter) || [];
+      const found = entryById.get(item.example) || list[0];
+      return (
+        <article
+          class={`alpha-tile ${isVowel ? 'alpha-tile--vowel' : ''} ${isSpecial ? 'alpha-tile--special' : ''}`}
+          data-alpha-tile
+          data-kind={isVowel ? 'vowel' : 'consonant'}
+          data-special={isSpecial ? '1' : '0'}
+        >
+          <div class="alpha-tile__head">
+            <span class="alpha-tile__latin">{item.upper} {item.letter}</span>
+            <span class="alpha-tile__ipa">{item.ipa}</span>
+          </div>
+          <span class="alpha-tile__fa" dir="rtl" lang="fa-Arab">{item.fa}</span>
+          <div class="alpha-tile__meta">
+            {found ? (
+              <a href={`/en/w/${encodeURIComponent(found.id)}/`} lang="tk">{found.tk}</a>
+            ) : <span>{item.example}</span>}
+            {list.length > 0 ? (
+              <a class="tnum" href={`/en/browse/${encodeURIComponent(item.letter)}/`}>{list.length} words</a>
+            ) : (
+              <span class="tnum">{containsN} medial</span>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <section class="callout-panel">
+    <h2>Phonology note on Ň ň</h2>
     <p>
-      In Turkmen phonology, the velar nasal consonant <strong>ň</strong> (<code>/ŋ/</code>, as in English <em>sing</em>)
-      never appears at the beginning of a word. It is, however, very frequent inside and at the end of {containsN.toLocaleString('en-US')} entries in this dictionary, such as
-      <a href="/en/w/de%C5%88iz/"><strong lang="tk">deňiz</strong> (sea)</a>,
-      <a href="/en/w/da%C5%88/"><strong lang="tk">daň</strong> (dawn)</a>, and
+      In Turkmen, no native word begins with the velar nasal <strong>ň</strong> (<code>/ŋ/</code>), so it has no initial browse page. However, it appears inside or at the end of {containsN.toLocaleString('en-US')} dictionary entries, including{' '}
+      <a href="/en/w/de%C5%88iz/"><strong lang="tk">deňiz</strong> (sea)</a>,{' '}
+      <a href="/en/w/da%C5%88/"><strong lang="tk">daň</strong> (dawn)</a>, and{' '}
       <a href="/en/w/re%C5%88k/"><strong lang="tk">reňk</strong> (color)</a>.
     </p>
   </section>
 
   <section class="home-section">
-    <h2>Turkmen vowel harmony</h2>
-    <p>
-      Turkmen divides its 9 vowels into <strong>back vowels</strong> (<code>a, o, u, y</code>) and
-      <strong>front vowels</strong> (<code>ä, e, i, ö, ü</code>). Native suffixes harmonize with the stem,
-      such as infinitive <code>-mak / -mek</code>, plural <code>-lar / -ler</code>, and abstract noun
-      <code>-lyk / -lik</code>.
-    </p>
-    <p class="helper-cta">
-      <a href="/en/converter/">Try the Turkmen Latin ↔ Perso-Arabic Script Converter →</a>
+    <h2>Vowel Harmony</h2>
+    <div class="harmony-grid">
+      <div class="harmony-card">
+        <h3>Back vowels</h3>
+        <div class="harmony-vowels">
+          <span>a</span><span>o</span><span>u</span><span>y</span>
+        </div>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+          Suffixes: <code>-mak</code>, <code>-lar</code>, <code>-lyk</code>
+        </p>
+      </div>
+      <div class="harmony-card harmony-card--front">
+        <h3>Front vowels</h3>
+        <div class="harmony-vowels">
+          <span>ä</span><span>e</span><span>i</span><span>ö</span><span>ü</span>
+        </div>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+          Suffixes: <code>-mek</code>, <code>-ler</code>, <code>-lik</code>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <GolDivider />
+
+  <section class="home-section" style="margin-top: 0;">
+    <h2>Reference Table</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Letter</th>
+            <th>Perso-Arabic</th>
+            <th>IPA</th>
+            <th>Example</th>
+            <th>Entries</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TURKMEN_ALPHABET.map((item) => {
+            const list = byLetter.get(item.letter) || [];
+            const found = entryById.get(item.example) || list[0];
+            return (
+              <tr>
+                <td><strong>{item.upper} {item.letter}</strong></td>
+                <td dir="rtl" lang="fa-Arab">{item.fa}</td>
+                <td>{item.ipa}</td>
+                <td>
+                  {found ? (
+                    <a href={`/en/w/${encodeURIComponent(found.id)}/`}>
+                      <strong lang="tk">{found.tk}</strong> ({latinToPersoArabic(found.tk)}) — {found.en}
+                    </a>
+                  ) : item.example}
+                </td>
+                <td class="tnum">
+                  {list.length > 0 ? (
+                    <a href={`/en/browse/${encodeURIComponent(item.letter)}/`}>{list.length} words</a>
+                  ) : (
+                    <span class="alphabet-note-inline">No initial words ({containsN} medial/final)</span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {faqs.map((f, i) => (
+        <details class="faq-item" open={i === 0}>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <p style="margin-top: 1.25rem;">
+      <a class="cta" href="/en/converter/">
+        <span>Try the script converter</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
     </p>
   </section>
 </BaseLayout>

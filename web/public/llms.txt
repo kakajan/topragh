@@ -1,6 +1,6 @@
 # Topragh (توپراق) — Turkmen ↔ Persian & English Dictionary
 
-> Free online Turkmen–Persian–English dictionary with 14,100+ cleaned headwords, Perso-Arabic Turkmen script conversion, alphabet guide, morphology notes, and Russian loanword index.
+> Free online Turkmen–Persian–English dictionary with 13,740 cleaned headwords, Perso-Arabic Turkmen script conversion, alphabet guide, morphology notes, and Russian loanword index.
 
 - Homepage (Persian): https://topragh.ir/
 - Homepage (English): https://topragh.ir/en/
@@ -8,7 +8,7 @@
 - Turkmen Script Converter (Latin ↔ Perso-Arabic): https://topragh.ir/converter/ | https://topragh.ir/en/converter/
 - Turkmen Alphabet Guide (30 letters, IPA): https://topragh.ir/alphabet/ | https://topragh.ir/en/alphabet/
 - Everyday Phrases & Vocabulary: https://topragh.ir/phrases/ | https://topragh.ir/en/phrases/
-- Russian Loanwords Index (897 entries): https://topragh.ir/loanwords/ | https://topragh.ir/en/loanwords/
+- Russian Loanwords Index (903 entries): https://topragh.ir/loanwords/ | https://topragh.ir/en/loanwords/
 - About & Sources: https://topragh.ir/about/ | https://topragh.ir/en/about/
 - Contribute Corrections: https://topragh.ir/contribute/ | https://github.com/kakajan/topragh
 

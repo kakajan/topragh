@@ -10,17 +10,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   noindex={true}
   omitHreflang={true}
 >
-  <section class="page-hero" style="padding-block: 3rem; text-align: center;">
-    <h1 style="font-size: clamp(2.2rem, 5vw, 3.2rem); color: var(--color-brand-deep);">۴۰۴ — صفحه پیدا نشد</h1>
+  <section class="error-page">
+    <div class="error-code" aria-hidden="true">۴۰۴</div>
+    <h1>صفحه پیدا نشد</h1>
     <p>واژه یا نشانی مورد نظر در فرهنگ ترکمنی توپراق وجود ندارد یا منتقل شده است.</p>
-    <p dir="ltr" style="color: var(--color-text-muted); margin-top: 0.5rem;">
-      Page not found in Topragh Turkmen Dictionary.
-    </p>
-    <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem;">
-      <a class="pillar-card" style="padding: 0.7rem 1.2rem;" href="/">جستجو در فرهنگ</a>
-      <a class="pillar-card" style="padding: 0.7rem 1.2rem;" href="/browse/">مرور الفبایی</a>
-      <a class="pillar-card" style="padding: 0.7rem 1.2rem;" href="/converter/">مبدل خط ترکمنی</a>
-      <a class="pillar-card" style="padding: 0.7rem 1.2rem;" href="/alphabet/">راهنمای الفبا</a>
+    <p dir="ltr" style="font-size: 0.9rem;">Page not found in Topragh Turkmen Dictionary.</p>
+    <div class="error-actions">
+      <button type="button" class="cta" data-open-search>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <span>جستجوی سریع</span>
+      </button>
+      <a class="action-btn" href="/">صفحه اصلی</a>
+      <a class="action-btn" href="/browse/">مرور الفبایی</a>
+      <a class="action-btn" href="/converter/">مبدل خط</a>
+      <a class="action-btn" href="/alphabet/">الفبای ترکمنی</a>
     </div>
   </section>
 </BaseLayout>

@@ -23,4 +23,16 @@ export type SearchDoc = {
   en: string;
   fa: string;
   letter: string;
+  rv?: number;
+};
+
+export type WordDiscoveryItem = {
+  id: string;
+  tk: string;
+  fa: string;
+  en: string;
+  persoArabic: string;
+  posFa: string;
+  posEn: string;
+  syllableCount: number;
 };

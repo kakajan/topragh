@@ -1,4 +1,5 @@
 ---
+import GlobalTools from '../components/GlobalTools.vue';
 import { getMessages, localePath, switchLocalePath, type Locale } from '../i18n';
 import { SITE } from '../lib/site';
 import '../styles/global.css';
@@ -79,6 +80,12 @@ const nav = [
   { href: localePath(locale, 'about'), label: t.nav.about, key: 'about' },
 ];
 
+const drawerNav = [
+  ...nav,
+  { href: localePath(locale, 'loanwords'), label: t.nav.loanwords, key: 'loanwords' },
+  { href: localePath(locale, 'contribute'), label: t.nav.contribute, key: 'contribute' },
+];
+
 function isCurrent(href: string, key: string) {
   const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   const h = href.replace(/\/$/, '') || '/';
@@ -124,13 +131,22 @@ function isCurrent(href: string, key: string) {
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#2B6A58" />
+    <meta name="theme-color" content="#1F6351" id="meta-theme-color" />
+    {locale === 'fa' ? (
+      <>
+        <link rel="preload" href="/fonts/vazirmatn-arabic-400.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/vazirmatn-arabic-700.woff2" as="font" type="font/woff2" crossorigin />
+      </>
+    ) : (
+      <>
+        <link rel="preload" href="/fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/ibm-plex-sans-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+      </>
+    )}
     <link rel="stylesheet" href="/fonts/fonts.css" />
-    {
-      schemas.map((s) => (
-        <script is:inline type="application/ld+json" set:html={JSON.stringify(s)} />
-      ))
-    }
+    {schemas.map((s) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(s)} />
+    ))}
     <script is:inline>
       (() => {
         try {
@@ -138,15 +154,16 @@ function isCurrent(href: string, key: string) {
           const theme =
             stored === 'dark' || stored === 'light'
               ? stored
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+              : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', theme);
+          const meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0F1614' : '#1F6351');
         } catch (_) {}
       })();
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">{t.ui.skipToContent}</a>
     <div class="site-shell">
       <header class="site-header">
         <div class="site-header__inner">
@@ -157,73 +174,141 @@ function isCurrent(href: string, key: string) {
               <span class="brand__tag">{t.tagline}</span>
             </span>
           </a>
-          <nav class="site-nav" aria-label="main">
-            {
-              nav.map((item) => (
-                <a href={item.href} aria-current={isCurrent(item.href, item.key) ? 'page' : undefined}>
-                  {item.label}
-                </a>
-              ))
-            }
+          <nav class="site-nav" aria-label={locale === 'fa' ? 'منوی اصلی' : 'Main navigation'}>
+            {nav.map((item) => (
+              <a href={item.href} aria-current={isCurrent(item.href, item.key) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))}
           </nav>
           <div class="header-actions">
-            <a class="lang-switch" href={altHref} hreflang={altLocale}>
-              {locale === 'fa' ? t.langSwitch.en : t.langSwitch.fa}
+            <button type="button" class="hdr-btn" data-open-search aria-label={t.ui.quickSearchTrigger}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <span class="hdr-search-label">{t.ui.quickSearchTrigger}</span>
+              <kbd class="hdr-search-kbd">/</kbd>
+            </button>
+            <button type="button" class="hdr-btn" data-open-saved aria-label={t.ui.notebookTitle} title={t.ui.notebookTitle}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+              <span id="saved-count-badge" class="hdr-btn__badge" hidden>0</span>
+            </button>
+            <a class="hdr-btn hdr-lang" href={altHref} hreflang={altLocale}>
+              {locale === 'fa' ? 'EN' : 'فا'}
             </a>
             <button
               id="theme-toggle"
               type="button"
-              class="theme-toggle"
+              class="hdr-btn theme-toggle"
               aria-label={t.theme.toggle}
               title={t.theme.toggle}
-              data-light={t.theme.light}
-              data-dark={t.theme.dark}
             >
-              <span class="theme-toggle__sun" aria-hidden="true">☀</span>
-              <span class="theme-toggle__moon" aria-hidden="true">☾</span>
+              <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+              <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+            </button>
+            <button
+              id="menu-toggle"
+              type="button"
+              class="hdr-btn menu-toggle"
+              aria-label={t.ui.menuOpen}
+              aria-expanded="false"
+              aria-controls="mobile-nav-drawer"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
           </div>
         </div>
       </header>
 
-      <main class="site-main">
+      <div id="mobile-drawer-scrim" class="drawer-scrim" aria-hidden="true"></div>
+      <aside id="mobile-nav-drawer" class="mobile-drawer" aria-hidden="true" aria-label={locale === 'fa' ? 'منوی موبایل' : 'Mobile menu'}>
+        <div class="mobile-drawer__head">
+          <strong class="brand__name">{t.brand}</strong>
+          <button id="menu-close" type="button" class="hdr-btn" aria-label={t.ui.menuClose}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <nav class="mobile-drawer__nav">
+          {drawerNav.map((item) => (
+            <a href={item.href} aria-current={isCurrent(item.href, item.key) ? 'page' : undefined}>
+              <span>{item.label}</span>
+              <svg class="icon-dir" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </a>
+          ))}
+        </nav>
+        <div class="mobile-drawer__footer">
+          <a class="hdr-btn" href={altHref} hreflang={altLocale}>{locale === 'fa' ? t.langSwitch.en : t.langSwitch.fa}</a>
+          <button type="button" class="hdr-btn" data-open-saved>{t.ui.notebookTitle}</button>
+        </div>
+      </aside>
+
+      <main id="main-content" class="site-main">
         <slot />
       </main>
 
       <footer class="site-footer">
         <div class="site-footer__inner">
-          <p>
-            {t.footer.developedBy}{' '}
-            <a href={SITE.aytronic} rel="noopener noreferrer" target="_blank">{t.footer.aytronic}</a>
-          </p>
-          <div class="site-footer__links">
-            <a href={localePath(locale, 'browse')}>{t.nav.browse}</a>
-            <a href={localePath(locale, 'alphabet')}>{t.nav.alphabet}</a>
-            <a href={localePath(locale, 'converter')}>{t.nav.converter}</a>
-            <a href={localePath(locale, 'phrases')}>{t.nav.phrases}</a>
-            <a href={localePath(locale, 'loanwords')}>{t.nav.loanwords}</a>
-            <a href={localePath(locale, 'about')}>{t.nav.about}</a>
-            <a href={localePath(locale, 'contribute')}>{t.nav.contribute}</a>
+          <div class="footer-grid">
+            <div class="footer-brand">
+              <a class="brand" href={localePath(locale, '')}>
+                <img class="brand__logo" src="/favicon.svg" width="34" height="34" alt="" decoding="async" />
+                <span class="brand__name">{t.brand}</span>
+              </a>
+              <p class="footer-brand__desc">{t.footer.blurb}</p>
+            </div>
+            <div class="footer-col">
+              <h2>{t.footer.explore}</h2>
+              <ul>
+                <li><a href={localePath(locale, 'browse')}>{t.nav.browse}</a></li>
+                <li><a href={localePath(locale, 'alphabet')}>{t.nav.alphabet}</a></li>
+                <li><a href={localePath(locale, 'converter')}>{t.nav.converter}</a></li>
+                <li><a href={localePath(locale, 'phrases')}>{t.nav.phrases}</a></li>
+              </ul>
+            </div>
+            <div class="footer-col">
+              <h2>{t.footer.guides}</h2>
+              <ul>
+                <li><a href={localePath(locale, 'loanwords')}>{t.nav.loanwords}</a></li>
+                <li><a href={localePath(locale, 'about')}>{t.nav.about}</a></li>
+                <li><a href={localePath(locale, 'contribute')}>{t.nav.contribute}</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="footer-bottom">
+            <p>
+              {t.footer.developedBy}{' '}
+              <a href={SITE.aytronic} rel="noopener noreferrer" target="_blank">{t.footer.aytronic}</a>
+            </p>
+            <p>{t.tagline}</p>
           </div>
         </div>
       </footer>
     </div>
+
+    <GlobalTools
+      client:idle
+      locale={locale}
+      searchPlaceholder={t.ui.quickSearchPlaceholder}
+      recentLabel={t.ui.quickSearchRecent}
+      clearRecentLabel={t.ui.quickSearchClearRecent}
+      closeLabel={t.ui.quickSearchClose}
+      noResultsLabel={t.ui.quickSearchNoResults}
+      notebookTitle={t.ui.notebookTitle}
+      notebookEmpty={t.ui.notebookEmpty}
+      notebookEmptyHint={t.ui.notebookEmptyHint}
+      notebookRemove={t.ui.notebookRemove}
+      notebookCopyAll={t.ui.notebookCopyAll}
+      notebookCopiedAll={t.ui.notebookCopiedAll}
+      verifiedLabel={t.ui.verified}
+      draftLabel={t.home.draft}
+      loadingLabel={t.home.loading}
+    />
+
+    <script is:inline src="/scripts/topragh-ui.js" defer></script>
     <script is:inline>
-      (() => {
-        const btn = document.getElementById('theme-toggle');
-        if (btn) {
-          btn.addEventListener('click', () => {
-            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', next);
-            try { localStorage.setItem('topragh-theme', next); } catch (_) {}
-          });
-        }
-        if ('serviceWorker' in navigator) {
-          window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js').catch(() => {});
-          });
-        }
-      })();
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
     </script>
   </body>
 </html>

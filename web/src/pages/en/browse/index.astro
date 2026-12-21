@@ -1,5 +1,6 @@
 ---
 import BrowseApp from '../../../components/BrowseApp.vue';
+import GolDivider from '../../../components/GolDivider.astro';
 import { getMessages } from '../../../i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getSortedLetters, loadStats } from '../../../lib/loadEntries';
@@ -16,14 +17,14 @@ const dictLd = {
   name: 'Topragh Turkmen Dictionary',
   description: t.browse.description,
   url: 'https://topragh.ir/en/browse/',
-  inLanguage: ['tk', 'en', 'fa'],
+  inLanguage: ['tk', 'fa', 'en'],
 };
 ---
 
 <BaseLayout
   locale={locale}
   title={`${t.browse.title} (${stats.totalEntries.toLocaleString('en-US')} headwords)`}
-  description={`Alphabetical index of ${stats.totalEntries.toLocaleString('en-US')} Turkmen headwords across ${letters.length} letters with Perso-Arabic script, English, and Persian glosses.`}
+  description={`Alphabetical index of ${stats.totalEntries.toLocaleString('en-US')} Turkmen headwords across ${letters.length} letters with Perso-Arabic script and Persian/English meanings.`}
   canonicalPath="/en/browse/"
   jsonLd={dictLd}
 >
@@ -41,7 +42,7 @@ const dictLd = {
             <a class="letter-card__title" href={`/en/browse/${slug}/`}>
               {letter.toUpperCase()}
             </a>
-            <span class="letter-card__count">{count} words</span>
+            <span class="letter-card__count">{count.toLocaleString('en-US')} words</span>
           </div>
           <ul class="letter-card__samples">
             {entries.slice(0, 4).map((e) => (
@@ -55,8 +56,10 @@ const dictLd = {
     })}
   </section>
 
+  <GolDivider />
+
   <section class="quick-browse">
-    <h2>Interactive quick browse</h2>
+    <h2>Interactive Quick Browse</h2>
     <BrowseApp
       client:visible
       locale={locale}

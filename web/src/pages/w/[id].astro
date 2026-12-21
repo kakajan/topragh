@@ -12,8 +12,7 @@ import { analyzeMorphology, latinToPersoArabic } from '../../lib/turkmenScript';
 import type { DictEntry } from '../../lib/types';
 
 export function getStaticPaths() {
-  const entries = loadCanonicalEntries();
-  return entries.map((entry) => ({
+  return loadCanonicalEntries().map((entry) => ({
     params: { id: entry.id },
     props: { entry },
   }));
@@ -34,6 +33,14 @@ const related = getRelatedEntries(entry, 8);
 const letterSlug = encodeURIComponent(entry.letter.normalize('NFC'));
 const encodedId = encodeURIComponent(entry.id);
 const enIndexable = isEnIndexable(entry);
+const isReviewed = entry.fa_status === 'reviewed';
+const savePayload = JSON.stringify({
+  id: entry.id,
+  tk: entry.tk,
+  fa: entry.fa || '',
+  en: entry.en || '',
+  ar: persoArabic,
+});
 
 const title = `معنی ${entry.tk} به فارسی و انگلیسی`;
 const rawDesc = `معنی واژه ترکمنی «${entry.tk}» (${persoArabic}): ${entry.fa || ''}${entry.en ? ` | انگلیسی: ${entry.en}` : ''}. ${morph.posFa} با بررسی ساختاری و واژگان مرتبط در فرهنگ توپراق.`;
@@ -81,36 +88,64 @@ const breadcrumbLd = {
   jsonLd={[termLd, breadcrumbLd]}
 >
   <article class="entry-page">
-    <nav class="crumbs" aria-label="breadcrumb">
+    <nav class="crumbs" aria-label="مسیر صفحه">
       <a href={localePath(locale, '')}>{t.entry.back}</a>
-      <span aria-hidden="true"> / </span>
+      <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
       <a href={localePath(locale, 'browse')}>{t.nav.browse}</a>
-      <span aria-hidden="true"> / </span>
+      <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
       <a href={`/browse/${letterSlug}/`}>حرف <bdi dir="ltr">{entry.letter.toUpperCase()}</bdi></a>
-      <span aria-hidden="true"> / </span>
+      <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
       <span dir="ltr" lang="tk">{entry.tk}</span>
     </nav>
 
     <header class="entry-head">
-      <h1 dir="ltr" lang="tk">{entry.tk}</h1>
-      <p class="entry-script" dir="rtl" lang="fa-Arab">
-        <span class="entry-script__label">خط فارسی-عربی ترکمنی:</span>{' '}
-        <strong>{persoArabic}</strong>
-      </p>
-      <div class="entry-actions" role="group" aria-label="ابزارهای کپی و اشتراک‌گذاری">
-        <button type="button" class="action-btn" data-copy-text={entry.tk} data-done="کپی شد ✓">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <div class="entry-head__top">
+        <h1 dir="ltr" lang="tk">{entry.tk}</h1>
+        {isReviewed ? (
+          <span class="status-badge status-badge--verified">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            {t.ui.verified}
+          </span>
+        ) : (
+          <span class="status-badge status-badge--draft">{t.home.draft}</span>
+        )}
+      </div>
+
+      <div class="script-banner">
+        <div class="script-banner__content">
+          <span class="script-banner__label">خط فارسی-عربی ترکمنی</span>
+          <strong dir="rtl" lang="fa-Arab">{persoArabic}</strong>
+        </div>
+        <button type="button" class="action-btn action-btn--compact" data-copy-text={persoArabic} data-done="نگارش فارسی-عربی کپی شد">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+          <span>کپی</span>
+        </button>
+      </div>
+
+      <div class="entry-actions" role="group" aria-label="ابزارهای واژه">
+        <button
+          type="button"
+          class="action-btn"
+          data-save-word={savePayload}
+          data-saved-label={t.ui.notebookSaved}
+          data-unsaved-label={t.ui.notebookSave}
+          aria-pressed="false"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+          <span data-save-label>{t.ui.notebookSave}</span>
+        </button>
+        <button type="button" class="action-btn" data-copy-text={entry.tk} data-done="واژه کپی شد">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
           <span>کپی واژه</span>
         </button>
-        <button type="button" class="action-btn" data-copy-text={`${entry.tk} (${persoArabic}): ${entry.fa || ''}${entry.en ? ` | ${entry.en}` : ''}`} data-done="معنی کپی شد ✓">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+        <button type="button" class="action-btn" data-copy-text={`${entry.tk} (${persoArabic}): ${entry.fa || ''}${entry.en ? ` | ${entry.en}` : ''}`} data-done="معنی کپی شد">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><rect x="8" y="2" width="8" height="4" rx="1" /></svg>
           <span>کپی معنی</span>
         </button>
-        <button type="button" class="action-btn" data-share-url={`https://topragh.ir/w/${encodedId}/`} data-share-title={`معنی ${entry.tk} — توپراق`} data-done="لینک کپی شد ✓">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <button type="button" class="action-btn" data-share-url={`https://topragh.ir/w/${encodedId}/`} data-share-title={`معنی ${entry.tk} — توپراق`} data-done="لینک کپی شد">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>
           <span>اشتراک‌گذاری</span>
         </button>
-        <span class="action-status sr-only" aria-live="polite"></span>
       </div>
     </header>
 
@@ -123,25 +158,25 @@ const breadcrumbLd = {
         <span class="gloss-label">معادل انگلیسی</span>
         <p class="gloss gloss--en" dir="ltr" lang="en">{entry.en}</p>
       </div>
-      {
-        hasMultiSenses && (
-          <div class="senses-block">
-            <h2>{t.entry.senses} ({entry.senses.length})</h2>
-            <ol class="senses">
-              {entry.senses.map((s) => (
-                <li>
-                  {s.fa && <div dir="rtl" lang="fa">{s.fa}</div>}
+      {hasMultiSenses && (
+        <div class="senses-block">
+          <h2>{t.entry.senses} ({entry.senses.length.toLocaleString('fa-IR')})</h2>
+          <ol class="senses">
+            {entry.senses.map((s) => (
+              <li>
+                <div>
+                  {s.fa && <div class="sense-fa" dir="rtl" lang="fa">{s.fa}</div>}
                   <div class="sense-en" dir="ltr" lang="en">{s.en}</div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )
-      }
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       <div class="entry-meta-bar">
         <span class="pill">{morph.posFa}</span>
-        <span class="pill">{morph.syllableCount} هجا</span>
-        {morph.isLoanword && <a class="pill pill--link" href="/loanwords/">وام‌واژه روسی</a>}
+        <span class="pill tnum">{morph.syllableCount.toLocaleString('fa-IR')} هجا</span>
+        {morph.isLoanword && <a class="pill pill--gold pill--link" href="/loanwords/">وام‌واژه روسی</a>}
         <a class="edit-link" href={localePath(locale, 'contribute')}>{t.entry.draftNote}</a>
       </div>
     </section>
@@ -149,88 +184,54 @@ const breadcrumbLd = {
     <section class="entry-notes">
       <h2>بررسی زبانی و ساختاری</h2>
       <p>
-        واژهٔ ترکمنی{' '}
-        <strong dir="ltr" lang="tk">{entry.tk}</strong>{' '}
-        (به خط فارسی-عربی ترکمنی: <strong>{persoArabic}</strong>){' '}
-        با حرف{' '}
-        <a href={`/browse/${letterSlug}/`} dir="ltr">{entry.letter.toUpperCase()}</a>{' '}
-        آغاز می‌شود و از نظر معنایی برابر با «{entry.fa}» در فارسی است.
+        واژهٔ ترکمنی <strong dir="ltr" lang="tk">{entry.tk}</strong> (به خط فارسی-عربی ترکمنی: <strong>{persoArabic}</strong>) با حرف{' '}
+        <a href={`/browse/${letterSlug}/`} dir="ltr">{entry.letter.toUpperCase()}</a> آغاز می‌شود و در فارسی برابر با «{entry.fa}» است.
       </p>
       <ul>
         {morph.notesFa.map((n) => <li>{n}</li>)}
       </ul>
-      <p class="helper-cta">
-        <a href="/converter/">تبدیل این واژه یا متن کامل در مبدل خط ترکمنی ←</a>
-      </p>
+      <a class="helper-cta" href={`/converter/?text=${encodeURIComponent(entry.tk)}`}>
+        <span>تبدیل این واژه در مبدل خط ترکمنی</span>
+        <svg class="icon-dir" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
     </section>
 
-    {
-      related.length > 0 && (
-        <section class="entry-related">
-          <h2>واژگان مرتبط و هم‌خانواده</h2>
-          <ul class="word-grid">
-            {related.map((r) => (
-              <li>
-                <a href={`/w/${encodeURIComponent(r.id)}/`}>
-                  <strong dir="ltr" lang="tk">{r.tk}</strong>
-                  <span>{r.fa || r.en}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    {related.length > 0 && (
+      <section class="entry-related">
+        <h2>واژگان مرتبط و هم‌خانواده</h2>
+        <ul class="word-grid">
+          {related.map((r) => (
+            <li>
+              <a href={`/w/${encodeURIComponent(r.id)}/`}>
+                <strong dir="ltr" lang="tk">{r.tk}</strong>
+                <span class="word-grid__script">{latinToPersoArabic(r.tk)}</span>
+                <span>{r.fa || r.en}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
-    <nav class="entry-pager" aria-label="pagination">
+    <nav class="entry-pager" aria-label="واژه‌های مجاور">
       {prev ? (
         <a class="pager-link" href={`/w/${encodeURIComponent(prev.id)}/`}>
-          <small>→ واژه قبلی</small>
+          <small>
+            <svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            واژه قبلی
+          </small>
           <span dir="ltr" lang="tk">{prev.tk}</span>
         </a>
       ) : <span />}
       {next ? (
         <a class="pager-link pager-link--next" href={`/w/${encodeURIComponent(next.id)}/`}>
-          <small>واژه بعدی ←</small>
+          <small>
+            واژه بعدی
+            <svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </small>
           <span dir="ltr" lang="tk">{next.tk}</span>
         </a>
       ) : <span />}
     </nav>
   </article>
-  <script is:inline>
-    (() => {
-      const status = document.querySelector('.action-status');
-      const flash = (btn, msg) => {
-        const label = btn.querySelector('span');
-        if (!label) return;
-        const orig = label.dataset.orig || label.textContent || '';
-        label.dataset.orig = orig;
-        label.textContent = msg;
-        if (status) status.textContent = msg;
-        setTimeout(() => { label.textContent = orig; }, 1600);
-      };
-      document.querySelectorAll('[data-copy-text]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const text = btn.getAttribute('data-copy-text') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            flash(btn, btn.getAttribute('data-done') || '✓');
-          } catch {}
-        });
-      });
-      document.querySelectorAll('[data-share-url]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const url = btn.getAttribute('data-share-url') || location.href;
-          const title = btn.getAttribute('data-share-title') || document.title;
-          if (navigator.share) {
-            try { await navigator.share({ title, url }); return; } catch {}
-          }
-          try {
-            await navigator.clipboard.writeText(url);
-            flash(btn, btn.getAttribute('data-done') || '✓');
-          } catch {}
-        });
-      });
-    })();
-  </script>
 </BaseLayout>

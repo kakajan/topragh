@@ -1,42 +1,19 @@
 ---
 import { getMessages, localePath } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadStats } from '../lib/loadEntries';
 
 const locale = 'fa' as const;
 const t = getMessages(locale);
-const firstSection = t.about.sections[0]!;
-const secondSection = t.about.sections[1]!;
-const fourthSection = t.about.sections[3]!;
-
+const stats = loadStats();
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: firstSection.heading,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: firstSection.body,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: secondSection.heading,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: secondSection.body,
-      },
-    },
-    {
-      '@type': 'Question',
-      name: fourthSection.heading,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: fourthSection.body,
-      },
-    },
-  ],
+  mainEntity: [t.about.sections[0]!, t.about.sections[1]!, t.about.sections[3]!].map((s) => ({
+    '@type': 'Question',
+    name: s.heading,
+    acceptedAnswer: { '@type': 'Answer', text: s.body },
+  })),
 };
 ---
 
@@ -47,21 +24,44 @@ const faqLd = {
   canonicalPath="/about/"
   jsonLd={faqLd}
 >
-  <article class="page-hero">
+  <section class="page-hero">
     <h1>{t.about.title}</h1>
     <p class="page-lead">{t.about.lead}</p>
-  </article>
+  </section>
+
+  <div class="stats-strip">
+    <div class="stat-card">
+      <strong class="stat-card__value">{stats.totalEntries.toLocaleString('fa-IR')}</strong>
+      <span class="stat-card__label">سرواژه فعال</span>
+    </div>
+    {stats.reviewedCount && (
+      <div class="stat-card">
+        <strong class="stat-card__value">{stats.reviewedCount.toLocaleString('fa-IR')}</strong>
+        <span class="stat-card__label">مدخل بازبینی‌شده</span>
+      </div>
+    )}
+    <div class="stat-card">
+      <strong class="stat-card__value">{stats.loanwordCount.toLocaleString('fa-IR')}</strong>
+      <span class="stat-card__label">وام‌واژه روسی</span>
+    </div>
+    <div class="stat-card">
+      <strong class="stat-card__value">{stats.multiSenseCount.toLocaleString('fa-IR')}</strong>
+      <span class="stat-card__label">واژه چندمعنایی</span>
+    </div>
+  </div>
+
   <div class="prose-panel">
-    {
-      t.about.sections.map((section) => (
-        <section class="prose-section">
-          <h2>{section.heading}</h2>
-          <p>{section.body}</p>
-        </section>
-      ))
-    }
-    <p class="contribute-inline">
-      <a href={localePath(locale, 'contribute')}>{t.about.contributeLink}</a>
+    {t.about.sections.map((section) => (
+      <section class="prose-section">
+        <h2>{section.heading}</h2>
+        <p>{section.body}</p>
+      </section>
+    ))}
+    <p style="margin: 0.25rem 0 0;">
+      <a class="cta" href={localePath(locale, 'contribute')}>
+        <span>{t.about.contributeLink}</span>
+        <svg class="icon-dir" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
     </p>
     <p class="license-note">{t.about.license}</p>
   </div>

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { DictEntry } from './types';
+import { analyzeMorphology, latinToPersoArabic } from './turkmenScript';
+import type { DictEntry, WordDiscoveryItem } from './types';
 
 let cachedEntries: DictEntry[] | null = null;
 let cachedStats: DictStats | null = null;
@@ -13,6 +14,7 @@ export interface DictStats {
   letterCounts: Record<string, number>;
   loanwordCount: number;
   multiSenseCount: number;
+  reviewedCount?: number;
   enIndexableCount: number;
   updatedAt: string;
 }
@@ -129,6 +131,40 @@ export function getRelatedEntries(entry: DictEntry, limit = 8): DictEntry[] {
     if (out.length >= limit) break;
   }
   return out;
+}
+
+export function getDiscoveryPool(limit = 36): WordDiscoveryItem[] {
+  const entries = loadCanonicalEntries();
+  const chosen: DictEntry[] = [];
+  const seen = new Set<string>();
+  const push = (e: DictEntry) => {
+    if (seen.has(e.id) || !e.fa || !e.en) return;
+    seen.add(e.id);
+    chosen.push(e);
+  };
+  for (const e of entries) {
+    if (POPULAR_IDS.has(e.id)) push(e);
+    if (chosen.length >= limit) break;
+  }
+  if (chosen.length < limit) {
+    for (const e of entries) {
+      if (e.fa_status === 'reviewed' && (e.senses?.length || 0) >= 2) push(e);
+      if (chosen.length >= limit) break;
+    }
+  }
+  return chosen.map((e) => {
+    const morph = analyzeMorphology(e);
+    return {
+      id: e.id,
+      tk: e.tk,
+      fa: e.fa || '',
+      en: e.en,
+      persoArabic: latinToPersoArabic(e.tk),
+      posFa: morph.posFa,
+      posEn: morph.posEn,
+      syllableCount: morph.syllableCount,
+    };
+  });
 }
 
 export function truncateWord(text: string, max = 155): string {

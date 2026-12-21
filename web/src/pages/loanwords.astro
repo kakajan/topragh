@@ -27,9 +27,9 @@ const breadcrumbLd = {
 ---
 
 <BaseLayout locale="fa" title={title} description={description} canonicalPath="/loanwords/" jsonLd={[collectionLd, breadcrumbLd]}>
-  <nav class="crumbs" aria-label="breadcrumb">
+  <nav class="crumbs" aria-label="مسیر صفحه">
     <a href="/">خانه</a>
-    <span aria-hidden="true"> / </span>
+    <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
     <span>وام‌واژه‌های روسی</span>
   </nav>
 
@@ -38,9 +38,23 @@ const breadcrumbLd = {
     <p>مجموعه {loans.length.toLocaleString('fa-IR')} واژه با ریشه روسی که در زبان ترکمنی معاصر به کار می‌روند.</p>
   </section>
 
-  <ul class="hub-word-list">
+  <div class="inline-filter-wrap">
+    <span class="inline-filter-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    </span>
+    <input
+      type="search"
+      class="inline-filter-input"
+      placeholder="جستجو در وام‌واژه‌ها…"
+      data-list-filter="#loanwords-list"
+      data-list-count="#loanwords-count"
+    />
+  </div>
+  <p id="loanwords-count" class="inline-filter-count">{loans.length.toLocaleString('fa-IR')} واژه</p>
+
+  <ul id="loanwords-list" class="hub-word-list">
     {loans.map((e) => (
-      <li>
+      <li data-search={`${e.tk} ${e.fa || ''} ${e.en || ''}`}>
         <a href={`/w/${encodeURIComponent(e.id)}/`}>
           <div class="hub-word-list__head">
             <strong dir="ltr" lang="tk">{e.tk}</strong>

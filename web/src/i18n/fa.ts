@@ -66,6 +66,44 @@ export type Messages = {
   footer: {
     developedBy: string;
     aytronic: string;
+    blurb: string;
+    explore: string;
+    guides: string;
+  };
+  ui: {
+    skipToContent: string;
+    menuOpen: string;
+    menuClose: string;
+    quickSearchTrigger: string;
+    quickSearchPlaceholder: string;
+    quickSearchRecent: string;
+    quickSearchClearRecent: string;
+    quickSearchClose: string;
+    quickSearchNoResults: string;
+    notebookTitle: string;
+    notebookEmpty: string;
+    notebookEmptyHint: string;
+    notebookSave: string;
+    notebookSaved: string;
+    notebookRemove: string;
+    notebookCopyAll: string;
+    notebookCopiedAll: string;
+    discoveryEyebrow: string;
+    discoveryShuffle: string;
+    discoveryOpenEntry: string;
+    discoveryCopy: string;
+    filterAll: string;
+    filterReviewed: string;
+    filterStartsWith: string;
+    keyboardLabel: string;
+    verified: string;
+    resultsCount: string;
+    retry: string;
+    tryConverter: string;
+    clearSearch: string;
+    recentSearches: string;
+    starterQueries: string;
+    copied: string;
   };
 };
 
@@ -168,5 +206,43 @@ export const fa: Messages = {
   footer: {
     developedBy: 'ساخته‌شده توسط',
     aytronic: 'Aytronic',
+    blurb: 'فرهنگ لغت رایگان ترکمنی ↔ فارسی و انگلیسی همراه با مبدل خط، راهنمای الفبا و ابزارهای آموزش زبان ترکمنی.',
+    explore: 'بخش‌های فرهنگ',
+    guides: 'راهنما و مشارکت',
+  },
+  ui: {
+    skipToContent: 'پرش به محتوای اصلی',
+    menuOpen: 'باز کردن منو',
+    menuClose: 'بستن منو',
+    quickSearchTrigger: 'جستجو',
+    quickSearchPlaceholder: 'واژه ترکمنی، فارسی یا انگلیسی…',
+    quickSearchRecent: 'جستجوهای اخیر',
+    quickSearchClearRecent: 'پاک کردن',
+    quickSearchClose: 'بستن',
+    quickSearchNoResults: 'واژه‌ای با این عبارت پیدا نشد.',
+    notebookTitle: 'دفترچه واژگان من',
+    notebookEmpty: 'هنوز واژه‌ای ذخیره نکرده‌اید.',
+    notebookEmptyHint: 'روی دکمه «ذخیره» در هر مدخل یا نتیجهٔ جستجو بزنید تا اینجا جمع شوند.',
+    notebookSave: 'ذخیره',
+    notebookSaved: 'ذخیره شد',
+    notebookRemove: 'حذف',
+    notebookCopyAll: 'کپی همه واژه‌ها',
+    notebookCopiedAll: 'فهرست کپی شد',
+    discoveryEyebrow: 'واژه امروز',
+    discoveryShuffle: 'واژه تصادفی',
+    discoveryOpenEntry: 'مشاهده مدخل کامل',
+    discoveryCopy: 'کپی',
+    filterAll: 'همه',
+    filterReviewed: 'بازبینی‌شده',
+    filterStartsWith: 'شروع با عبارت',
+    keyboardLabel: 'درج سریع حروف خاص ترکمنی',
+    verified: 'بازبینی‌شده',
+    resultsCount: 'نتیجه',
+    retry: 'تلاش دوباره',
+    tryConverter: 'باز کردن مبدل خط',
+    clearSearch: 'پاک کردن جستجو',
+    recentSearches: 'جستجوهای اخیر',
+    starterQueries: 'پیشنهاد برای شروع',
+    copied: 'کپی شد',
   },
 };

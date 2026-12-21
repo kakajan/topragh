@@ -25,10 +25,7 @@ export function getStaticPaths() {
     for (let p = 1; p <= totalPages; p++) {
       const start = (p - 1) * PAGE_SIZE;
       paths.push({
-        params: {
-          letter,
-          page: p === 1 ? undefined : String(p),
-        },
+        params: { letter, page: p === 1 ? undefined : String(p) },
         props: {
           letter,
           pageNum: p,
@@ -86,20 +83,20 @@ const breadcrumbLd = {
   nextPath={nextPath}
   jsonLd={[collectionLd, breadcrumbLd]}
 >
-  <nav class="crumbs" aria-label="breadcrumb">
+  <nav class="crumbs" aria-label="مسیر صفحه">
     <a href="/">خانه</a>
-    <span aria-hidden="true"> / </span>
+    <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
     <a href="/browse/">مرور الفبایی</a>
-    <span aria-hidden="true"> / </span>
-    <span dir="ltr">حرف {upper}</span>
+    <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
+    <span>حرف <bdi dir="ltr">{upper}</bdi></span>
   </nav>
 
   <section class="page-hero">
-    <h1>واژگان ترکمنی با حرف <span dir="ltr">{upper}</span></h1>
-    <p>{totalCount} سرواژه — صفحه {pageNum} از {totalPages}</p>
+    <h1>واژگان ترکمنی با حرف <bdi dir="ltr">{upper}</bdi></h1>
+    <p class="tnum">{totalCount.toLocaleString('fa-IR')} سرواژه — صفحه {pageNum.toLocaleString('fa-IR')} از {totalPages.toLocaleString('fa-IR')}</p>
   </section>
 
-  <nav class="letter-links" aria-label="letters">
+  <nav class="letter-links" aria-label="حروف الفبا">
     {allLetters.map((l) => {
       const slug = encodeURIComponent(l.letter.normalize('NFC'));
       return (
@@ -131,19 +128,29 @@ const breadcrumbLd = {
   </ul>
 
   {totalPages > 1 && (
-    <nav class="hub-pager" aria-label="pages">
-      {prevPath && <a href={prevPath}>→ صفحه قبل</a>}
+    <nav class="hub-pager" aria-label="صفحه‌بندی">
+      {prevPath ? (
+        <a href={prevPath}>
+          <svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          صفحه قبل
+        </a>
+      ) : <span />}
       <div class="hub-pager__nums">
         {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => {
           const href = n === 1 ? `/browse/${letterEnc}/` : `/browse/${letterEnc}/${n}/`;
           return (
-            <a href={href} class={n === pageNum ? 'is-active' : undefined}>
-              {n}
+            <a href={href} class={n === pageNum ? 'is-active' : undefined} aria-current={n === pageNum ? 'page' : undefined}>
+              {n.toLocaleString('fa-IR')}
             </a>
           );
         })}
       </div>
-      {nextPath && <a href={nextPath}>صفحه بعد ←</a>}
+      {nextPath ? (
+        <a href={nextPath}>
+          صفحه بعد
+          <svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </a>
+      ) : <span />}
     </nav>
   )}
 </BaseLayout>

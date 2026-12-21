@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import MiniSearch from 'minisearch';
-import { computed, onMounted, ref, watch } from 'vue';
+import type MiniSearch from 'minisearch';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import {
+  addRecentSearch,
+  clearRecentSearches,
+  getRecentSearches,
+  getSavedWords,
+  loadSearchIndex,
+  showToast,
+  toggleSavedWord,
+  TURKMEN_SPECIAL_KEYS,
+  type SearchHit,
+} from '../lib/clientStore';
 import { detectQueryLang, foldTurkmen } from '../lib/normalize';
-
-type Hit = {
-  id: string;
-  tk: string;
-  en: string;
-  fa: string;
-  letter: string;
-};
+import { latinToPersoArabic } from '../lib/turkmenScript';
 
 const props = defineProps<{
   locale: 'fa' | 'en';
@@ -18,33 +22,51 @@ const props = defineProps<{
   emptyLabel: string;
   loadingLabel: string;
   draftLabel: string;
-  bothLabel: string;
+  verifiedLabel: string;
+  filterAllLabel: string;
+  filterReviewedLabel: string;
+  filterStartsLabel: string;
+  keyboardLabel: string;
+  resultsCountLabel: string;
+  retryLabel: string;
+  tryConverterLabel: string;
+  clearLabel: string;
+  recentLabel: string;
+  clearRecentLabel: string;
+  starterLabel: string;
 }>();
 
 const query = ref('');
 const loading = ref(true);
 const error = ref('');
-const hits = ref<Hit[]>([]);
+const rawHits = ref<SearchHit[]>([]);
 const activeIndex = ref(-1);
-let mini: MiniSearch<Hit> | null = null;
+const filterMode = ref<'all' | 'reviewed' | 'starts'>('all');
+const recent = ref<string[]>([]);
+const savedIds = ref<Set<string>>(new Set());
+const inputRef = ref<HTMLInputElement | null>(null);
+let mini: MiniSearch<SearchHit> | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 const prefix = computed(() => (props.locale === 'en' ? '/en' : ''));
 const listId = 'topragh-search-results';
+const starters = ['toprak', 'salam', 'deňiz', 'çörek', 'چای', 'کتاب'];
 
-async function loadIndex() {
+const hits = computed(() => {
+  const qFold = foldTurkmen(query.value);
+  if (filterMode.value === 'reviewed') return rawHits.value.filter((h) => h.rv === 1);
+  if (filterMode.value === 'starts' && qFold) {
+    return rawHits.value.filter((h) => foldTurkmen(h.tk).startsWith(qFold) || h.fa.startsWith(query.value.trim()));
+  }
+  return rawHits.value;
+});
+
+async function fetchIndex() {
   loading.value = true;
   error.value = '';
   try {
-    const res = await fetch('/data/search-index.json?v=20261221-2');
-    if (!res.ok) throw new Error(`index ${res.status}`);
-    const json = await res.json();
-    mini = MiniSearch.loadJS(json, {
-      fields: ['tk', 'tkFold', 'tkArab', 'en', 'fa'],
-      storeFields: ['tk', 'en', 'fa', 'letter'],
-    });
-    if (query.value.trim()) {
-      runSearch(query.value);
-    }
+    mini = await loadSearchIndex();
+    if (query.value.trim()) runSearch(query.value);
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'index error';
   } finally {
@@ -55,7 +77,7 @@ async function loadIndex() {
 function runSearch(q: string) {
   activeIndex.value = -1;
   if (!mini || !q.trim()) {
-    hits.value = [];
+    rawHits.value = [];
     return;
   }
   const lang = detectQueryLang(q);
@@ -70,27 +92,63 @@ function runSearch(q: string) {
     fuzzy: 0.2,
     boost: { tk: 5, tkFold: 4, tkArab: 4, fa: 3, en: 2 },
   });
-  hits.value = results.slice(0, 40).map((r) => ({
+  rawHits.value = results.slice(0, 60).map((r) => ({
     id: String(r.id),
     tk: String(r.tk ?? ''),
     en: String(r.en ?? ''),
     fa: String(r.fa ?? ''),
     letter: String(r.letter ?? ''),
+    rv: Number(r.rv ?? 0),
   }));
+}
+
+function insertKey(ch: string) {
+  const el = inputRef.value;
+  if (!el) {
+    query.value += ch;
+    return;
+  }
+  const start = el.selectionStart ?? query.value.length;
+  const end = el.selectionEnd ?? query.value.length;
+  query.value = query.value.slice(0, start) + ch + query.value.slice(end);
+  nextTick(() => {
+    el.focus();
+    el.setSelectionRange(start + ch.length, start + ch.length);
+  });
 }
 
 function clearQuery() {
   query.value = '';
-  hits.value = [];
+  rawHits.value = [];
   activeIndex.value = -1;
+  inputRef.value?.focus();
+}
+
+function onSave(hit: SearchHit, e: Event) {
+  e.preventDefault();
+  e.stopPropagation();
+  const added = toggleSavedWord({
+    id: hit.id,
+    tk: hit.tk,
+    fa: hit.fa,
+    en: hit.en,
+    ar: latinToPersoArabic(hit.tk),
+  });
+  showToast(
+    added
+      ? props.locale === 'fa' ? 'به دفترچه واژگان اضافه شد' : 'Saved to notebook'
+      : props.locale === 'fa' ? 'از دفترچه واژگان حذف شد' : 'Removed from notebook',
+  );
+}
+
+function onPickResult() {
+  addRecentSearch(query.value);
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    if (query.value) {
-      e.preventDefault();
-      clearQuery();
-    }
+  if (e.key === 'Escape' && query.value) {
+    e.preventDefault();
+    clearQuery();
     return;
   }
   if (!hits.value.length) return;
@@ -106,35 +164,54 @@ function onKeydown(e: KeyboardEvent) {
     const chosen = hits.value[activeIndex.value];
     if (chosen) {
       e.preventDefault();
+      addRecentSearch(query.value);
       window.location.href = `${prefix.value}/w/${encodeURIComponent(chosen.id)}/`;
     }
   }
 }
 
-let timer: ReturnType<typeof setTimeout> | undefined;
+function refreshSaved() {
+  savedIds.value = new Set(getSavedWords().map((w) => w.id));
+}
+
+function refreshRecent() {
+  recent.value = getRecentSearches();
+}
+
 watch(query, (q) => {
   clearTimeout(timer);
-  timer = setTimeout(() => runSearch(q), 140);
+  timer = setTimeout(() => runSearch(q), 120);
 });
 
 onMounted(() => {
+  refreshSaved();
+  refreshRecent();
+  window.addEventListener('topragh:saved-changed', refreshSaved);
+  window.addEventListener('topragh:recent-changed', refreshRecent);
   try {
     const params = new URLSearchParams(window.location.search);
     const initial = params.get('q');
-    if (initial && initial.trim()) {
-      query.value = initial.trim();
-    }
+    if (initial && initial.trim()) query.value = initial.trim();
   } catch {}
-  loadIndex();
+  fetchIndex();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('topragh:saved-changed', refreshSaved);
+  window.removeEventListener('topragh:recent-changed', refreshRecent);
 });
 </script>
 
 <template>
-  <div class="search-app">
+  <div class="search-console">
     <label class="search-label">
       <span class="sr-only">{{ placeholder }}</span>
       <div class="search-input-wrap">
+        <span class="search-lead-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        </span>
         <input
+          ref="inputRef"
           v-model="query"
           class="search-field"
           type="search"
@@ -148,250 +225,269 @@ onMounted(() => {
           aria-autocomplete="list"
           :aria-activedescendant="activeIndex >= 0 ? `${listId}-opt-${activeIndex}` : undefined"
           :placeholder="placeholder"
-          :disabled="loading"
           @keydown="onKeydown"
         />
-        <button
-          v-if="query && !loading"
-          type="button"
-          class="search-clear"
-          :aria-label="props.locale === 'fa' ? 'پاک کردن جست‌وجو' : 'Clear search'"
-          @click="clearQuery"
-        >
-          <span aria-hidden="true">×</span>
+        <button v-if="query" type="button" class="search-clear" :aria-label="clearLabel" @click="clearQuery">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </div>
     </label>
-    <p v-if="loading" class="search-hint" aria-live="polite">{{ loadingLabel }}</p>
-    <p v-else-if="error" class="search-hint search-hint--error" role="alert">{{ error }}</p>
-    <p v-else-if="!query" class="search-hint">{{ hintLabel }}</p>
-    <p v-else-if="!hits.length" class="search-hint" aria-live="polite">{{ emptyLabel }}</p>
 
-    <ul v-if="hits.length" :id="listId" class="result-list" role="listbox">
-      <li
-        v-for="(hit, i) in hits"
-        :id="`${listId}-opt-${i}`"
-        :key="hit.id"
-        class="result-row"
-        :class="{ 'is-active': i === activeIndex }"
-        role="option"
-        :aria-selected="i === activeIndex"
-        :style="{ '--i': i }"
-      >
-        <a class="result-row__link" :href="`${prefix}/w/${encodeURIComponent(hit.id)}/`">
-          <div class="result-row__head">
-            <span class="result-row__tk" dir="ltr" lang="tk">{{ hit.tk }}</span>
-            <span class="result-row__meta">{{ bothLabel }}</span>
-          </div>
-          <div v-if="hit.fa" class="result-row__fa" dir="rtl" lang="fa">
-            {{ hit.fa }}
-            <span class="draft-mark">{{ draftLabel }}</span>
-          </div>
-          <div class="result-row__en" dir="ltr" lang="en">{{ hit.en }}</div>
-        </a>
-      </li>
-    </ul>
+    <!-- Turkmen Special Letter Quick-Insert Bar -->
+    <div class="search-toolbar">
+      <div class="tk-keys" role="group" :aria-label="keyboardLabel">
+        <button v-for="ch in TURKMEN_SPECIAL_KEYS" :key="ch" type="button" class="tk-key" @click="insertKey(ch)">
+          {{ ch }}
+        </button>
+      </div>
+      <div v-if="query.trim() && !loading && rawHits.length" class="search-filters">
+        <button type="button" class="filter-chip" :class="{ 'is-active': filterMode === 'all' }" @click="filterMode = 'all'">{{ filterAllLabel }}</button>
+        <button type="button" class="filter-chip" :class="{ 'is-active': filterMode === 'reviewed' }" @click="filterMode = 'reviewed'">{{ filterReviewedLabel }}</button>
+        <button type="button" class="filter-chip" :class="{ 'is-active': filterMode === 'starts' }" @click="filterMode = 'starts'">{{ filterStartsLabel }}</button>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div v-if="loading && query.trim()" class="search-skeleton" aria-live="polite">
+      <span class="sr-only">{{ loadingLabel }}</span>
+      <div v-for="n in 3" :key="n" class="skeleton" style="height: 4.5rem;" />
+    </div>
+
+    <!-- Error State -->
+    <div v-else-if="error" class="search-state search-state--error" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" class="action-btn action-btn--compact" @click="fetchIndex">{{ retryLabel }}</button>
+    </div>
+
+    <!-- Empty Query: Recent + Starters -->
+    <div v-else-if="!query.trim()" class="search-suggestions">
+      <p v-if="loading" class="search-hint">{{ loadingLabel }}</p>
+      <div v-if="recent.length" class="sugg-row">
+        <span class="sugg-label">{{ recentLabel }}:</span>
+        <button v-for="item in recent" :key="item" type="button" class="sugg-chip" @click="query = item">{{ item }}</button>
+        <button type="button" class="sugg-clear" @click="clearRecentSearches()">{{ clearRecentLabel }}</button>
+      </div>
+      <div class="sugg-row">
+        <span class="sugg-label">{{ starterLabel }}:</span>
+        <button v-for="item in starters" :key="item" type="button" class="sugg-chip" @click="query = item">{{ item }}</button>
+      </div>
+    </div>
+
+    <!-- No Matches -->
+    <div v-else-if="!hits.length" class="search-state" aria-live="polite">
+      <p>{{ emptyLabel }}</p>
+      <div class="search-state__actions">
+        <button type="button" class="action-btn action-btn--compact" @click="filterMode = 'all'; clearQuery()">{{ clearLabel }}</button>
+        <a class="action-btn action-btn--compact" :href="`${prefix}/converter/?text=${encodeURIComponent(query)}`">{{ tryConverterLabel }}</a>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <template v-else>
+      <p class="search-count tnum" aria-live="polite">
+        {{ locale === 'fa' ? hits.length.toLocaleString('fa-IR') : hits.length }} {{ resultsCountLabel }}
+      </p>
+      <ul :id="listId" class="result-list" role="listbox">
+        <li
+          v-for="(hit, i) in hits"
+          :id="`${listId}-opt-${i}`"
+          :key="hit.id"
+          class="result-row"
+          :class="{ 'is-active': i === activeIndex }"
+          role="option"
+          :aria-selected="i === activeIndex"
+        >
+          <a class="result-row__link" :href="`${prefix}/w/${encodeURIComponent(hit.id)}/`" @click="onPickResult">
+            <div class="result-row__head">
+              <span class="result-row__tk" dir="ltr" lang="tk">{{ hit.tk }}</span>
+              <span class="result-row__ar" dir="rtl" lang="fa-Arab">{{ latinToPersoArabic(hit.tk) }}</span>
+              <span v-if="hit.rv === 1" class="result-badge result-badge--ok">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                {{ verifiedLabel }}
+              </span>
+              <span v-else class="result-badge">{{ draftLabel }}</span>
+            </div>
+            <div v-if="hit.fa" class="result-row__fa" dir="rtl" lang="fa">{{ hit.fa }}</div>
+            <div class="result-row__en" dir="ltr" lang="en">{{ hit.en }}</div>
+          </a>
+          <button
+            type="button"
+            class="result-save-btn"
+            :class="{ 'is-saved': savedIds.has(hit.id) }"
+            :aria-label="locale === 'fa' ? 'ذخیره واژه' : 'Save word'"
+            @click="onSave(hit, $event)"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" :fill="savedIds.has(hit.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+          </button>
+        </li>
+      </ul>
+    </template>
   </div>
 </template>
 
 <style scoped>
-.search-app {
-  display: grid;
-  gap: 0.65rem;
+.search-console { display: grid; gap: 0.75rem; }
+.search-label { display: block; }
+.search-input-wrap { position: relative; display: flex; align-items: center; }
+.search-lead-icon {
+  position: absolute;
+  inset-inline-start: 1.05rem;
+  color: var(--color-brand);
+  display: inline-flex;
+  pointer-events: none;
 }
-
-.search-label {
-  display: block;
-}
-
-.search-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
 .search-field {
   width: 100%;
   min-width: 0;
-  min-height: 3.5rem;
-  border: 1px solid var(--color-border);
+  min-height: 3.75rem;
+  border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
   color: var(--color-text);
-  font: inherit;
-  font-size: 1.125rem;
+  font-size: 1.08rem;
   padding-block: 0.9rem;
-  padding-inline: 1.15rem 3rem;
-  box-shadow: var(--shadow-soft);
-  transition:
-    box-shadow 0.22s ease-out,
-    border-color 0.15s ease,
-    background 0.15s ease;
+  padding-inline: 3rem 3rem;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 160ms ease, box-shadow 180ms var(--ease-out);
 }
-
+.search-field::-webkit-search-cancel-button { display: none; }
+.search-field:focus {
+  border-color: var(--color-brand);
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand) 14%, transparent), var(--shadow-md);
+}
 .search-clear {
   position: absolute;
   inset-inline-end: 0.65rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  flex-shrink: 0;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--color-surface);
   color: var(--color-text-muted);
-  font-size: 1.35rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
-
-@media (hover: hover) {
-  .search-clear:hover {
-    background: var(--color-surface);
-    color: var(--color-text);
-  }
-
-  .search-field:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--color-brand) 40%, var(--color-border));
-  }
-
-  .result-row__link:hover {
-    background: var(--color-accent-soft);
-  }
+.search-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
 }
-
-.result-row.is-active .result-row__link {
-  background: color-mix(in srgb, var(--color-brand) 18%, var(--color-bg-elevated));
-  border-inline-start: 4px solid var(--color-brand);
-  outline: 1px solid color-mix(in srgb, var(--color-brand) 55%, transparent);
-  outline-offset: -1px;
-}
-
-.search-field::-webkit-search-cancel-button {
-  display: none;
-}
-
-.search-field:focus {
-  border-color: var(--color-focus);
+.search-filters { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.search-filters .filter-chip { min-height: 2rem; padding: 0.2rem 0.65rem; font-size: 0.78rem; }
+.search-suggestions { display: grid; gap: 0.5rem; }
+.search-hint { margin: 0; font-size: 0.85rem; color: var(--color-text-muted); }
+.sugg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.sugg-label { font-size: 0.82rem; color: var(--color-text-muted); font-weight: 500; }
+.sugg-chip {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
   background: var(--color-bg-elevated);
-  outline: 2px solid color-mix(in srgb, var(--color-focus) 30%, transparent);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 12%, transparent), var(--shadow-soft);
+  color: var(--color-text);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
-
-.search-hint {
-  margin: 0;
+@media (max-width: 640px) {
+  .sugg-chip { min-height: 2.55rem; }
+}
+@media (hover: hover) {
+  .sugg-chip:hover { border-color: var(--color-brand); background: var(--color-brand-soft); color: var(--color-brand-deep); }
+}
+.sugg-clear { border: none; background: transparent; color: var(--color-text-muted); font-size: 0.78rem; cursor: pointer; text-decoration: underline; }
+.search-skeleton { display: grid; gap: 0.5rem; }
+.search-state {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  text-align: center;
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
   color: var(--color-text-muted);
-  font-size: 0.92rem;
 }
-
-.search-hint--error {
-  color: #b33a2f;
-}
-
+.search-state p { margin: 0; }
+.search-state--error { border-color: var(--color-danger); color: var(--color-danger); }
+.search-state__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.search-count { margin: 0; font-size: 0.82rem; color: var(--color-text-muted); font-weight: 600; }
 .result-list {
   list-style: none;
-  margin: 0.35rem 0 0;
+  margin: 0;
   padding: 0;
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
+  max-height: min(62vh, 32rem);
+  overflow-y: auto;
 }
-
 .result-row {
-  animation: row-in 0.22s ease-out both;
-  animation-delay: calc(var(--i, 0) * 28ms);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
-}
-
-.result-row:last-child {
-  border-bottom: none;
-}
-
-.result-row__link {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.9rem 1rem;
-  text-decoration: none;
-  color: inherit;
-  min-width: 0;
-}
-
-.result-row__head {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  justify-content: space-between;
-  min-width: 0;
+  border-bottom: 1px solid var(--color-border);
 }
-
-.result-row__tk {
-  font-family: var(--font-en);
+.result-row:last-child { border-bottom: none; }
+.result-row__link {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.16rem;
+  padding: 0.85rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 140ms ease;
+}
+@media (hover: hover) {
+  .result-row__link:hover { background: var(--color-brand-soft); }
+}
+.result-row.is-active .result-row__link {
+  background: var(--color-brand-soft);
+  box-shadow: inset 3px 0 0 var(--color-brand);
+}
+[dir='rtl'] .result-row.is-active .result-row__link {
+  box-shadow: inset -3px 0 0 var(--color-brand);
+}
+.result-row__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem 0.65rem; }
+.result-row__tk { font-family: var(--font-en); font-size: 1.08rem; font-weight: 700; color: var(--color-brand-deep); }
+.result-row__ar { font-size: 0.96rem; color: var(--color-gold-deep); font-weight: 500; }
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  font-size: 1.15rem;
-  color: var(--color-brand-deep);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.result-row__meta {
-  font-size: 0.72rem;
-  color: var(--color-text-muted);
-  letter-spacing: 0.02em;
-}
-
-.result-row__fa {
-  font-size: 1rem;
-  color: var(--color-text);
-}
-
-.result-row__en {
-  font-family: var(--font-en);
-  font-size: 0.95rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
   color: var(--color-text-muted);
 }
-
-.draft-mark {
-  margin-inline-start: 0.45rem;
-  font-size: 0.72rem;
-  font-weight: 500;
+.result-badge--ok { background: var(--color-gold-soft); color: var(--color-gold-deep); }
+.result-row__fa { font-size: 0.95rem; font-weight: 600; color: var(--color-text); }
+.result-row__en { font-size: 0.84rem; color: var(--color-text-muted); font-family: var(--font-en); }
+.result-save-btn {
+  flex-shrink: 0;
+  margin-inline-end: 0.65rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--color-text-muted);
-  opacity: 0.85;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
 }
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-}
-
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .result-row {
-    animation: none;
-  }
-
-  .search-field {
-    transition: none;
-  }
+.result-save-btn.is-saved { color: var(--color-gold-deep); background: var(--color-gold-soft); }
+@media (hover: hover) {
+  .result-save-btn:hover { border-color: var(--color-border); background: var(--color-surface); }
 }
 </style>

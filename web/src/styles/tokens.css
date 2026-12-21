@@ -1,0 +1,261 @@
+/* === Topragh Design System — Tactile Turkmen Lexicon Tokens === */
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-fa: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-en: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+
+  /* Light Theme — Parchment, Steppe Emerald & Turkmen Göl Ochre */
+  --color-bg: #F7F4EE;
+  --color-bg-elevated: #FFFDF9;
+  --color-surface: #EFEAE0;
+  --color-surface-hover: #E6DFD2;
+  --color-text: #16231F;
+  --color-text-muted: #4C5D56;
+  --color-border: #DDD5C7;
+  --color-border-strong: #C9BFAE;
+
+  --color-brand: #1F6351;
+  --color-brand-deep: #144538;
+  --color-brand-soft: #E2EFEA;
+  --color-on-brand: #FFFDF9;
+
+  --color-gold: #B56A28;
+  --color-gold-deep: #8C4E18;
+  --color-gold-soft: #F6EAD8;
+
+  --color-danger: #B33A2F;
+  --color-danger-soft: #FBE9E7;
+  --color-focus: #1F6351;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgb(20 40 32 / 0.05);
+  --shadow-sm: 0 2px 8px rgb(20 40 32 / 0.06), 0 1px 2px rgb(20 40 32 / 0.04);
+  --shadow-md: 0 12px 32px rgb(20 40 32 / 0.09), 0 2px 6px rgb(20 40 32 / 0.04);
+  --shadow-float: 0 24px 60px rgb(16 32 26 / 0.18), 0 4px 12px rgb(16 32 26 / 0.08);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Shape & Layout */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --space-page: clamp(1rem, 3.2vw, 2.25rem);
+  --max-width: 68rem;
+  --max-width-search: 46rem;
+  --max-width-prose: 44rem;
+  --header-height: 4.25rem;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0F1614;
+  --color-bg-elevated: #16201D;
+  --color-surface: #1D2A26;
+  --color-surface-hover: #24342F;
+  --color-text: #F1EDE4;
+  --color-text-muted: #9EAEA6;
+  --color-border: #273732;
+  --color-border-strong: #354A43;
+
+  --color-brand: #4FB296;
+  --color-brand-deep: #7ED0B8;
+  --color-brand-soft: #173029;
+  --color-on-brand: #0B1412;
+
+  --color-gold: #E5A663;
+  --color-gold-deep: #F0BE86;
+  --color-gold-soft: #2B2217;
+
+  --color-danger: #E06C61;
+  --color-danger-soft: #311A18;
+  --color-focus: #4FB296;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow-sm: 0 2px 10px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 14px 36px rgb(0 0 0 / 0.42);
+  --shadow-float: 0 26px 64px rgb(0 0 0 / 0.58);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-block-start: calc(var(--header-height) + 1.25rem);
+  overflow-x: clip;
+  background-color: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-family: var(--font-fa);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(960px 440px at 10% -6%, color-mix(in srgb, var(--color-brand) 8%, transparent), transparent 60%),
+    radial-gradient(760px 360px at 92% 2%, color-mix(in srgb, var(--color-gold) 7%, transparent), transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 4px,
+      rgb(22 35 31 / 0.014) 4px,
+      rgb(22 35 31 / 0.014) 5px
+    );
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+[data-theme='dark'] body {
+  background-image:
+    radial-gradient(960px 440px at 10% -6%, color-mix(in srgb, var(--color-brand) 10%, transparent), transparent 60%),
+    radial-gradient(760px 360px at 92% 2%, color-mix(in srgb, var(--color-gold) 6%, transparent), transparent 55%);
+}
+
+html[lang='en'] body {
+  font-family: var(--font-en);
+  line-height: 1.65;
+}
+
+/* Zero negative letter-spacing on Persian cursive scripts */
+html[lang='fa'],
+html[lang='fa'] *,
+[lang='fa'],
+[lang='fa-Arab'] {
+  letter-spacing: 0;
+}
+
+html[lang='en'] h1,
+html[lang='en'] h2,
+[lang='tk'] {
+  letter-spacing: 0;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+img {
+  display: block;
+}
+
+a {
+  color: var(--color-brand);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+  transition: color 160ms ease;
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-brand-deep);
+  }
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: -4rem;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition: transform 180ms var(--ease-out);
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+  color: var(--color-on-brand);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Directional icon mirroring in RTL */
+[dir='rtl'] .icon-dir {
+  transform: scaleX(-1);
+}
+
+/* Shimmer skeleton */
+@keyframes topragh-shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+.skeleton {
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  animation: topragh-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes topragh-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

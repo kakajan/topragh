@@ -1,8 +1,10 @@
 ---
+import GolDivider from '../../components/GolDivider.astro';
 import SearchApp from '../../components/SearchApp.vue';
+import WordDiscovery from '../../components/WordDiscovery.vue';
 import { getMessages } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getSortedLetters, loadCanonicalEntries, loadStats, POPULAR_IDS } from '../../lib/loadEntries';
+import { getDiscoveryPool, getSortedLetters, loadCanonicalEntries, loadStats, POPULAR_IDS } from '../../lib/loadEntries';
 import { latinToPersoArabic } from '../../lib/turkmenScript';
 
 const locale = 'en' as const;
@@ -11,6 +13,7 @@ const stats = loadStats();
 const letters = getSortedLetters();
 const entries = loadCanonicalEntries();
 const featured = entries.filter((e) => POPULAR_IDS.has(e.id)).slice(0, 24);
+const discoveryPool = getDiscoveryPool(36);
 
 const dictLd = {
   '@context': 'https://schema.org',
@@ -19,23 +22,27 @@ const dictLd = {
   name: 'Topragh Turkmen Dictionary',
   description: t.home.description,
   url: 'https://topragh.ir/en/',
-  inLanguage: ['tk', 'en', 'fa'],
+  inLanguage: ['tk', 'fa', 'en'],
 };
 ---
 
 <BaseLayout
   locale={locale}
   title="Turkmen–Persian–English Dictionary"
-  description={`Search ${stats.totalEntries.toLocaleString('en-US')} Turkmen headwords with Persian & English meanings, Perso-Arabic script conversion, alphabet guide, and morphology notes.`}
+  description={`Free online Turkmen dictionary with ${stats.totalEntries.toLocaleString('en-US')} headwords, Perso-Arabic script conversion, alphabet guide, and instant search.`}
   canonicalPath="/en/"
   jsonLd={dictLd}
 >
   <section class="home-hero">
     <h1 class="home-hero__brand">{t.brand}</h1>
     <p class="home-hero__lead">{t.home.description}</p>
-    <p class="home-hero__trust">
-      {stats.totalEntries.toLocaleString('en-US')} headwords · {t.home.trustLine}
-    </p>
+    <div class="trust-strip">
+      <span class="trust-pill"><strong>{stats.totalEntries.toLocaleString('en-US')}</strong> headwords</span>
+      {stats.reviewedCount && (
+        <span class="trust-pill"><strong>{stats.reviewedCount.toLocaleString('en-US')}</strong> reviewed</span>
+      )}
+      <span class="trust-pill"><strong>30</strong> letters</span>
+    </div>
   </section>
 
   <div class="search-shell">
@@ -47,34 +54,80 @@ const dictLd = {
       emptyLabel={t.home.empty}
       loadingLabel={t.home.loading}
       draftLabel={t.home.draft}
-      bothLabel={t.home.both}
+      verifiedLabel={t.ui.verified}
+      filterAllLabel={t.ui.filterAll}
+      filterReviewedLabel={t.ui.filterReviewed}
+      filterStartsLabel={t.ui.filterStartsWith}
+      keyboardLabel={t.ui.keyboardLabel}
+      resultsCountLabel={t.ui.resultsCount}
+      retryLabel={t.ui.retry}
+      tryConverterLabel={t.ui.tryConverter}
+      clearLabel={t.ui.clearSearch}
+      recentLabel={t.ui.recentSearches}
+      clearRecentLabel={t.ui.quickSearchClearRecent}
+      starterLabel={t.ui.starterQueries}
     />
   </div>
 
   <section class="home-section">
-    <h2>Turkmen language tools &amp; guides</h2>
+    <WordDiscovery
+      client:visible
+      locale={locale}
+      pool={discoveryPool}
+      eyebrow={t.ui.discoveryEyebrow}
+      shuffleLabel={t.ui.discoveryShuffle}
+      openEntryLabel={t.ui.discoveryOpenEntry}
+      copyLabel={t.ui.discoveryCopy}
+      saveLabel={t.ui.notebookSave}
+      savedLabel={t.ui.notebookSaved}
+      copiedLabel={t.ui.copied}
+    />
+  </section>
+
+  <section class="home-section">
+    <h2>Turkmen Language Tools & Guides</h2>
     <div class="pillar-grid">
       <a class="pillar-card" href="/en/converter/">
-        <strong>Script Converter (Latin ↔ Perso-Arabic)</strong>
-        <span>Convert Turkmen text between standard Latin and Iranian Turkmen Perso-Arabic script.</span>
+        <span class="pillar-card__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4" /><path d="M17 14H3l4 4" /></svg>
+        </span>
+        <strong>Script Converter</strong>
+        <span>Convert Turkmen text instantly between Latin and Perso-Arabic script.</span>
       </a>
       <a class="pillar-card" href="/en/alphabet/">
-        <strong>Turkmen Alphabet Guide</strong>
-        <span>Learn all 30 Turkmen letters with IPA pronunciation, Persian equivalents, and examples.</span>
+        <span class="pillar-card__icon pillar-card__icon--gold" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
+        </span>
+        <strong>Alphabet Guide</strong>
+        <span>All 30 Turkmen letters with Perso-Arabic equivalents, IPA, and harmony.</span>
       </a>
       <a class="pillar-card" href="/en/phrases/">
-        <strong>Everyday Phrases &amp; Vocabulary</strong>
-        <span>Greetings, numbers, family terms, time words, and core Turkmen verbs.</span>
+        <span class="pillar-card__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+        </span>
+        <strong>Everyday Phrases</strong>
+        <span>Greetings, family, food, and essential vocabulary with one-click copy.</span>
       </a>
       <a class="pillar-card" href="/en/loanwords/">
-        <strong>Russian Loanwords in Turkmen</strong>
-        <span>Explore {stats.loanwordCount.toLocaleString('en-US')} catalogued Russian loanwords used in Turkmen.</span>
+        <span class="pillar-card__icon pillar-card__icon--gold" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></svg>
+        </span>
+        <strong>Russian Loanwords</strong>
+        <span>Browse {stats.loanwordCount.toLocaleString('en-US')} Russian loanwords used in modern Turkmen.</span>
       </a>
     </div>
   </section>
 
-  <section class="home-section">
-    <h2>Browse by letter</h2>
+  <GolDivider />
+
+  <section class="home-section" style="margin-top: 0;">
+    <div class="section-head">
+      <h2>Browse Alphabetically</h2>
+      <a class="section-link" href="/en/browse/">
+        <span>View all</span>
+        <svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
+    </div>
     <nav class="letter-links" aria-label="alphabetical browse">
       {letters.map(({ letter, count }) => (
         <a class="letter-pill" href={`/en/browse/${encodeURIComponent(letter.normalize('NFC'))}/`}>
@@ -86,13 +139,13 @@ const dictLd = {
   </section>
 
   <section class="home-section">
-    <h2>Popular &amp; featured words</h2>
+    <h2>Featured Words</h2>
     <ul class="word-grid">
       {featured.map((e) => (
         <li>
           <a href={`/en/w/${encodeURIComponent(e.id)}/`}>
             <strong lang="tk">{e.tk}</strong>
-            <span class="word-grid__script" dir="rtl">{latinToPersoArabic(e.tk)}</span>
+            <span class="word-grid__script" dir="rtl" lang="fa-Arab">{latinToPersoArabic(e.tk)}</span>
             <span>{e.en}</span>
           </a>
         </li>

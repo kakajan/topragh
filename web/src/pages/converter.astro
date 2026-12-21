@@ -1,7 +1,12 @@
 ---
 import ScriptConverter from '../components/ScriptConverter.vue';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getEntriesByLetter, loadCanonicalEntries } from '../lib/loadEntries';
 import { TURKMEN_ALPHABET } from '../lib/turkmenScript';
+
+const allEntries = loadCanonicalEntries();
+const entryById = new Map(allEntries.map((e) => [e.id, e]));
+const byLetter = getEntriesByLetter();
 
 const title = 'مبدل خط ترکمنی (لاتین به فارسی و برعکس)';
 const description =
@@ -29,9 +34,9 @@ const breadcrumbLd = {
 ---
 
 <BaseLayout locale="fa" title={title} description={description} canonicalPath="/converter/" jsonLd={[appLd, breadcrumbLd]}>
-  <nav class="crumbs" aria-label="breadcrumb">
+  <nav class="crumbs" aria-label="مسیر صفحه">
     <a href="/">خانه</a>
-    <span aria-hidden="true"> / </span>
+    <span class="crumbs__sep" aria-hidden="true"><svg class="icon-dir" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg></span>
     <span>مبدل خط ترکمنی</span>
   </nav>
 
@@ -55,14 +60,28 @@ const breadcrumbLd = {
           </tr>
         </thead>
         <tbody>
-          {TURKMEN_ALPHABET.map((row) => (
-            <tr>
-              <td dir="ltr"><strong>{row.upper} {row.letter}</strong></td>
-              <td>{row.fa}</td>
-              <td dir="ltr">{row.ipa}</td>
-              <td dir="ltr"><a href={`/browse/${encodeURIComponent(row.letter)}/`}>{row.example}</a></td>
-            </tr>
-          ))}
+          {TURKMEN_ALPHABET.map((row) => {
+            const hasBrowse = (byLetter.get(row.letter)?.length || 0) > 0;
+            const exampleEntry = entryById.get(row.example) || (row.letter === 'ň' ? entryById.get('deňiz') : undefined);
+            return (
+              <tr>
+                <td dir="ltr">
+                  {hasBrowse ? (
+                    <a href={`/browse/${encodeURIComponent(row.letter)}/`}><strong>{row.upper} {row.letter}</strong></a>
+                  ) : (
+                    <strong>{row.upper} {row.letter}</strong>
+                  )}
+                </td>
+                <td>{row.fa}</td>
+                <td dir="ltr">{row.ipa}</td>
+                <td dir="ltr">
+                  {exampleEntry ? (
+                    <a href={`/w/${encodeURIComponent(exampleEntry.id)}/`}>{exampleEntry.tk}</a>
+                  ) : row.example}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
