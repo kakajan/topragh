@@ -1,5 +1,5 @@
 /* Topragh lightweight offline cache (no bulky search-index precache on first visit) */
-const CACHE = 'topragh-v3';
+const CACHE = 'topragh-v4';
 const PRECACHE = ['/', '/browse/', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -22,18 +22,30 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/data/') || url.pathname.startsWith('/fonts/')) {
+  if (url.pathname.startsWith('/fonts/')) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
         const cached = await cache.match(request);
-        const network = fetch(request)
-          .then((res) => {
-            if (res.ok) cache.put(request, res.clone());
-            return res;
-          })
-          .catch(() => cached);
-        return cached || network;
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res.ok) cache.put(request, res.clone());
+        return res;
       }),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith('/data/')) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request)),
     );
     return;
   }

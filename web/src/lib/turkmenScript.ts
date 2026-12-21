@@ -7,6 +7,19 @@ import type { DictEntry } from './types';
 const BACK_VOWELS = new Set(['a', 'o', 'u', 'y']);
 const VOWELS = new Set(['a', 'ä', 'e', 'i', 'o', 'ö', 'u', 'ü', 'y']);
 
+/** Nearest vowel harmony context for g/k (prefers following vowel, then preceding). */
+function isBackContext(word: string, idx: number): boolean {
+  for (let j = idx + 1; j < word.length; j++) {
+    const c = word[j] ?? '';
+    if (VOWELS.has(c)) return BACK_VOWELS.has(c);
+  }
+  for (let j = idx - 1; j >= 0; j--) {
+    const c = word[j] ?? '';
+    if (VOWELS.has(c)) return BACK_VOWELS.has(c);
+  }
+  return false;
+}
+
 function convertWordToArabic(word: string): string {
   const w = word.normalize('NFC').toLowerCase();
   if (!w) return '';
@@ -14,25 +27,27 @@ function convertWordToArabic(word: string): string {
   for (let i = 0; i < w.length; i++) {
     const ch = w[i] ?? '';
     const prev = i > 0 ? (w[i - 1] ?? '') : '';
-    const next = i < w.length - 1 ? (w[i + 1] ?? '') : '';
     const isStart = i === 0;
     const isEnd = i === w.length - 1;
-    const isBack = BACK_VOWELS.has(prev) || BACK_VOWELS.has(next);
+    const isBack = isBackContext(w, i);
+    const prevIsVowel = VOWELS.has(prev);
 
     switch (ch) {
       case 'a':
         out += isStart ? 'آ' : 'ا';
         break;
       case 'ä':
-        out += isStart ? 'أ' : 'ه‌';
-        if (!isEnd && out.endsWith('ه‌')) out = out.slice(0, -1);
+        // Iranian Turkmen orthography: أ keeps /æː/ distinct from a (آ/ا) and e (اِ/ِ/ه)
+        out += 'أ';
         break;
       case 'e':
-        out += isStart ? 'اِ' : isEnd ? 'ه' : 'ی';
+        // Short front vowel /e/: initial اِ, final ه, medial kasra ِ (never long ی!)
+        if (isStart) out += 'اِ';
+        else if (isEnd) out += 'ه';
+        else if (prevIsVowel) out += 'ئِ';
+        else out += '\u0650';
         break;
       case 'i':
-        out += isStart ? 'ای' : 'ی';
-        break;
       case 'y':
         out += isStart ? 'ای' : 'ی';
         break;
@@ -82,53 +97,177 @@ function convertWordToArabic(word: string): string {
 export function latinToPersoArabic(input: string): string {
   return input
     .normalize('NFC')
-    .split(/(\s+|-)/)
-    .map((part) => (/^[\s-]+$/.test(part) ? part : convertWordToArabic(part)))
+    .split(/(\s+|-|[.,;:!?«»()"])/)
+    .map((part) => {
+      if (part === ',') return '،';
+      if (part === ';') return '؛';
+      if (part === '?') return '؟';
+      return /^[\s\-.,;:!?«»()"]+$/.test(part) ? part : convertWordToArabic(part);
+    })
     .join('')
     .replace(/\u200c+/g, '\u200c');
 }
 
-export function persoArabicToLatin(input: string): string {
-  const s = input
+const ARABIC_VOWEL_OUT = new Set(['a', 'ä', 'e', 'i', 'o', 'ö', 'u', 'ü', 'y']);
+
+function convertArabicWordToLatin(raw: string): string {
+  // Normalize Arabic variants first while keeping Turkmen vowel marks (\u0652 o, \u065A ü, \u0650 e)
+  const w = raw
     .normalize('NFC')
-    .replace(/نگ/g, 'ň')
-    .replace(/اوْ/g, 'o')
-    .replace(/اؤ/g, 'ö')
-    .replace(/اوٚ/g, 'ü')
-    .replace(/او/g, 'u')
-    .replace(/ای/g, 'i')
-    .replace(/اِ/g, 'e')
-    .replace(/وْ/g, 'o')
-    .replace(/وٚ/g, 'ü')
-    .replace(/آ/g, 'a')
-    .replace(/أ|إ/g, 'ä')
-    .replace(/ا/g, 'a')
-    .replace(/ب/g, 'b')
-    .replace(/پ/g, 'p')
-    .replace(/ت|ط/g, 't')
-    .replace(/ث|س|ص/g, 's')
-    .replace(/ج/g, 'j')
-    .replace(/چ/g, 'ç')
-    .replace(/ح|ه|ة/g, 'h')
-    .replace(/خ/g, 'h')
-    .replace(/د/g, 'd')
-    .replace(/ذ|ز|ض|ظ/g, 'z')
-    .replace(/ر/g, 'r')
-    .replace(/ژ/g, 'ž')
-    .replace(/ش/g, 'ş')
-    .replace(/غ/g, 'g')
-    .replace(/ق/g, 'g')
-    .replace(/ف/g, 'f')
-    .replace(/ک|ك/g, 'k')
-    .replace(/گ/g, 'g')
-    .replace(/ل/g, 'l')
-    .replace(/م/g, 'm')
-    .replace(/ن/g, 'n')
-    .replace(/ؤ/g, 'ö')
-    .replace(/و/g, 'w')
-    .replace(/ی|ي/g, 'ý')
-    .replace(/ئ/g, 'e');
-  return s;
+    .replace(/\u200c/g, '')
+    .replace(/ي|ى/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/ة/g, 'ه');
+
+  let out = '';
+  let i = 0;
+  while (i < w.length) {
+    const ch = w[i] ?? '';
+    const next = w[i + 1] ?? '';
+    const next2 = w[i + 2] ?? '';
+    const isStart = i === 0;
+    const isEnd = i === w.length - 1;
+    const prevOut = out[out.length - 1] ?? '';
+    const prevIsVowel = ARABIC_VOWEL_OUT.has(prevOut);
+
+    // Multi-char sequences first
+    if (ch === 'ن' && next === 'گ') {
+      out += 'ň';
+      i += 2;
+      continue;
+    }
+    if (isStart && ch === 'ا' && next === 'و' && next2 === '\u0652') {
+      out += 'o';
+      i += 3;
+      continue;
+    }
+    if (isStart && ch === 'ا' && next === 'و' && next2 === '\u065A') {
+      out += 'ü';
+      i += 3;
+      continue;
+    }
+    if (isStart && ch === 'ا' && next === 'ؤ') {
+      out += 'ö';
+      i += 2;
+      continue;
+    }
+    if (isStart && ch === 'ا' && next === 'و') {
+      out += 'u';
+      i += 2;
+      continue;
+    }
+    if (isStart && ch === 'ا' && next === 'ی') {
+      out += 'i';
+      i += 2;
+      continue;
+    }
+    if (isStart && ch === 'ا' && next === '\u0650') {
+      out += 'e';
+      i += 2;
+      continue;
+    }
+    if (ch === 'ئ' && next === '\u0650') {
+      out += 'e';
+      i += 2;
+      continue;
+    }
+    if (ch === 'و' && next === '\u0652') {
+      out += 'o';
+      i += 2;
+      continue;
+    }
+    if (ch === 'و' && next === '\u065A') {
+      out += 'ü';
+      i += 2;
+      continue;
+    }
+
+    switch (ch) {
+      case 'آ':
+      case 'ا':
+        out += 'a';
+        break;
+      case 'أ':
+      case 'إ':
+        out += 'ä';
+        break;
+      case '\u0650':
+        out += 'e';
+        break;
+      case '\u064E':
+        out += 'ä';
+        break;
+      case '\u064F':
+        out += 'u';
+        break;
+      case 'ب': out += 'b'; break;
+      case 'پ': out += 'p'; break;
+      case 'ت':
+      case 'ط': out += 't'; break;
+      case 'ث':
+      case 'س':
+      case 'ص': out += 's'; break;
+      case 'ج': out += 'j'; break;
+      case 'چ': out += 'ç'; break;
+      case 'ح':
+      case 'خ': out += 'h'; break;
+      case 'ه':
+        // Word-final ه represents /e/; initial/medial ه represents /h/
+        out += !isStart && isEnd ? 'e' : 'h';
+        break;
+      case 'د': out += 'd'; break;
+      case 'ذ':
+      case 'ز':
+      case 'ض':
+      case 'ظ': out += 'z'; break;
+      case 'ر': out += 'r'; break;
+      case 'ژ': out += 'ž'; break;
+      case 'ش': out += 'ş'; break;
+      case 'غ': out += 'g'; break;
+      case 'ق': out += 'k'; break;
+      case 'ف': out += 'f'; break;
+      case 'ک': out += 'k'; break;
+      case 'گ': out += 'g'; break;
+      case 'ل': out += 'l'; break;
+      case 'م': out += 'm'; break;
+      case 'ن': out += 'n'; break;
+      case 'ؤ': out += 'ö'; break;
+      case 'و': {
+        // Context-aware: vowel u after consonant before consonant/end, consonant w otherwise
+        const nextIsVowelMark = next === 'ا' || next === 'أ' || next === 'ؤ' || next === '\u0650' || next === '\u064E';
+        out += !isStart && !prevIsVowel && !nextIsVowelMark ? 'u' : 'w';
+        break;
+      }
+      case 'ی': {
+        // Context-aware: consonant ý at start before vowel mark or after a vowel, vowel i otherwise
+        const nextIsVowelLetter = next === 'ا' || next === 'أ' || next === 'ؤ' || next === 'و' || next === '\u0650' || next === '\u064E' || next === 'ی';
+        if (isStart && (nextIsVowelLetter || next === 'ه')) out += 'ý';
+        else if (prevIsVowel) out += 'ý';
+        else out += 'i';
+        break;
+      }
+      case 'ئ':
+        out += 'e';
+        break;
+      default:
+        out += ch;
+    }
+    i++;
+  }
+  return out;
+}
+
+export function persoArabicToLatin(input: string): string {
+  return input
+    .normalize('NFC')
+    .split(/(\s+|-|[.,;:!?،؛؟«»()"])/)
+    .map((part) => {
+      if (part === '،') return ',';
+      if (part === '؛') return ';';
+      if (part === '؟') return '?';
+      return /^[\s\-.,;:!?،؛؟«»()"]+$/.test(part) ? part : convertArabicWordToLatin(part);
+    })
+    .join('');
 }
 
 export function getVowelHarmony(tk: string): 'back' | 'front' | 'mixed' {

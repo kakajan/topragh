@@ -12,6 +12,7 @@
     "build": "astro build && node scripts/precompress.mjs",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
+    "test:script": "node --test scripts/test-turkmen-script.mjs",
     "astro": "astro",
     "deploy": "node deploy/deploy.js"
   },

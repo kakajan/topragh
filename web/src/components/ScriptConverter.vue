@@ -5,7 +5,7 @@ import { latinToPersoArabic, persoArabicToLatin } from '../lib/turkmenScript';
 const props = defineProps<{ locale: 'fa' | 'en' }>();
 
 const mode = ref<'toArabic' | 'toLatin'>('toArabic');
-const input = ref('Salam, meniň adym Topragh. Türkmen dili örän baý.');
+const input = ref('Salam, meniň adym Toprak. Mekdep, çörek, deňiz we jem.');
 const copied = ref(false);
 
 const output = computed(() =>
@@ -16,8 +16,8 @@ const output = computed(() =>
 
 const examples = [
   'Salam, nähili ýagdaýlaryňyz?',
+  'Mekdep, çörek, jem, deňiz, toprak',
   'Türkmenistan we Türkmen-sähra',
-  'Çörek, suw, kitap, mekdep',
 ];
 
 function swap() {
@@ -37,11 +37,12 @@ async function copyOutput() {
 
 <template>
   <div class="converter-box">
-    <div class="converter-bar">
+    <div class="converter-bar" role="group" :aria-label="props.locale === 'fa' ? 'جهت تبدیل خط' : 'Conversion direction'">
       <button
         type="button"
         class="conv-btn"
         :class="{ 'is-active': mode === 'toArabic' }"
+        :aria-pressed="mode === 'toArabic'"
         @click="mode = 'toArabic'"
       >
         {{ props.locale === 'fa' ? 'لاتین → فارسی-عربی' : 'Latin → Perso-Arabic' }}
@@ -53,6 +54,7 @@ async function copyOutput() {
         type="button"
         class="conv-btn"
         :class="{ 'is-active': mode === 'toLatin' }"
+        :aria-pressed="mode === 'toLatin'"
         @click="mode = 'toLatin'"
       >
         {{ props.locale === 'fa' ? 'فارسی-عربی → لاتین' : 'Perso-Arabic → Latin' }}

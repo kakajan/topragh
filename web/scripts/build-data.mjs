@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import MiniSearch from 'minisearch';
+import { latinToPersoArabic } from '../src/lib/turkmenScript.ts';
+import { normalizePersoArabic } from '../src/lib/normalize.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '../..');
@@ -63,22 +65,29 @@ const entriesPath = fs.existsSync(path.join(canonDir, 'entries.json'))
 const entries = JSON.parse(fs.readFileSync(entriesPath, 'utf8'));
 console.log(`source=${entriesPath} count=${entries.length}`);
 
-// Search index
+// Search index — indexes normalized Perso-Arabic script (tkArab) and normalized fa while storing originals!
 const mini = new MiniSearch({
-  fields: ['tk', 'tkFold', 'en', 'fa'],
+  fields: ['tk', 'tkFold', 'tkArab', 'en', 'fa'],
   storeFields: ['tk', 'en', 'fa', 'letter'],
-  searchOptions: { boost: { tk: 4, tkFold: 3, fa: 2, en: 2 }, prefix: true, fuzzy: 0.15 },
+  searchOptions: { boost: { tk: 4, tkFold: 3, tkArab: 3, fa: 2, en: 2 }, prefix: true, fuzzy: 0.15 },
 });
-mini.addAll(
-  entries.map((e) => ({
-    id: e.id,
-    tk: e.tk,
-    tkFold: foldTurkmen(e.tk),
-    en: e.en || '',
-    fa: e.fa || '',
-    letter: e.letter,
-  })),
-);
+const indexDocs = entries.map((e) => ({
+  id: e.id,
+  tk: e.tk,
+  tkFold: foldTurkmen(e.tk),
+  tkArab: normalizePersoArabic(latinToPersoArabic(e.tk)),
+  en: e.en || '',
+  fa: normalizePersoArabic(e.fa || ''),
+  letter: e.letter,
+}));
+const storeById = new Map(entries.map((e) => [e.id, e]));
+mini.addAll(indexDocs);
+// Restore original display Persian text inside stored fields (not tokenized text)
+for (const [shortId, raw] of mini._storedFields.entries()) {
+  const docId = mini._documentIds.get(shortId);
+  const orig = docId ? storeById.get(docId) : undefined;
+  if (orig) raw.fa = orig.fa || '';
+}
 fs.writeFileSync(path.join(outDir, 'search-index.json'), JSON.stringify(mini), 'utf8');
 
 // Letter chunks

@@ -98,6 +98,21 @@ const breadcrumbLd = {
         <span class="entry-script__label">Perso-Arabic Turkmen script:</span>
         <strong dir="rtl" lang="fa-Arab">{persoArabic}</strong>
       </p>
+      <div class="entry-actions" role="group" aria-label="Copy and share tools">
+        <button type="button" class="action-btn" data-copy-text={entry.tk} data-done="Copied ✓">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copy word</span>
+        </button>
+        <button type="button" class="action-btn" data-copy-text={`${entry.tk} (${persoArabic}): ${entry.en || ''}${entry.fa ? ` | ${entry.fa}` : ''}`} data-done="Meaning copied ✓">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+          <span>Copy meaning</span>
+        </button>
+        <button type="button" class="action-btn" data-share-url={`https://topragh.ir/en/w/${encodedId}/`} data-share-title={`${entry.tk} meaning — Topragh`} data-done="Link copied ✓">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>Share</span>
+        </button>
+        <span class="action-status sr-only" aria-live="polite"></span>
+      </div>
     </header>
 
     <section class="entry-card">
@@ -180,4 +195,40 @@ const breadcrumbLd = {
       ) : <span />}
     </nav>
   </article>
+  <script is:inline>
+    (() => {
+      const status = document.querySelector('.action-status');
+      const flash = (btn, msg) => {
+        const label = btn.querySelector('span');
+        if (!label) return;
+        const orig = label.dataset.orig || label.textContent || '';
+        label.dataset.orig = orig;
+        label.textContent = msg;
+        if (status) status.textContent = msg;
+        setTimeout(() => { label.textContent = orig; }, 1600);
+      };
+      document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy-text') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            flash(btn, btn.getAttribute('data-done') || '✓');
+          } catch {}
+        });
+      });
+      document.querySelectorAll('[data-share-url]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const url = btn.getAttribute('data-share-url') || location.href;
+          const title = btn.getAttribute('data-share-title') || document.title;
+          if (navigator.share) {
+            try { await navigator.share({ title, url }); return; } catch {}
+          }
+          try {
+            await navigator.clipboard.writeText(url);
+            flash(btn, btn.getAttribute('data-done') || '✓');
+          } catch {}
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

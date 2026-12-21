@@ -1,8 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getEntriesByLetter } from '../lib/loadEntries';
+import { getEntriesByLetter, loadCanonicalEntries } from '../lib/loadEntries';
 import { latinToPersoArabic, TURKMEN_ALPHABET } from '../lib/turkmenScript';
 
+const allEntries = loadCanonicalEntries();
+const entryById = new Map(allEntries.map((e) => [e.id, e]));
+const containsN = allEntries.filter((e) => e.tk.toLowerCase().includes('ň')).length;
 const byLetter = getEntriesByLetter();
 const title = 'راهنمای کامل الفبای ترکمنی (۳۰ حرف با تلفظ و معادل فارسی)';
 const description =
@@ -67,7 +70,8 @@ const breadcrumbLd = {
       <tbody>
         {TURKMEN_ALPHABET.map((item) => {
           const list = byLetter.get(item.letter) || [];
-          const found = list.find((e) => e.id === item.example) || list[0];
+          const found = entryById.get(item.example) || list.find((e) => e.id === item.example) || list[0];
+          const isVelarN = item.letter === 'ň';
           return (
             <tr>
               <td dir="ltr"><strong>{item.upper} {item.letter}</strong></td>
@@ -83,6 +87,10 @@ const breadcrumbLd = {
               <td>
                 {list.length > 0 ? (
                   <a href={`/browse/${encodeURIComponent(item.letter)}/`}>{list.length} واژه</a>
+                ) : isVelarN ? (
+                  <span class="alphabet-note-inline" title="هیچ واژه‌ای در ترکمنی با ň آغاز نمی‌شود">
+                    آغاز نمی‌شود* ({containsN} میانی/پایانی)
+                  </span>
                 ) : '—'}
               </td>
             </tr>
@@ -91,6 +99,16 @@ const breadcrumbLd = {
       </tbody>
     </table>
   </div>
+
+  <section class="home-section">
+    <h2>نکته آواشناسی درباره حرف Ň ň</h2>
+    <p>
+      در زبان ترکمنی هیچ واژه‌ای با همخوان خیشومی نرم‌کامی <strong dir="ltr">ň</strong> (<code>/ŋ/</code>، معادل «نگ») آغاز نمی‌شود؛ به همین دلیل در فهرست الفبایی مدخل آغازشده با این حرف وجود ندارد. با این حال، این حرف در میانه و پایان {containsN.toLocaleString('fa-IR')} واژهٔ این فرهنگ بسیار پرکاربرد است؛ برای نمونه:
+      <a href="/w/de%C5%88iz/"><strong dir="ltr" lang="tk">deňiz</strong> (دریا)</a>،
+      <a href="/w/da%C5%88/"><strong dir="ltr" lang="tk">daň</strong> (سپیده‌دم)</a> و
+      <a href="/w/re%C5%88k/"><strong dir="ltr" lang="tk">reňk</strong> (رنگ)</a>.
+    </p>
+  </section>
 
   <section class="home-section">
     <h2>هماهنگی واکه‌ها (آهنگ مصوت‌ها)</h2>

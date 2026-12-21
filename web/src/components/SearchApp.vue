@@ -25,19 +25,21 @@ const query = ref('');
 const loading = ref(true);
 const error = ref('');
 const hits = ref<Hit[]>([]);
+const activeIndex = ref(-1);
 let mini: MiniSearch<Hit> | null = null;
 
 const prefix = computed(() => (props.locale === 'en' ? '/en' : ''));
+const listId = 'topragh-search-results';
 
 async function loadIndex() {
   loading.value = true;
   error.value = '';
   try {
-    const res = await fetch('/data/search-index.json');
+    const res = await fetch('/data/search-index.json?v=20261221-2');
     if (!res.ok) throw new Error(`index ${res.status}`);
     const json = await res.json();
     mini = MiniSearch.loadJS(json, {
-      fields: ['tk', 'tkFold', 'en', 'fa'],
+      fields: ['tk', 'tkFold', 'tkArab', 'en', 'fa'],
       storeFields: ['tk', 'en', 'fa', 'letter'],
     });
     if (query.value.trim()) {
@@ -51,6 +53,7 @@ async function loadIndex() {
 }
 
 function runSearch(q: string) {
+  activeIndex.value = -1;
   if (!mini || !q.trim()) {
     hits.value = [];
     return;
@@ -58,12 +61,14 @@ function runSearch(q: string) {
   const lang = detectQueryLang(q);
   const folded = foldTurkmen(q);
   const fields =
-    lang === 'fa' ? (['fa', 'tk', 'tkFold'] as const) : (['tk', 'tkFold', 'en', 'fa'] as const);
+    lang === 'fa'
+      ? (['fa', 'tkArab', 'tk', 'tkFold'] as const)
+      : (['tk', 'tkFold', 'tkArab', 'en', 'fa'] as const);
   const results = mini.search(folded || q, {
     fields: [...fields],
     prefix: true,
     fuzzy: 0.2,
-    boost: { tk: 5, tkFold: 4, fa: 3, en: 2 },
+    boost: { tk: 5, tkFold: 4, tkArab: 4, fa: 3, en: 2 },
   });
   hits.value = results.slice(0, 40).map((r) => ({
     id: String(r.id),
@@ -72,6 +77,38 @@ function runSearch(q: string) {
     fa: String(r.fa ?? ''),
     letter: String(r.letter ?? ''),
   }));
+}
+
+function clearQuery() {
+  query.value = '';
+  hits.value = [];
+  activeIndex.value = -1;
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    if (query.value) {
+      e.preventDefault();
+      clearQuery();
+    }
+    return;
+  }
+  if (!hits.value.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    activeIndex.value = (activeIndex.value + 1) % hits.value.length;
+    document.getElementById(`${listId}-opt-${activeIndex.value}`)?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    activeIndex.value = activeIndex.value <= 0 ? hits.value.length - 1 : activeIndex.value - 1;
+    document.getElementById(`${listId}-opt-${activeIndex.value}`)?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && activeIndex.value >= 0) {
+    const chosen = hits.value[activeIndex.value];
+    if (chosen) {
+      e.preventDefault();
+      window.location.href = `${prefix.value}/w/${encodeURIComponent(chosen.id)}/`;
+    }
+  }
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -96,25 +133,51 @@ onMounted(() => {
   <div class="search-app">
     <label class="search-label">
       <span class="sr-only">{{ placeholder }}</span>
-      <input
-        v-model="query"
-        class="search-field"
-        type="search"
-        enterkeyhint="search"
-        autocomplete="off"
-        autocorrect="off"
-        spellcheck="false"
-        :placeholder="placeholder"
-        :disabled="loading"
-      />
+      <div class="search-input-wrap">
+        <input
+          v-model="query"
+          class="search-field"
+          type="search"
+          role="combobox"
+          enterkeyhint="search"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          :aria-expanded="hits.length > 0"
+          :aria-controls="listId"
+          aria-autocomplete="list"
+          :aria-activedescendant="activeIndex >= 0 ? `${listId}-opt-${activeIndex}` : undefined"
+          :placeholder="placeholder"
+          :disabled="loading"
+          @keydown="onKeydown"
+        />
+        <button
+          v-if="query && !loading"
+          type="button"
+          class="search-clear"
+          :aria-label="props.locale === 'fa' ? 'پاک کردن جست‌وجو' : 'Clear search'"
+          @click="clearQuery"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
     </label>
-    <p v-if="loading" class="search-hint">{{ loadingLabel }}</p>
-    <p v-else-if="error" class="search-hint search-hint--error">{{ error }}</p>
+    <p v-if="loading" class="search-hint" aria-live="polite">{{ loadingLabel }}</p>
+    <p v-else-if="error" class="search-hint search-hint--error" role="alert">{{ error }}</p>
     <p v-else-if="!query" class="search-hint">{{ hintLabel }}</p>
-    <p v-else-if="!hits.length" class="search-hint">{{ emptyLabel }}</p>
+    <p v-else-if="!hits.length" class="search-hint" aria-live="polite">{{ emptyLabel }}</p>
 
-    <ul v-if="hits.length" class="result-list" role="list">
-      <li v-for="(hit, i) in hits" :key="hit.id" class="result-row" :style="{ '--i': i }">
+    <ul v-if="hits.length" :id="listId" class="result-list" role="listbox">
+      <li
+        v-for="(hit, i) in hits"
+        :id="`${listId}-opt-${i}`"
+        :key="hit.id"
+        class="result-row"
+        :class="{ 'is-active': i === activeIndex }"
+        role="option"
+        :aria-selected="i === activeIndex"
+        :style="{ '--i': i }"
+      >
         <a class="result-row__link" :href="`${prefix}/w/${encodeURIComponent(hit.id)}/`">
           <div class="result-row__head">
             <span class="result-row__tk" dir="ltr" lang="tk">{{ hit.tk }}</span>
@@ -141,8 +204,15 @@ onMounted(() => {
   display: block;
 }
 
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
 .search-field {
   width: 100%;
+  min-width: 0;
   min-height: 3.5rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -150,7 +220,8 @@ onMounted(() => {
   color: var(--color-text);
   font: inherit;
   font-size: 1.125rem;
-  padding: 0.95rem 1.15rem;
+  padding-block: 0.9rem;
+  padding-inline: 1.15rem 3rem;
   box-shadow: var(--shadow-soft);
   transition:
     box-shadow 0.22s ease-out,
@@ -158,8 +229,48 @@ onMounted(() => {
     background 0.15s ease;
 }
 
-.search-field:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--color-brand) 40%, var(--color-border));
+.search-clear {
+  position: absolute;
+  inset-inline-end: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .search-clear:hover {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .search-field:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--color-brand) 40%, var(--color-border));
+  }
+
+  .result-row__link:hover {
+    background: var(--color-accent-soft);
+  }
+}
+
+.result-row.is-active .result-row__link {
+  background: color-mix(in srgb, var(--color-brand) 18%, var(--color-bg-elevated));
+  border-inline-start: 4px solid var(--color-brand);
+  outline: 1px solid color-mix(in srgb, var(--color-brand) 55%, transparent);
+  outline-offset: -1px;
+}
+
+.search-field::-webkit-search-cancel-button {
+  display: none;
 }
 
 .search-field:focus {
@@ -207,10 +318,7 @@ onMounted(() => {
   padding: 0.9rem 1rem;
   text-decoration: none;
   color: inherit;
-}
-
-.result-row__link:hover {
-  background: var(--color-accent-soft);
+  min-width: 0;
 }
 
 .result-row__head {
@@ -218,6 +326,7 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   justify-content: space-between;
+  min-width: 0;
 }
 
 .result-row__tk {
@@ -225,6 +334,8 @@ onMounted(() => {
   font-weight: 600;
   font-size: 1.15rem;
   color: var(--color-brand-deep);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .result-row__meta {

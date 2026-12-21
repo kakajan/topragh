@@ -1,8 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getEntriesByLetter } from '../../lib/loadEntries';
+import { getEntriesByLetter, loadCanonicalEntries } from '../../lib/loadEntries';
 import { latinToPersoArabic, TURKMEN_ALPHABET } from '../../lib/turkmenScript';
 
+const allEntries = loadCanonicalEntries();
+const entryById = new Map(allEntries.map((e) => [e.id, e]));
+const containsN = allEntries.filter((e) => e.tk.toLowerCase().includes('ň')).length;
 const byLetter = getEntriesByLetter();
 const title = 'Turkmen Alphabet Guide (30 Letters, IPA & Perso-Arabic)';
 const description =
@@ -67,7 +70,8 @@ const breadcrumbLd = {
       <tbody>
         {TURKMEN_ALPHABET.map((item) => {
           const list = byLetter.get(item.letter) || [];
-          const found = list.find((e) => e.id === item.example) || list[0];
+          const found = entryById.get(item.example) || list.find((e) => e.id === item.example) || list[0];
+          const isVelarN = item.letter === 'ň';
           return (
             <tr>
               <td><strong>{item.upper} {item.letter}</strong></td>
@@ -83,6 +87,8 @@ const breadcrumbLd = {
               <td>
                 {list.length > 0 ? (
                   <a href={`/en/browse/${encodeURIComponent(item.letter)}/`}>{list.length} words</a>
+                ) : isVelarN ? (
+                  <span class="alphabet-note-inline">No word-initial* ({containsN} medial/final)</span>
                 ) : '—'}
               </td>
             </tr>
@@ -91,6 +97,17 @@ const breadcrumbLd = {
       </tbody>
     </table>
   </div>
+
+  <section class="home-section">
+    <h2>Why does Ň ň have no starting words?</h2>
+    <p>
+      In Turkmen phonology, the velar nasal consonant <strong>ň</strong> (<code>/ŋ/</code>, as in English <em>sing</em>)
+      never appears at the beginning of a word. It is, however, very frequent inside and at the end of {containsN.toLocaleString('en-US')} entries in this dictionary, such as
+      <a href="/en/w/de%C5%88iz/"><strong lang="tk">deňiz</strong> (sea)</a>,
+      <a href="/en/w/da%C5%88/"><strong lang="tk">daň</strong> (dawn)</a>, and
+      <a href="/en/w/re%C5%88k/"><strong lang="tk">reňk</strong> (color)</a>.
+    </p>
+  </section>
 
   <section class="home-section">
     <h2>Turkmen vowel harmony</h2>
