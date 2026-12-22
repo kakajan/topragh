@@ -132,10 +132,13 @@ function main() {
   const changedSources = sourceCandidates.filter((rel) => remoteHashes[rel] !== sha1File(path.join(targetDir, rel)));
   console.log(`> Hash diff done in ${((Date.now() - tHash) / 1000).toFixed(1)}s`);
 
+  const recompressRemote = changedSources.length > 200;
   const changed = [];
   for (const rel of changedSources) {
     changed.push(rel);
-    if (fs.existsSync(path.join(targetDir, `${rel}.gz`))) changed.push(`${rel}.gz`);
+    if (!recompressRemote && fs.existsSync(path.join(targetDir, `${rel}.gz`))) {
+      changed.push(`${rel}.gz`);
+    }
   }
 
   if (!changed.length) {
@@ -144,7 +147,8 @@ function main() {
   }
 
   const totalBytes = changed.reduce((sum, rel) => sum + fs.statSync(path.join(targetDir, rel)).size, 0);
-  console.log(`> Changed/new files: ${changed.length} (${(totalBytes / 1024).toFixed(1)} KB uncompressed)`);
+  const modeNote = recompressRemote ? ' (raw only; remote parallel gzip -9)' : '';
+  console.log(`> Changed/new files: ${changed.length} (${(totalBytes / 1024).toFixed(1)} KB uncompressed)${modeNote}`);
   for (const rel of changed.slice(0, 30)) console.log(`  + ${rel}`);
   if (changed.length > 30) console.log(`  ... and ${changed.length - 30} more`);
   if (dryRun) return;
@@ -155,9 +159,23 @@ function main() {
   const localTar = path.join(os.tmpdir(), tarName);
   fs.writeFileSync(listFile, `${changed.join('\n')}\n`, 'utf8');
 
-  runChecked('tar', ['-czf', localTar, '-C', targetDir, '-T', listFile]);
-  const tarKB = (fs.statSync(localTar).size / 1024).toFixed(1);
-  console.log(`> Uploading ${tarName} (${tarKB} KB)...`);
+  const tPack = Date.now();
+  const pyBin = process.platform === 'win32' ? 'python' : 'python3';
+  const packPy = [
+    'import os,sys,tarfile',
+    'tar_path,base_dir,list_path=sys.argv[1],sys.argv[2],sys.argv[3]',
+    'n=0',
+    'with open(list_path,"r",encoding="utf-8") as fh, tarfile.open(tar_path,"w:gz",compresslevel=6,format=tarfile.PAX_FORMAT) as tf:',
+    '    for line in fh:',
+    '        rel=line.rstrip("\\r\\n")',
+    '        if not rel: continue',
+    '        tf.add(os.path.join(base_dir,rel),arcname=rel,recursive=False)',
+    '        n+=1',
+    'print(f"packed={n}")',
+  ].join('\n');
+  runChecked(pyBin, ['-c', packPy, localTar, targetDir, listFile]);
+  const tarMB = (fs.statSync(localTar).size / 1048576).toFixed(2);
+  console.log(`> Packed ${tarName} (${tarMB} MB) in ${((Date.now() - tPack) / 1000).toFixed(1)}s`);
 
   const scpArgs = [];
   if (cfg.port) scpArgs.push('-P', cfg.port);
@@ -165,16 +183,66 @@ function main() {
   scpArgs.push(localTar, `${cfg.sshTarget}:/tmp/${tarName}`);
   runChecked('scp', scpArgs);
 
+  const remotePostPy = [
+    'import concurrent.futures,gzip,grp,os,pwd,sys,tarfile',
+    'tar_path,root,owner,recomp=sys.argv[1],os.path.abspath(sys.argv[2]),sys.argv[3],sys.argv[4]=="1"',
+    'user,group=owner.split(":",1)',
+    'uid=pwd.getpwnam(user).pw_uid',
+    'gid=grp.getgrnam(group).gr_gid',
+    'EXTS={".html",".xml",".json",".js",".css",".svg",".txt"}',
+    'files=[]; dirs=set()',
+    'with tarfile.open(tar_path,"r:gz") as tf:',
+    '    for m in tf.getmembers():',
+    '        rel=m.name.lstrip("./")',
+    '        if not rel: continue',
+    '        full=os.path.abspath(os.path.join(root,rel))',
+    '        if not full.startswith(root+os.sep): continue',
+    '        if m.isdir():',
+    '            dirs.add(full)',
+    '        elif m.isfile():',
+    '            files.append(full)',
+    '            p=os.path.dirname(full)',
+    '            while p.startswith(root+os.sep):',
+    '                if p in dirs: break',
+    '                dirs.add(p); p=os.path.dirname(p)',
+    'for d in dirs:',
+    '    if os.path.isdir(d): os.chown(d,uid,gid); os.chmod(d,0o755)',
+    'for f in files:',
+    '    if os.path.isfile(f): os.chown(f,uid,gid); os.chmod(f,0o644)',
+    'def gz_one(f):',
+    '    try:',
+    '        raw=open(f,"rb").read()',
+    '        if len(raw)<512: return 0',
+    '        comp=gzip.compress(raw,compresslevel=9,mtime=0)',
+    '        if len(comp)<len(raw):',
+    '            g=f+".gz"',
+    '            tmp=g+".tmp"',
+    '            with open(tmp,"wb") as out: out.write(comp)',
+    '            os.chown(tmp,uid,gid); os.chmod(tmp,0o644); os.replace(tmp,g)',
+    '            return 1',
+    '    except Exception:',
+    '        return 0',
+    '    return 0',
+    'gz_count=0',
+    'if recomp:',
+    '    targets=[f for f in files if os.path.splitext(f)[1] in EXTS and os.path.isfile(f)]',
+    '    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,os.cpu_count() or 4)) as ex:',
+    '        gz_count=sum(ex.map(gz_one,targets))',
+    'os.unlink(tar_path)',
+    'print(f"remote_ok files={len(files)} dirs={len(dirs)} gz={gz_count}")',
+  ].join('\n');
+  const postB64 = Buffer.from(remotePostPy, 'utf8').toString('base64');
+
   const sshArgs = ['-o', 'BatchMode=yes'];
   if (cfg.port) sshArgs.push('-p', cfg.port);
   if (cfg.key) sshArgs.push('-i', cfg.key);
-  const remoteCmd = `tar --no-same-permissions -xzf /tmp/${tarName} -C ${cfg.remotePath} && (cd ${cfg.remotePath} && tar -tzf /tmp/${tarName} | xargs -d '\\n' -r sh -c 'chown ${cfg.owner} "$@" && chmod 644 "$@"' _) && rm -f /tmp/${tarName}`;
+  const remoteCmd = `tar --no-same-permissions -xzf /tmp/${tarName} -C ${cfg.remotePath} && printf '%s' ${postB64} | base64 -d | python3 - /tmp/${tarName} ${cfg.remotePath} ${cfg.owner} ${recompressRemote ? '1' : '0'}`;
   sshArgs.push(cfg.sshTarget, remoteCmd);
   runChecked('ssh', sshArgs);
 
   fs.rmSync(listFile, { force: true });
   fs.rmSync(localTar, { force: true });
-  console.log(`DONE: Deployed ${changed.length} file(s) (${tarKB} KB tarball). Verify: ${cfg.siteUrl}`);
+  console.log(`DONE: Deployed ${changed.length} file(s) (${tarMB} MB tarball). Verify: ${cfg.siteUrl}`);
 }
 
 main();
