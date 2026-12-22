@@ -105,7 +105,7 @@ function main() {
     const t0 = Date.now();
     console.log(`> Fast hub build -> ${outDirName}/ (skipping word & browse pages)`);
     const astroEnv = { ...process.env, TOPRAGH_SKIP_WORDS: '1' };
-    const astroBin = path.join(webRoot, 'node_modules', 'astro', 'astro.js');
+    const astroBin = path.join(webRoot, 'node_modules', 'astro', 'bin', 'astro.mjs');
     runChecked(process.execPath, [astroBin, 'build', '--outDir', outDirName], { cwd: webRoot, env: astroEnv });
     console.log(`> Astro build done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     const t1 = Date.now();

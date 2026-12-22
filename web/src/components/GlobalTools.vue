@@ -5,6 +5,7 @@ import type { ShareWordPayload } from "../lib/shareCard/types";
 import {
   addRecentSearch,
   clearRecentSearches,
+  formatLocaleNumber,
   getRecentSearches,
   getSavedWords,
   loadSearchIndex,
@@ -382,6 +383,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  clearTimeout(toastTimer);
+  clearTimeout(searchTimer);
   window.removeEventListener("topragh:open-search", openSearch);
   window.removeEventListener("topragh:open-saved", openSaved);
   window.removeEventListener("topragh:open-share-card", onOpenShareCard);
@@ -536,7 +539,7 @@ onUnmounted(() => {
 
           <template v-else>
             <div class="gt-section__head gt-section__head--results">
-              <span class="gt-section__title tnum">{{ locale === 'fa' ? hits.length.toLocaleString('fa-IR') : hits.length }} {{ resultsCountLabel }}</span>
+              <span class="gt-section__title tnum">{{ formatLocaleNumber(hits.length, locale) }} {{ resultsCountLabel }}</span>
             </div>
             <ul ref="resultsRef" class="gt-results">
               <li v-for="(hit, idx) in hits" :key="hit.id" :class="{ 'is-active': idx === activeIndex }">

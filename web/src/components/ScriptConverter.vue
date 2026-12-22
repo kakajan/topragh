@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, useId } from 'vue';
 import { showToast, TURKMEN_SPECIAL_KEYS } from '../lib/clientStore';
 import { latinToPersoArabic, persoArabicToLatin } from '../lib/turkmenScript';
 
@@ -9,6 +9,8 @@ const mode = ref<'toArabic' | 'toLatin'>('toArabic');
 const input = ref('Salam, meniň adym Toprak. Mekdep, çörek, deňiz we jem.');
 const swapped = ref(false);
 const inputRef = ref<HTMLTextAreaElement | null>(null);
+const inputId = useId();
+const outputId = useId();
 
 const output = computed(() =>
   mode.value === 'toArabic'
@@ -63,6 +65,8 @@ onMounted(() => {
     if (text && text.trim()) {
       input.value = text.trim();
       mode.value = /[\u0600-\u06FF]/.test(text) ? 'toLatin' : 'toArabic';
+    } else if (inputRef.value && inputRef.value.value !== input.value) {
+      input.value = inputRef.value.value;
     }
   } catch {}
 });
@@ -102,21 +106,21 @@ onMounted(() => {
     </div>
 
     <div class="converter-panes">
-      <label class="pane">
+      <div class="pane">
         <div class="pane__head">
-          <span>{{ mode === 'toArabic' ? (props.locale === 'fa' ? 'متن لاتین ترکمنی' : 'Turkmen Latin text') : (props.locale === 'fa' ? 'متن فارسی-عربی ترکمنی' : 'Perso-Arabic Turkmen text') }}</span>
+          <label :for="inputId">{{ mode === 'toArabic' ? (props.locale === 'fa' ? 'متن لاتین ترکمنی' : 'Turkmen Latin text') : (props.locale === 'fa' ? 'متن فارسی-عربی ترکمنی' : 'Perso-Arabic Turkmen text') }}</label>
           <span class="tnum" style="font-size: 0.78rem; font-weight: 500;">
             {{ wordCount }} {{ props.locale === 'fa' ? 'واژه' : 'words' }} / {{ charCount }}
           </span>
         </div>
-        <textarea ref="inputRef" v-model="input" rows="4" :dir="mode === 'toArabic' ? 'ltr' : 'rtl'" />
-      </label>
-      <label class="pane">
+        <textarea :id="inputId" ref="inputRef" v-model="input" rows="4" :dir="mode === 'toArabic' ? 'ltr' : 'rtl'" />
+      </div>
+      <div class="pane">
         <div class="pane__head">
-          <span>{{ mode === 'toArabic' ? (props.locale === 'fa' ? 'خروجی فارسی-عربی' : 'Perso-Arabic output') : (props.locale === 'fa' ? 'خروجی لاتین' : 'Latin output') }}</span>
+          <label :for="outputId">{{ mode === 'toArabic' ? (props.locale === 'fa' ? 'خروجی فارسی-عربی' : 'Perso-Arabic output') : (props.locale === 'fa' ? 'خروجی لاتین' : 'Latin output') }}</label>
         </div>
-        <textarea :value="output" rows="4" readonly :dir="mode === 'toArabic' ? 'rtl' : 'ltr'" />
-      </label>
+        <textarea :id="outputId" :value="output" rows="4" readonly :dir="mode === 'toArabic' ? 'rtl' : 'ltr'" />
+      </div>
     </div>
 
     <div class="converter-actions">

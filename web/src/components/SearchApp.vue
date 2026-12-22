@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type MiniSearch from 'minisearch';
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 import {
   addRecentSearch,
   clearRecentSearches,
+  formatLocaleNumber,
   getRecentSearches,
   getSavedWords,
   loadSearchIndex,
@@ -50,6 +51,7 @@ let mini: MiniSearch<SearchHit> | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const prefix = computed(() => (props.locale === 'en' ? '/en' : ''));
+const inputId = useId();
 const listId = 'topragh-search-results';
 const starters = ['toprak', 'salam', 'deňiz', 'çörek', 'چای', 'کتاب'];
 
@@ -205,12 +207,17 @@ onMounted(() => {
   try {
     const params = new URLSearchParams(window.location.search);
     const initial = params.get('q');
-    if (initial && initial.trim()) query.value = initial.trim();
+    if (initial && initial.trim()) {
+      query.value = initial.trim();
+    } else if (inputRef.value?.value?.trim()) {
+      query.value = inputRef.value.value;
+    }
   } catch {}
   fetchIndex();
 });
 
 onUnmounted(() => {
+  clearTimeout(timer);
   window.removeEventListener('topragh:saved-changed', refreshSaved);
   window.removeEventListener('topragh:recent-changed', refreshRecent);
 });
@@ -218,13 +225,14 @@ onUnmounted(() => {
 
 <template>
   <div class="search-console">
-    <label class="search-label">
-      <span class="sr-only">{{ placeholder }}</span>
+    <div class="search-label">
+      <label class="sr-only" :for="inputId">{{ placeholder }}</label>
       <div class="search-input-wrap">
         <span class="search-lead-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         </span>
         <input
+          :id="inputId"
           ref="inputRef"
           v-model="query"
           class="search-field"
@@ -245,7 +253,7 @@ onUnmounted(() => {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </div>
-    </label>
+    </div>
 
     <!-- Turkmen Special Letter Quick-Insert Bar -->
     <div class="search-toolbar">
@@ -299,7 +307,7 @@ onUnmounted(() => {
     <!-- Results -->
     <template v-else>
       <p class="search-count tnum" aria-live="polite">
-        {{ locale === 'fa' ? hits.length.toLocaleString('fa-IR') : hits.length }} {{ resultsCountLabel }}
+        {{ formatLocaleNumber(hits.length, locale) }} {{ resultsCountLabel }}
       </p>
       <ul :id="listId" class="result-list" role="listbox">
         <li

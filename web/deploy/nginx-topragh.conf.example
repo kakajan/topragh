@@ -125,7 +125,7 @@ server {
     }
 
     location = / {
-        add_header Cache-Control "public, max-age=3600, stale-while-revalidate=86400";
+        add_header Cache-Control "public, max-age=0, must-revalidate";
         add_header X-Content-Type-Options nosniff always;
         add_header Referrer-Policy strict-origin-when-cross-origin always;
         try_files /index.html =404;
@@ -178,14 +178,14 @@ server {
         if (-d $request_filename) {
             rewrite ^(.+[^/])$ https://topragh.ir$1/ permanent;
         }
-        add_header Cache-Control "public, max-age=3600, stale-while-revalidate=86400";
+        add_header Cache-Control "public, max-age=0, must-revalidate";
         add_header X-Content-Type-Options nosniff always;
         add_header Referrer-Policy strict-origin-when-cross-origin always;
         try_files $uri =404;
     }
 
     location / {
-        add_header Cache-Control "public, max-age=3600, stale-while-revalidate=86400";
+        add_header Cache-Control "public, max-age=0, must-revalidate";
         add_header X-Content-Type-Options nosniff always;
         add_header Referrer-Policy strict-origin-when-cross-origin always;
         try_files $uri $uri/index.html =404;

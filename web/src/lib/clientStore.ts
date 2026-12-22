@@ -26,7 +26,32 @@ const RECENT_KEY = 'topragh-recent';
 declare global {
   interface Window {
     __topraghIndexPromise?: Promise<MiniSearch<SearchHit>>;
+    __topraghDiscoveryEntries?: SearchHit[];
   }
+}
+
+type SerializedMiniSearch = {
+  documentIds?: Record<string, string | number>;
+  storedFields?: Record<string, Partial<SearchHit>>;
+};
+
+function extractReviewedEntries(json: SerializedMiniSearch): SearchHit[] {
+  const docIds = json?.documentIds;
+  const stored = json?.storedFields;
+  if (!docIds || !stored) return [];
+  const out: SearchHit[] = [];
+  for (const key of Object.keys(stored)) {
+    const f = stored[key];
+    const id = docIds[key];
+    if (!f || id === undefined || f.rv !== 1) continue;
+    const tk = String(f.tk ?? '').trim();
+    const fa = String(f.fa ?? '').trim();
+    const en = String(f.en ?? '').trim();
+    if (!tk || !fa || !en) continue;
+    out.push({ id: String(id), tk, fa, en, letter: String(f.letter ?? ''), rv: 1 });
+  }
+  out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return out;
 }
 
 export function loadSearchIndex(): Promise<MiniSearch<SearchHit>> {
@@ -39,18 +64,25 @@ export function loadSearchIndex(): Promise<MiniSearch<SearchHit>> {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then((json) =>
-        MiniSearch.loadJS(json, {
+      .then((json) => {
+        window.__topraghDiscoveryEntries = extractReviewedEntries(json as SerializedMiniSearch);
+        return MiniSearch.loadJS(json, {
           fields: ['tk', 'tkFold', 'tkArab', 'en', 'fa'],
           storeFields: ['tk', 'en', 'fa', 'letter', 'rv'],
-        }) as MiniSearch<SearchHit>,
-      )
+        }) as MiniSearch<SearchHit>;
+      })
       .catch((err) => {
         delete window.__topraghIndexPromise;
+        delete window.__topraghDiscoveryEntries;
         throw err;
       });
   }
   return window.__topraghIndexPromise;
+}
+
+export async function loadDiscoveryEntries(): Promise<SearchHit[]> {
+  await loadSearchIndex();
+  return window.__topraghDiscoveryEntries ?? [];
 }
 
 export function getSavedWords(): SavedWord[] {
@@ -117,4 +149,13 @@ export function clearRecentSearches() {
 
 export function showToast(message: string) {
   window.dispatchEvent(new CustomEvent('topragh:toast', { detail: { message } }));
+}
+
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+
+export function formatLocaleNumber(value: number, locale: 'fa' | 'en'): string {
+  const str = Math.trunc(value).toString();
+  const withSep = str.replace(/\B(?=(\d{3})+(?!\d))/g, locale === 'fa' ? '٬' : ',');
+  if (locale !== 'fa') return withSep;
+  return withSep.replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)] ?? d);
 }

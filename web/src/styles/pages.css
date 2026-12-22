@@ -322,6 +322,27 @@
 .hub-word-card {
   position: relative;
   height: 100%;
+  transition: transform 160ms var(--ease-out);
+}
+
+.hub-word-card > a,
+.hub-word-card > .hub-word-static {
+  grid-template-rows: auto 1fr auto;
+  padding-block-end: 0.75rem;
+}
+
+.hub-word-card > a > :nth-child(2),
+.hub-word-card > .hub-word-static > :nth-child(2) {
+  align-self: start;
+}
+
+.hub-word-card > a > :last-child,
+.hub-word-card > .hub-word-static > :last-child {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  margin-top: 0.35rem;
+  padding-inline-end: 5.1rem;
 }
 
 .hub-word-list a,
@@ -343,6 +364,14 @@
     border-color: var(--color-brand);
     transform: translateY(-1px);
     box-shadow: var(--shadow-xs);
+  }
+
+  .hub-word-card > a:hover {
+    transform: none;
+  }
+
+  .hub-word-card:has(> a:hover) {
+    transform: translateY(-1px);
   }
 }
 
@@ -380,11 +409,12 @@
 
 .phrase-actions {
   position: absolute;
-  inset-block-end: 0.65rem;
-  inset-inline-end: 0.65rem;
+  inset-block-end: 0.75rem;
+  inset-inline-start: 1.05rem;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
 }
 
 .phrase-share-btn,

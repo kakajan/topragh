@@ -1,5 +1,5 @@
 /* Topragh lightweight offline cache (no bulky search-index precache on first visit) */
-const CACHE = 'topragh-v7';
+const CACHE = 'topragh-v8';
 const PRECACHE = ['/', '/browse/', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -50,8 +50,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const networkReq = request.mode === 'navigate'
+    ? fetch(request, { cache: 'no-cache' })
+    : fetch(request);
+
   event.respondWith(
-    fetch(request)
+    networkReq
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

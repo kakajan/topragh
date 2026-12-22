@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useVirtualizer } from '@tanstack/vue-virtual';
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, type ComponentPublicInstance } from 'vue';
 import { latinToPersoArabic } from '../lib/turkmenScript';
 
 type Row = {
@@ -26,6 +26,8 @@ const rows = ref<Row[]>([]);
 const filterQuery = ref('');
 const loading = ref(true);
 const parentRef = ref<HTMLElement | null>(null);
+let unmounted = false;
+let letterCtrl: AbortController | null = null;
 
 const prefix = computed(() => (props.locale === 'en' ? '/en' : ''));
 
@@ -50,33 +52,53 @@ const virtualizer = useVirtualizer(
 );
 
 async function loadLetters() {
-  const res = await fetch('/data/letters.json');
-  letters.value = await res.json();
-  if (!props.initialLetter && letters.value.length) {
-    active.value = letters.value[0]!.letter;
-  }
+  try {
+    const res = await fetch('/data/letters.json');
+    if (unmounted || !res.ok) return;
+    letters.value = await res.json();
+    if (!props.initialLetter && letters.value.length) {
+      active.value = letters.value[0]!.letter;
+    }
+  } catch {}
 }
 
 async function loadLetter(letter: string) {
+  letterCtrl?.abort();
+  const ctrl = new AbortController();
+  letterCtrl = ctrl;
   loading.value = true;
   active.value = letter;
   filterQuery.value = '';
   rows.value = [];
   try {
     const file = encodeURIComponent(letter.normalize('NFC'));
-    const res = await fetch(`/data/letters/${file}.json`);
+    const res = await fetch(`/data/letters/${file}.json`, { signal: ctrl.signal });
+    if (unmounted || ctrl.signal.aborted) return;
     rows.value = res.ok ? await res.json() : [];
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') return;
+    if (!unmounted && !ctrl.signal.aborted) rows.value = [];
   } finally {
-    loading.value = false;
-    await nextTick();
-    virtualizer.value.scrollToOffset(0);
-    document.querySelector('.letter-chip.is-active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    if (!unmounted && !ctrl.signal.aborted) {
+      loading.value = false;
+      await nextTick();
+      if (!unmounted) {
+        virtualizer.value.scrollToOffset(0);
+        document.querySelector('.letter-chip.is-active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      }
+    }
   }
 }
 
 onMounted(async () => {
   await loadLetters();
+  if (unmounted) return;
   await loadLetter(active.value);
+});
+
+onUnmounted(() => {
+  unmounted = true;
+  letterCtrl?.abort();
 });
 
 watch(
@@ -86,8 +108,8 @@ watch(
   },
 );
 
-function measureRow(el: Element | null) {
-  if (el) virtualizer.value.measureElement(el);
+function measureRow(el: Element | ComponentPublicInstance | null) {
+  if (el instanceof Element) virtualizer.value.measureElement(el);
 }
 </script>
 
