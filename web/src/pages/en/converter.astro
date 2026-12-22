@@ -1,6 +1,7 @@
 ---
 import ScriptConverter from '../../components/ScriptConverter.vue';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/data-table.css';
 import { getEntriesByLetter, loadCanonicalEntries } from '../../lib/loadEntries';
 import { TURKMEN_ALPHABET } from '../../lib/turkmenScript';
 
@@ -50,7 +51,7 @@ const breadcrumbLd = {
   <section class="home-section">
     <h2>Letter Correspondence Table</h2>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table data-table--converter">
         <thead>
           <tr>
             <th>Latin</th>
@@ -67,17 +68,23 @@ const breadcrumbLd = {
               <tr>
                 <td>
                   {hasBrowse ? (
-                    <a href={`/en/browse/${encodeURIComponent(row.letter)}/`}><strong>{row.upper} {row.letter}</strong></a>
+                    <a href={`/en/browse/${encodeURIComponent(row.letter)}/`}>
+                      <bdi class="data-table__ltr" dir="ltr" lang="tk"><strong>{row.upper} {row.letter}</strong></bdi>
+                    </a>
                   ) : (
-                    <strong>{row.upper} {row.letter}</strong>
+                    <bdi class="data-table__ltr" dir="ltr" lang="tk"><strong>{row.upper} {row.letter}</strong></bdi>
                   )}
                 </td>
-                <td dir="rtl" lang="fa-Arab">{row.fa}</td>
-                <td>{row.ipa}</td>
+                <td><bdi class="data-table__script" dir="rtl" lang="fa-Arab">{row.fa}</bdi></td>
+                <td><bdi class="data-table__ltr data-table__ipa" dir="ltr">{row.ipa}</bdi></td>
                 <td>
                   {exampleEntry ? (
-                    <a href={`/en/w/${encodeURIComponent(exampleEntry.id)}/`}>{exampleEntry.tk}</a>
-                  ) : row.example}
+                    <a href={`/en/w/${encodeURIComponent(exampleEntry.id)}/`}>
+                      <bdi class="data-table__ltr" dir="ltr" lang="tk">{exampleEntry.tk}</bdi>
+                    </a>
+                  ) : (
+                    <bdi class="data-table__ltr" dir="ltr" lang="tk">{row.example}</bdi>
+                  )}
                 </td>
               </tr>
             );

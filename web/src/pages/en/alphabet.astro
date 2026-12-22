@@ -1,6 +1,7 @@
 ---
 import GolDivider from '../../components/GolDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/data-table.css';
 import { getEntriesByLetter, loadCanonicalEntries } from '../../lib/loadEntries';
 import { latinToPersoArabic, TURKMEN_ALPHABET } from '../../lib/turkmenScript';
 
@@ -137,7 +138,7 @@ const breadcrumbLd = {
   <section class="home-section" style="margin-top: 0;">
     <h2>Reference Table</h2>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table data-table--alphabet">
         <thead>
           <tr>
             <th>Letter</th>
@@ -153,9 +154,9 @@ const breadcrumbLd = {
             const found = entryById.get(item.example) || list[0];
             return (
               <tr>
-                <td><strong>{item.upper} {item.letter}</strong></td>
-                <td dir="rtl" lang="fa-Arab">{item.fa}</td>
-                <td>{item.ipa}</td>
+                <td><bdi class="data-table__ltr" dir="ltr" lang="tk"><strong>{item.upper} {item.letter}</strong></bdi></td>
+                <td><bdi class="data-table__script" dir="rtl" lang="fa-Arab">{item.fa}</bdi></td>
+                <td><bdi class="data-table__ltr data-table__ipa" dir="ltr">{item.ipa}</bdi></td>
                 <td>
                   {found ? (
                     <a href={`/en/w/${encodeURIComponent(found.id)}/`}>
