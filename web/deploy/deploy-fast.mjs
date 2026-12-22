@@ -92,6 +92,88 @@ function fetchRemoteHashes(cfg, relFiles) {
   return JSON.parse(res.stdout);
 }
 
+function sshOpts(cfg) {
+  const args = ['-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=3'];
+  if (cfg.port) args.push('-p', cfg.port);
+  if (cfg.key) args.push('-i', cfg.key);
+  return args;
+}
+
+function getRemoteFileSize(cfg, remoteFile) {
+  const res = spawnSync('ssh', [...sshOpts(cfg), cfg.sshTarget, `stat -c %s '${remoteFile}' 2>/dev/null || echo 0`], {
+    encoding: 'utf8',
+  });
+  if (res.status !== 0) return 0;
+  const n = Number(res.stdout.trim());
+  return Number.isFinite(n) && n >= 0 ? n : 0;
+}
+
+function uploadFileResumable(cfg, localFile, remoteFile) {
+  const totalSize = fs.statSync(localFile).size;
+  const fourMB = 4 * 1024 * 1024;
+  if (totalSize <= fourMB) {
+    const scpArgs = ['-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=3'];
+    if (cfg.port) scpArgs.push('-P', cfg.port);
+    if (cfg.key) scpArgs.push('-i', cfg.key);
+    scpArgs.push(localFile, `${cfg.sshTarget}:${remoteFile}`);
+    runChecked('scp', scpArgs);
+    return;
+  }
+
+  const localSha = crypto.createHash('sha256').update(fs.readFileSync(localFile)).digest('hex');
+  const chunkSize = 2 * 1024 * 1024;
+  const fd = fs.openSync(localFile, 'r');
+  try {
+    let offset = getRemoteFileSize(cfg, remoteFile);
+    if (offset > totalSize) {
+      spawnSync('ssh', [...sshOpts(cfg), cfg.sshTarget, `rm -f '${remoteFile}'`]);
+      offset = 0;
+    }
+    const totalMB = (totalSize / 1048576).toFixed(2);
+    while (offset < totalSize) {
+      const len = Math.min(chunkSize, totalSize - offset);
+      const buf = Buffer.allocUnsafe(len);
+      fs.readSync(fd, buf, 0, len, offset);
+
+      let ok = false;
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        const remoteCmd = offset === 0 ? `cat > '${remoteFile}'` : `cat >> '${remoteFile}'`;
+        const res = spawnSync('ssh', [...sshOpts(cfg), cfg.sshTarget, remoteCmd], {
+          input: buf,
+          maxBuffer: 1024 * 1024,
+        });
+        if (res.status === 0) {
+          offset += len;
+          console.log(`> Uploaded ${(offset / 1048576).toFixed(2)} / ${totalMB} MB`);
+          ok = true;
+          break;
+        }
+        console.warn(`> Chunk at ${offset} failed (attempt ${attempt}/5), re-syncing offset...`);
+        const curRemote = getRemoteFileSize(cfg, remoteFile);
+        if (curRemote !== offset && curRemote <= totalSize) {
+          offset = curRemote;
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) {
+        throw new Error(`Upload failed permanently at offset ${offset}/${totalSize}`);
+      }
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+
+  const shaRes = spawnSync('ssh', [...sshOpts(cfg), cfg.sshTarget, `sha256sum '${remoteFile}'`], {
+    encoding: 'utf8',
+  });
+  const remoteSha = (shaRes.stdout || '').trim().split(/\s+/)[0];
+  if (shaRes.status !== 0 || remoteSha !== localSha) {
+    throw new Error(`SHA-256 mismatch! local=${localSha} remote=${remoteSha}`);
+  }
+  console.log(`> Upload verified (sha256=${localSha.slice(0, 12)}...)`);
+}
+
 function main() {
   const args = process.argv.slice(2);
   const hubs = args.includes('--hubs');
@@ -155,7 +237,9 @@ function main() {
 
   const stamp = Date.now();
   const listFile = path.join(os.tmpdir(), `topragh-delta-${stamp}.txt`);
-  const tarName = `topragh-delta-${stamp}.tar.gz`;
+  const useXz = recompressRemote;
+  const tarExt = useXz ? 'tar.xz' : 'tar.gz';
+  const tarName = `topragh-delta-${stamp}.${tarExt}`;
   const localTar = path.join(os.tmpdir(), tarName);
   fs.writeFileSync(listFile, `${changed.join('\n')}\n`, 'utf8');
 
@@ -163,9 +247,11 @@ function main() {
   const pyBin = process.platform === 'win32' ? 'python' : 'python3';
   const packPy = [
     'import os,sys,tarfile',
-    'tar_path,base_dir,list_path=sys.argv[1],sys.argv[2],sys.argv[3]',
+    'tar_path,base_dir,list_path,use_xz=sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4]=="1"',
     'n=0',
-    'with open(list_path,"r",encoding="utf-8") as fh, tarfile.open(tar_path,"w:gz",compresslevel=6,format=tarfile.PAX_FORMAT) as tf:',
+    'mode="w:xz" if use_xz else "w:gz"',
+    'kw={"preset":3} if use_xz else {"compresslevel":6}',
+    'with open(list_path,"r",encoding="utf-8") as fh, tarfile.open(tar_path,mode,format=tarfile.PAX_FORMAT,**kw) as tf:',
     '    for line in fh:',
     '        rel=line.rstrip("\\r\\n")',
     '        if not rel: continue',
@@ -173,15 +259,12 @@ function main() {
     '        n+=1',
     'print(f"packed={n}")',
   ].join('\n');
-  runChecked(pyBin, ['-c', packPy, localTar, targetDir, listFile]);
+  runChecked(pyBin, ['-c', packPy, localTar, targetDir, listFile, useXz ? '1' : '0']);
   const tarMB = (fs.statSync(localTar).size / 1048576).toFixed(2);
   console.log(`> Packed ${tarName} (${tarMB} MB) in ${((Date.now() - tPack) / 1000).toFixed(1)}s`);
 
-  const scpArgs = [];
-  if (cfg.port) scpArgs.push('-P', cfg.port);
-  if (cfg.key) scpArgs.push('-i', cfg.key);
-  scpArgs.push(localTar, `${cfg.sshTarget}:/tmp/${tarName}`);
-  runChecked('scp', scpArgs);
+  const remoteTar = `/tmp/${tarName}`;
+  uploadFileResumable(cfg, localTar, remoteTar);
 
   const remotePostPy = [
     'import concurrent.futures,gzip,grp,os,pwd,sys,tarfile',
@@ -191,7 +274,7 @@ function main() {
     'gid=grp.getgrnam(group).gr_gid',
     'EXTS={".html",".xml",".json",".js",".css",".svg",".txt"}',
     'files=[]; dirs=set()',
-    'with tarfile.open(tar_path,"r:gz") as tf:',
+    'with tarfile.open(tar_path,"r:*") as tf:',
     '    for m in tf.getmembers():',
     '        rel=m.name.lstrip("./")',
     '        if not rel: continue',
@@ -233,12 +316,9 @@ function main() {
   ].join('\n');
   const postB64 = Buffer.from(remotePostPy, 'utf8').toString('base64');
 
-  const sshArgs = ['-o', 'BatchMode=yes'];
-  if (cfg.port) sshArgs.push('-p', cfg.port);
-  if (cfg.key) sshArgs.push('-i', cfg.key);
-  const remoteCmd = `tar --no-same-permissions -xzf /tmp/${tarName} -C ${cfg.remotePath} && printf '%s' ${postB64} | base64 -d | python3 - /tmp/${tarName} ${cfg.remotePath} ${cfg.owner} ${recompressRemote ? '1' : '0'}`;
-  sshArgs.push(cfg.sshTarget, remoteCmd);
-  runChecked('ssh', sshArgs);
+  const extractFlag = useXz ? '-xJf' : '-xzf';
+  const remoteCmd = `tar --no-same-permissions ${extractFlag} '${remoteTar}' -C ${cfg.remotePath} && printf '%s' ${postB64} | base64 -d | python3 - '${remoteTar}' ${cfg.remotePath} ${cfg.owner} ${recompressRemote ? '1' : '0'}`;
+  runChecked('ssh', [...sshOpts(cfg), cfg.sshTarget, remoteCmd]);
 
   fs.rmSync(listFile, { force: true });
   fs.rmSync(localTar, { force: true });
