@@ -10,7 +10,6 @@ export const ANDROID_APP = {
   apkUrl: '/downloads/topragh-1.0.0.apk',
   apkFilename: 'topragh-1.0.0.apk',
   bazaarUrl: 'https://cafebazaar.ir/app/ir.topragh.dictionary',
-  githubAppRepo: 'https://github.com/kakajan/TopraghApp',
   apkSha256: '2f716d1af8b95bff83ca1e6b200d1f5731a1863a3b3782c05ee0add664c641bd',
   certSha256: 'a519adde1a91ac29793303bb2e4bad10db3e4ef8f4d7534e19760feaf99bf488',
   releaseDateFa: 'دی ۱۴۰۵',
