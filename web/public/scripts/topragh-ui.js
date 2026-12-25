@@ -131,9 +131,47 @@
   };
   window.addEventListener('topragh:share-opened', clearShareBusy);
 
-  // Delegated Copy / Share / Save buttons
+  const dispatchContribute = (detail) => {
+    if (window.__topraghContributeReady) {
+      window.dispatchEvent(new CustomEvent('topragh:open-contribute', { detail }));
+    } else {
+      window.__topraghPendingContribute = detail;
+    }
+  };
+
+  // Delegated Copy / Share / Save / Contribute buttons & links
   document.addEventListener('click', async (e) => {
-    const el = e.target instanceof Element ? e.target.closest('button') : null;
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target) return;
+
+    const contribEl = target.closest('[data-report-word], [data-suggest-word], .entry-page .edit-link');
+    if (contribEl && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      if (contribEl.hasAttribute('data-suggest-word')) {
+        e.preventDefault();
+        dispatchContribute({
+          mode: 'new_word',
+          initialQuery: contribEl.getAttribute('data-suggest-word') || '',
+        });
+        return;
+      }
+      let wordPayload = null;
+      const rawReport = contribEl.getAttribute('data-report-word');
+      if (rawReport) {
+        try { wordPayload = JSON.parse(rawReport); } catch {}
+      } else {
+        const saveBtn = document.querySelector('.entry-page [data-save-word]');
+        if (saveBtn) {
+          try { wordPayload = JSON.parse(saveBtn.getAttribute('data-save-word') || '{}'); } catch {}
+        }
+      }
+      if (wordPayload && wordPayload.tk) {
+        e.preventDefault();
+        dispatchContribute({ mode: 'report', word: wordPayload });
+        return;
+      }
+    }
+
+    const el = target.closest('button');
     if (!el) return;
 
     if (el.hasAttribute('data-copy-text')) {

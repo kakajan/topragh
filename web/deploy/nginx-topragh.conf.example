@@ -165,6 +165,21 @@ server {
         internal;
     }
 
+    # Community contributions API — strict rate-limit + no caching
+    # Add in /etc/nginx/conf.d/topragh-limits.conf (http {} context):
+    #   limit_req_zone $binary_remote_addr zone=topragh_contribute:5m rate=6r/m;
+    location = /api/contribute.php {
+        # limit_req zone=topragh_contribute burst=4 nodelay;
+        # limit_req_status 429;
+        client_max_body_size 32k;
+        add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        try_files $uri =404;
+        default_type application/json;
+        fastcgi_pass unix:/var/php-nginx/17844295133964191.sock/socket;
+    }
+
     location ~ "\.php(/|$)" {
         try_files $uri $fastcgi_script_name =404;
         default_type application/x-httpd-php;

@@ -1,4 +1,5 @@
 ---
+import ContributeForm from '../components/ContributeForm.vue';
 import { getMessages } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../lib/site';
@@ -20,10 +21,14 @@ const icons = [
 >
   <section class="page-hero">
     <h1>{t.contribute.title}</h1>
-    <p class="page-lead">{t.contribute.lead}</p>
+    <p class="page-lead">
+      بدون نیاز به اکانت گیت‌هاب، واژهٔ جدید پیشنهاد دهید یا اصلاح مدخل‌های فعلی را گزارش کنید — پیام شما خودکار برای بازبینی ثبت می‌شود.
+    </p>
   </section>
 
   <div class="prose-panel">
+    <ContributeForm client:load locale={locale} initialMode="new_word" syncUrl />
+
     <ul class="ways-list">
       {t.contribute.ways.map((way, i) => (
         <li class="way-card">
@@ -37,18 +42,12 @@ const icons = [
     </ul>
 
     <section class="callout-panel">
-      <h2>نمونه یک گزارش خوب</h2>
-      <p><strong dir="ltr">deňiz</strong> — معنی پیشنهادی: «دریا، اقیانوس» (به‌جای ترجمهٔ پیش‌نویس فعلی)</p>
-    </section>
-
-    <div class="cta-block">
-      <p style="margin: 0;">
-        <a class="cta" href={SITE.githubIssues} target="_blank" rel="noopener noreferrer">
-          <span>{t.contribute.cta}</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" /></svg>
-        </a>
+      <h2>مشارکت مستقیم توسعه‌دهندگان در گیت‌هاب</h2>
+      <p>
+        اگر با گیت‌هاب راحت هستید یا می‌خواهید Pull Request ارسال کنید، می‌توانید مستقیم از{' '}
+        <a href={SITE.githubIssues} target="_blank" rel="noopener noreferrer">صفحهٔ Issueهای توپراق در گیت‌هاب</a>{' '}
+        استفاده کنید.
       </p>
-      <p class="cta-note">{t.contribute.ctaNote}</p>
-    </div>
+    </section>
   </div>
 </BaseLayout>

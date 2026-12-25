@@ -77,13 +77,13 @@ const nav = [
   { href: localePath(locale, 'alphabet'), label: t.nav.alphabet, key: 'alphabet' },
   { href: localePath(locale, 'converter'), label: t.nav.converter, key: 'converter' },
   { href: localePath(locale, 'phrases'), label: t.nav.phrases, key: 'phrases' },
+  { href: localePath(locale, 'contribute'), label: t.nav.contribute, key: 'contribute' },
   { href: localePath(locale, 'about'), label: t.nav.about, key: 'about' },
 ];
 
 const drawerNav = [
   ...nav,
   { href: localePath(locale, 'loanwords'), label: t.nav.loanwords, key: 'loanwords' },
-  { href: localePath(locale, 'contribute'), label: t.nav.contribute, key: 'contribute' },
 ];
 
 function isCurrent(href: string, key: string) {

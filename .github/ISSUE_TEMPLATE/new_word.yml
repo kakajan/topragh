@@ -1,0 +1,27 @@
+name: New word suggestion
+description: Propose a Turkmen word that is missing from Topragh with its Persian and/or English meaning.
+title: "[واژه جدید] "
+labels: [community-submission, new-word]
+body:
+  - type: input
+    id: headword
+    attributes:
+      label: Turkmen headword (Latin or Perso-Arabic)
+      placeholder: e.g. toprak / توْپراق
+    validations:
+      required: true
+  - type: input
+    id: persian
+    attributes:
+      label: Persian meaning (معنی فارسی)
+      placeholder: e.g. خاک، سرزمین
+  - type: input
+    id: english
+    attributes:
+      label: English meaning
+      placeholder: e.g. soil, earth, land
+  - type: textarea
+    id: notes
+    attributes:
+      label: Example, dialect, or source (optional)
+      description: Optional usage sentence, region/dialect (e.g. Turkmen Sahra / Turkmenistan), or reference.

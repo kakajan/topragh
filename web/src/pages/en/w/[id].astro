@@ -44,6 +44,15 @@ const savePayload = JSON.stringify({
   en: entry.en || '',
   ar: persoArabic,
 });
+const reportPayload = JSON.stringify({
+  id: entry.id,
+  tk: entry.tk,
+  fa: entry.fa || '',
+  en: entry.en || '',
+  ar: persoArabic,
+  reviewed: isReviewed,
+});
+const reportFallbackHref = `/en/contribute/?mode=report&id=${encodedId}&tk=${encodeURIComponent(entry.tk)}`;
 const shareCardPayload = JSON.stringify({
   id: entry.id,
   tk: entry.tk,
@@ -172,6 +181,12 @@ const breadcrumbLd = {
           </svg>
           <span>Share</span>
         </button>
+        <button type="button" class="action-btn" data-report-word={reportPayload}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          <span>{t.ui.reportWord}</span>
+        </button>
       </div>
     </header>
 
@@ -211,7 +226,7 @@ const breadcrumbLd = {
             {morph.usage === 'turkmenistan_standard' ? 'Russian loanword · Turkmenistan std.' : 'Russian loanword'}
           </a>
         )}
-        <a class="edit-link" href={localePath(locale, 'contribute')}>{t.entry.draftNote}</a>
+        <a class="edit-link" href={reportFallbackHref} data-report-word={reportPayload}>{t.entry.draftNote}</a>
       </div>
       {nativeEqEntry && (
         <div class="native-eq-box" role="note">

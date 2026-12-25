@@ -414,12 +414,15 @@
   gap: 0.5rem;
   min-height: 2.9rem;
   padding: 0.7rem 1.4rem;
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-brand);
   color: var(--color-on-brand) !important;
   text-decoration: none;
+  font: inherit;
   font-weight: 700;
   font-size: 0.98rem;
+  cursor: pointer;
   box-shadow: var(--shadow-xs);
   transition: background-color 150ms ease, transform 120ms var(--ease-out);
 }

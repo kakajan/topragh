@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
     "test:script": "node --test scripts/test-turkmen-script.mjs",
+    "test:contribute": "node --test scripts/test-contribute.mjs scripts/test-contribute-php.mjs",
     "astro": "astro",
     "deploy": "node deploy/deploy.js",
     "deploy:hubs": "node deploy/deploy-fast.mjs --hubs",

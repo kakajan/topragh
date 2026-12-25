@@ -1,5 +1,5 @@
 /* Topragh lightweight offline cache (no bulky search-index precache on first visit) */
-const CACHE = 'topragh-v8';
+const CACHE = 'topragh-v9';
 const PRECACHE = ['/', '/browse/', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -21,6 +21,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   if (url.pathname.startsWith('/fonts/')) {
     event.respondWith(

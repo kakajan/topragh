@@ -194,6 +194,14 @@ function refreshRecent() {
   recent.value = getRecentSearches();
 }
 
+function openSuggestModal(term: string) {
+  window.dispatchEvent(
+    new CustomEvent('topragh:open-contribute', {
+      detail: { mode: 'new_word', initialQuery: term.trim() },
+    }),
+  );
+}
+
 watch(query, (q) => {
   clearTimeout(timer);
   timer = setTimeout(() => runSearch(q), 120);
@@ -299,6 +307,14 @@ onUnmounted(() => {
     <div v-else-if="!hits.length" class="search-state" aria-live="polite">
       <p>{{ emptyLabel }}</p>
       <div class="search-state__actions">
+        <button
+          type="button"
+          class="action-btn action-btn--compact action-btn--brand"
+          @click="openSuggestModal(query)"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <span>{{ locale === 'fa' ? 'پیشنهاد افزودن این واژه' : 'Suggest this word' }}</span>
+        </button>
         <button type="button" class="action-btn action-btn--compact" @click="filterMode = 'all'; clearQuery()">{{ clearLabel }}</button>
         <a class="action-btn action-btn--compact" :href="`${prefix}/converter/?text=${encodeURIComponent(query)}`">{{ tryConverterLabel }}</a>
       </div>
@@ -359,6 +375,12 @@ onUnmounted(() => {
           </div>
         </li>
       </ul>
+      <div class="search-suggest-foot">
+        <span>{{ locale === 'fa' ? 'واژهٔ مورد نظرتان را پیدا نکردید؟' : 'Didn’t find the word you’re looking for?' }}</span>
+        <button type="button" class="search-suggest-link" @click="openSuggestModal(query)">
+          {{ locale === 'fa' ? 'پیشنهاد دهید تا اضافه شود' : 'Suggest a new word' }}
+        </button>
+      </div>
     </template>
   </div>
 </template>
@@ -534,5 +556,38 @@ onUnmounted(() => {
 @media (hover: hover) {
   .result-share-btn:hover { border-color: color-mix(in srgb, var(--color-brand) 38%, transparent); background: var(--color-brand-soft); color: var(--color-brand-deep); }
   .result-save-btn:hover { border-color: var(--color-border); background: var(--color-surface); }
+}
+.action-btn--brand {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-on-brand);
+}
+@media (hover: hover) {
+  .action-btn--brand:hover {
+    background: var(--color-brand-deep);
+    border-color: var(--color-brand-deep);
+    color: var(--color-on-brand);
+  }
+}
+.search-suggest-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+}
+.search-suggest-link {
+  border: 0;
+  background: transparent;
+  padding: 0.15rem 0.25rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 </style>

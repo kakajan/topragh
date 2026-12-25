@@ -2,6 +2,7 @@
 import type MiniSearch from "minisearch";
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import type { ShareWordPayload } from "../lib/shareCard/types";
+import type { ContributeMode, ContributeOpenDetail, ContributeTargetWord } from "../lib/contribute";
 import {
   addRecentSearch,
   clearRecentSearches,
@@ -72,6 +73,7 @@ function prefetchShareStudio() {
   return studioLoadPromise;
 }
 const ShareCardStudio = defineAsyncComponent(() => prefetchShareStudio());
+const ContributeModal = defineAsyncComponent(() => import("./ContributeModal.vue"));
 const ARABIC_RE = /[\u0600-\u06FF]/;
 const prefix = computed(() => (props.locale === "en" ? "/en" : ""));
 const mounted = ref(false);
@@ -80,6 +82,11 @@ const savedOpen = ref(false);
 const shareOpen = ref(false);
 const shareLoaded = ref(false);
 const shareWord = ref<ShareWordPayload | null>(null);
+const contributeOpen = ref(false);
+const contributeLoaded = ref(false);
+const contributeMode = ref<ContributeMode>("new_word");
+const contributeWord = ref<ContributeTargetWord | null>(null);
+const contributeQuery = ref("");
 let sharePushedHistory = false;
 const query = ref("");
 const loading = ref(false);
@@ -266,6 +273,37 @@ function onOpenShareCard(e: Event) {
   if (detail) openShareWord(detail);
 }
 
+function openContribute(detail: ContributeOpenDetail) {
+  lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  searchOpen.value = false;
+  savedOpen.value = false;
+  shareOpen.value = false;
+  contributeMode.value = detail.word ? "report" : (detail.mode || "new_word");
+  contributeWord.value = detail.word ?? null;
+  contributeQuery.value = detail.initialQuery ?? "";
+  contributeLoaded.value = true;
+  contributeOpen.value = true;
+  document.body.style.overflow = "hidden";
+}
+
+function closeContribute() {
+  if (!contributeOpen.value) return;
+  contributeOpen.value = false;
+  document.body.style.overflow = "";
+  lastFocus?.focus();
+}
+
+function onOpenContribute(e: Event) {
+  const detail = (e as CustomEvent<ContributeOpenDetail>).detail;
+  openContribute(detail || { mode: "new_word" });
+}
+
+function suggestFromQuickSearch() {
+  const q = query.value.trim();
+  closeSearch();
+  openContribute({ mode: "new_word", initialQuery: q });
+}
+
 function shareSavedItem(item: SavedWord) {
   openShareWord({
     id: item.id,
@@ -340,7 +378,8 @@ function onRecentChanged(e: Event) {
 
 function onWindowKey(e: KeyboardEvent) {
   if (e.key === "Escape") {
-    if (shareOpen.value) closeShareWord();
+    if (contributeOpen.value) closeContribute();
+    else if (shareOpen.value) closeShareWord();
     else if (searchOpen.value) closeSearch();
     else if (savedOpen.value) closeSaved();
   }
@@ -358,6 +397,7 @@ onMounted(() => {
   window.addEventListener("topragh:open-search", openSearch);
   window.addEventListener("topragh:open-saved", openSaved);
   window.addEventListener("topragh:open-share-card", onOpenShareCard);
+  window.addEventListener("topragh:open-contribute", onOpenContribute);
   window.addEventListener("topragh:prefetch-share", prefetchShareStudio);
   window.addEventListener("topragh:toast", onGlobalToast);
   window.addEventListener("topragh:saved-changed", onSavedChanged);
@@ -368,12 +408,20 @@ onMounted(() => {
   const win = window as Window & {
     __topraghShareReady?: boolean;
     __topraghPendingShare?: ShareWordPayload | null;
+    __topraghContributeReady?: boolean;
+    __topraghPendingContribute?: ContributeOpenDetail | null;
   };
   win.__topraghShareReady = true;
+  win.__topraghContributeReady = true;
   if (win.__topraghPendingShare) {
     const queued = win.__topraghPendingShare;
     win.__topraghPendingShare = null;
     openShareWord(queued);
+  }
+  if (win.__topraghPendingContribute) {
+    const queuedC = win.__topraghPendingContribute;
+    win.__topraghPendingContribute = null;
+    openContribute(queuedC);
   }
   if (document.querySelector("[data-share-card]")) {
     const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
@@ -388,6 +436,7 @@ onUnmounted(() => {
   window.removeEventListener("topragh:open-search", openSearch);
   window.removeEventListener("topragh:open-saved", openSaved);
   window.removeEventListener("topragh:open-share-card", onOpenShareCard);
+  window.removeEventListener("topragh:open-contribute", onOpenContribute);
   window.removeEventListener("topragh:prefetch-share", prefetchShareStudio);
   window.removeEventListener("topragh:toast", onGlobalToast);
   window.removeEventListener("topragh:saved-changed", onSavedChanged);
@@ -534,7 +583,12 @@ onUnmounted(() => {
 
           <div v-else-if="!hits.length" class="gt-state" aria-live="polite">
             <p>{{ noResultsLabel }}</p>
-            <button type="button" class="gt-action-btn" @click="clearQuery">{{ clearSearchLabel }}</button>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;">
+              <button type="button" class="gt-action-btn gt-action-btn--brand" @click="suggestFromQuickSearch">
+                {{ locale === "fa" ? "پیشنهاد افزودن این واژه" : "Suggest this word" }}
+              </button>
+              <button type="button" class="gt-action-btn" @click="clearQuery">{{ clearSearchLabel }}</button>
+            </div>
           </div>
 
           <template v-else>
@@ -651,6 +705,17 @@ onUnmounted(() => {
       :word="shareWord"
       :open="shareOpen"
       @close="closeShareWord()"
+    />
+
+    <!-- Lazy-Loaded Community Contribution Modal -->
+    <ContributeModal
+      v-if="contributeLoaded"
+      :locale="locale"
+      :open="contributeOpen"
+      :mode="contributeMode"
+      :word="contributeWord"
+      :initial-query="contributeQuery"
+      @close="closeContribute()"
     />
 
     <!-- Global Toast -->
@@ -971,6 +1036,20 @@ onUnmounted(() => {
     border-color: var(--color-brand);
     background: var(--color-brand-soft);
     color: var(--color-brand-deep);
+  }
+}
+
+.gt-action-btn--brand {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+@media (hover: hover) {
+  .gt-action-btn--brand:hover {
+    background: var(--color-brand-deep);
+    border-color: var(--color-brand-deep);
+    color: var(--color-on-brand);
   }
 }
 

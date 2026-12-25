@@ -105,6 +105,9 @@ export type Messages = {
     starterQueries: string;
     copied: string;
     shareCard: string;
+    reportWord: string;
+    suggestMissingWord: string;
+    suggestMissingCta: string;
   };
 };
 
@@ -246,5 +249,8 @@ export const fa: Messages = {
     starterQueries: 'پیشنهاد برای شروع',
     copied: 'کپی شد',
     shareCard: 'اشتراک‌گذاری',
+    reportWord: 'گزارش / اصلاح',
+    suggestMissingWord: 'این واژه در توپراق نیست؟ پیشنهادش دهید',
+    suggestMissingCta: 'پیشنهاد افزودن واژه',
   },
 };

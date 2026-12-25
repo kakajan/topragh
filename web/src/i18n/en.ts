@@ -138,5 +138,8 @@ export const en: Messages = {
     starterQueries: 'Try searching',
     copied: 'Copied',
     shareCard: 'Share',
+    reportWord: 'Report / Edit',
+    suggestMissingWord: 'Not in Topragh yet? Suggest it',
+    suggestMissingCta: 'Suggest this word',
   },
 };
