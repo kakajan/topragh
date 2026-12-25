@@ -4,6 +4,7 @@ import SearchApp from '../../components/SearchApp.vue';
 import WordDiscovery from '../../components/WordDiscovery.vue';
 import { getMessages } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ANDROID_APP } from '../../lib/appRelease';
 import { getDiscoveryPool, getSortedLetters, loadCanonicalEntries, loadStats, POPULAR_IDS } from '../../lib/loadEntries';
 import { latinToPersoArabic } from '../../lib/turkmenScript';
 
@@ -151,6 +152,28 @@ const dictLd = {
         </li>
       ))}
     </ul>
+  </section>
+
+  <section class="home-section">
+    <div class="app-promo">
+      <div class="app-promo__info">
+        <img class="app-promo__icon" src="/icon-192.png" width="56" height="56" alt="Topragh Android App" loading="lazy" decoding="async" />
+        <div>
+          <h2>Topragh for Android — 100% Offline</h2>
+          <p>
+            Carry all {stats.totalEntries.toLocaleString('en-US')} entries, two-way script converter, and share card studio offline with zero ads ({ANDROID_APP.sizeMbEn}).
+          </p>
+        </div>
+      </div>
+      <div class="app-promo__actions">
+        <a class="cta" href="/en/app/">
+          <span>Explore & Download App</span>
+        </a>
+        <a class="action-btn" href={ANDROID_APP.apkUrl} download={ANDROID_APP.apkFilename}>
+          <span>Direct APK</span>
+        </a>
+      </div>
+    </div>
   </section>
 
   <section class="home-section">

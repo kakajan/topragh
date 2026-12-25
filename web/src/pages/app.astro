@@ -1,0 +1,53 @@
+---
+import AppShowcase from '../components/AppShowcase.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ANDROID_APP } from '../lib/appRelease';
+import { loadStats } from '../lib/loadEntries';
+import { SITE } from '../lib/site';
+
+const locale = 'fa' as const;
+const stats = loadStats();
+const title = 'دانلود اپلیکیشن اندروید توپراق — فرهنگ لغت آفلاین ترکمنی';
+const description = `دانلود نسخه رسمی اپلیکیشن اندروید توپراق (کافه‌بازار و لینک مستقیم APK) با ${stats.totalEntries.toLocaleString('fa-IR')} واژه ترکمنی به فارسی و انگلیسی، ۱۰۰٪ آفلاین، مبدل خط و استودیو کارت واژه.`;
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'توپراق — فرهنگ لغت ترکمنی',
+  alternateName: 'Topragh — Turkmen Dictionary',
+  applicationCategory: 'ReferenceApplication',
+  operatingSystem: 'Android 7.0+',
+  softwareVersion: ANDROID_APP.versionName,
+  fileSize: ANDROID_APP.sizeMbEn,
+  downloadUrl: `${SITE.url}${ANDROID_APP.apkUrl}`,
+  installUrl: ANDROID_APP.bazaarUrl,
+  url: `${SITE.url}/app/`,
+  image: `${SITE.url}/icon-512.png`,
+  screenshot: [
+    `${SITE.url}/images/app/home.webp`,
+    `${SITE.url}/images/app/search.webp`,
+    `${SITE.url}/images/app/detail.webp`,
+    `${SITE.url}/images/app/share-card.webp`,
+  ],
+  inLanguage: ['fa', 'tk', 'en'],
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'IRR',
+  },
+  publisher: {
+    '@id': `${SITE.url}/#organization`,
+  },
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  canonicalPath="/app/"
+  jsonLd={appLd}
+>
+  <AppShowcase locale={locale} />
+</BaseLayout>

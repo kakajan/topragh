@@ -1,0 +1,53 @@
+---
+import AppShowcase from '../../components/AppShowcase.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ANDROID_APP } from '../../lib/appRelease';
+import { loadStats } from '../../lib/loadEntries';
+import { SITE } from '../../lib/site';
+
+const locale = 'en' as const;
+const stats = loadStats();
+const title = 'Download Topragh Android App — Offline Turkmen Dictionary';
+const description = `Download the official Topragh Android app (Cafe Bazaar & direct signed APK) with ${stats.totalEntries.toLocaleString('en-US')} Turkmen–Persian–English entries, 100% offline search, script converter, and share card studio.`;
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Topragh — Turkmen Dictionary',
+  alternateName: 'توپراق — فرهنگ لغت ترکمنی',
+  applicationCategory: 'ReferenceApplication',
+  operatingSystem: 'Android 7.0+',
+  softwareVersion: ANDROID_APP.versionName,
+  fileSize: ANDROID_APP.sizeMbEn,
+  downloadUrl: `${SITE.url}${ANDROID_APP.apkUrl}`,
+  installUrl: ANDROID_APP.bazaarUrl,
+  url: `${SITE.url}/en/app/`,
+  image: `${SITE.url}/icon-512.png`,
+  screenshot: [
+    `${SITE.url}/images/app/home.webp`,
+    `${SITE.url}/images/app/search.webp`,
+    `${SITE.url}/images/app/detail.webp`,
+    `${SITE.url}/images/app/share-card.webp`,
+  ],
+  inLanguage: ['en', 'fa', 'tk'],
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  publisher: {
+    '@id': `${SITE.url}/#organization`,
+  },
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  canonicalPath="/en/app/"
+  jsonLd={appLd}
+>
+  <AppShowcase locale={locale} />
+</BaseLayout>

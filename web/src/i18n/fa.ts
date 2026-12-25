@@ -13,6 +13,7 @@ export type Messages = {
     loanwords: string;
     about: string;
     contribute: string;
+    app: string;
   };
   theme: {
     toggle: string;
@@ -126,6 +127,7 @@ export const fa: Messages = {
     loanwords: 'وام‌واژه‌ها',
     about: 'درباره',
     contribute: 'مشارکت',
+    app: 'اپلیکیشن',
   },
   theme: {
     toggle: 'تغییر پوسته',

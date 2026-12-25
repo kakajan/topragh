@@ -1,0 +1,352 @@
+---
+import GolDivider from './GolDivider.astro';
+import { localePath, type Locale } from '../i18n';
+import { ANDROID_APP } from '../lib/appRelease';
+import { loadStats } from '../lib/loadEntries';
+import { SITE } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isFa = locale === 'fa';
+const stats = loadStats();
+const totalWords = isFa
+  ? stats.totalEntries.toLocaleString('fa-IR')
+  : stats.totalEntries.toLocaleString('en-US');
+const loanwordsCount = isFa
+  ? stats.loanwordCount.toLocaleString('fa-IR')
+  : stats.loanwordCount.toLocaleString('en-US');
+
+const shots = [
+  {
+    src: '/images/app/home.webp',
+    alt: isFa ? 'صفحه اصلی و واژه روز در اپلیکیشن اندروید توپراق' : 'Home screen and Word of the Day in Topragh Android app',
+    caption: isFa ? 'صفحه اصلی و واژه روز' : 'Home & Word of the Day',
+  },
+  {
+    src: '/images/app/search.webp',
+    alt: isFa ? 'جستجوی آنی آفلاین با کلیدهای ویژه ترکمنی' : 'Instant offline search with Turkmen keycap bar',
+    caption: isFa ? 'جستجوی آنی آفلاین' : 'Instant Offline Search',
+  },
+  {
+    src: '/images/app/detail.webp',
+    alt: isFa ? 'صفحه مدخل واژه با معانی فارسی، انگلیسی و خط فارسی-عربی' : 'Word entry page with Perso-Arabic, Persian, and English glosses',
+    caption: isFa ? 'معانی دقیق و سه‌زبانه' : 'Rich Trilingual Entry',
+  },
+  {
+    src: '/images/app/share-card.webp',
+    alt: isFa ? 'استودیو ساخت کارت اشتراک‌گذاری واژه با طرح قالی ترکمنی' : 'Share Card Studio with Turkmen carpet motifs',
+    caption: isFa ? 'استودیو کارت واژه' : 'Share Card Studio',
+  },
+  {
+    src: '/images/app/converter.webp',
+    alt: isFa ? 'مبدل دوطرفه خط لاتین و فارسی-عربی ترکمنی' : 'Two-way Turkmen Latin and Perso-Arabic script converter',
+    caption: isFa ? 'مبدل دوطرفه خط' : 'Two-Way Script Converter',
+  },
+  {
+    src: '/images/app/alphabet.webp',
+    alt: isFa ? 'راهنمای کامل ۳۰ حرف الفبای ترکمنی با آوانگاری IPA' : 'Complete 30-letter Turkmen alphabet guide with IPA',
+    caption: isFa ? 'راهنمای الفبا و IPA' : 'Alphabet & IPA Guide',
+  },
+];
+
+const features = isFa
+  ? [
+      {
+        gold: false,
+        title: '۱۰۰٪ آفلاین و فوق‌العاده سریع',
+        body: `تمامی ${totalWords} مدخل همراه با ایندکس جستجوی تمام‌متن SQLite FTS4 داخل برنامه قرار دارند؛ بدون نیاز به اینترنت و با پاسخ‌دهی زیر یک میلی‌ثانیه.`,
+      },
+      {
+        gold: true,
+        title: 'جستجوی بخشنده + کلیدهای ترکمنی',
+        body: 'جستجو به لاتین ترکمنی، بدون اعراب (مثل corek یا deniz)، خط فارسی-عربی، فارسی و انگلیسی همراه با نوار کلیدهای آمادهٔ ä ç ň ö ş ü ý ž.',
+      },
+      {
+        gold: false,
+        title: 'مبدل دوطرفه خط ترکمنی',
+        body: 'تبدیل آنی متن بین الفبای رسمی لاتین ترکمنی و رسم‌الخط فارسی-عربی ترکمن‌صحرا با حفظ خوانایی، نیم‌فاصله و کپی یک‌ضرب.',
+      },
+      {
+        gold: true,
+        title: 'استودیو کارت اشتراک‌گذاری',
+        body: 'ساخت تصویر زیبا از هر واژه با ۶ طرح اصیل الهام‌گرفته از گُل تکه و قالی ترکمنی برای استوری، پست و ذخیره مستقیم در گالری.',
+      },
+      {
+        gold: false,
+        title: 'بخش‌های فرهنگی و آموزشی کامل',
+        body: `راهنمای ۳۰ حرف الفبا با آوانگاری IPA، عبارت‌های پرکاربرد روزمره، مرور الفبایی و فهرست ${loanwordsCount} وام‌واژه با معادل اصیل ترکمنی.`,
+      },
+      {
+        gold: true,
+        title: 'مشارکت مستقیم و حریم خصوصی مطلق',
+        body: 'گزارش اصلاح معنی یا پیشنهاد واژه جدید بدون حساب کاربری. بدون تبلیغ، بدون ردیابی و بدون هیچ دسترسی حساس روی گوشی.',
+      },
+    ]
+  : [
+      {
+        gold: false,
+        title: '100% Offline & Sub-Millisecond Fast',
+        body: `All ${totalWords} entries and the full-text SQLite FTS4 index ship right inside the app — instant lookups anywhere, zero ads, zero loading spinners.`,
+      },
+      {
+        gold: true,
+        title: 'Forgiving Search & Turkmen Keycaps',
+        body: 'Search in Turkmen Latin, plain ASCII (e.g. corek or deniz), Perso-Arabic Turkmen, Persian, or English with a one-tap ä ç ň ö ş ü ý ž keycap bar.',
+      },
+      {
+        gold: false,
+        title: 'Two-Way Script Converter',
+        body: 'Convert Turkmen text live between official Turkmen Latin and Perso-Arabic script (Turkmen Sahra orthography) with instant copy and share.',
+      },
+      {
+        gold: true,
+        title: 'Share Card Studio',
+        body: 'Generate high-resolution word cards in 6 authentic Turkmen carpet & Tekke Göl themes for stories, posts, or saving straight to your gallery.',
+      },
+      {
+        gold: false,
+        title: 'Alphabet, Phrases & Loanwords',
+        body: `Explore all 30 Turkmen letters with IPA pronunciation, everyday conversational phrases, A–Ž browsing, and ${loanwordsCount} international loanwords.`,
+      },
+      {
+        gold: true,
+        title: 'Community Input & Zero Tracking',
+        body: 'Suggest new words or report fixes without needing an account. Zero ads, zero analytics SDKs, and no sensitive device permissions.',
+      },
+    ];
+---
+
+<section class="app-hero">
+  <div>
+    <span class="app-hero__eyebrow">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6" y="2" width="12" height="20" rx="2.5" />
+        <path d="M11 18h2" />
+      </svg>
+      <span>{isFa ? `اپلیکیشن رسمی اندروید · نسخه ${ANDROID_APP.versionName}` : `Official Android App · v${ANDROID_APP.versionName}`}</span>
+    </span>
+    <h1 class="app-hero__title">
+      {isFa ? 'فرهنگ لغت ترکمنی توپراق در جیب شما — ۱۰۰٪ آفلاین' : 'Topragh Turkmen Dictionary on Android — 100% Offline'}
+    </h1>
+    <p class="app-hero__lead">
+      {isFa
+        ? `نسخهٔ بومی اندروید توپراق با بیش از ${totalWords} مدخل ترکمنی به فارسی و انگلیسی، جستجوی آنی بدون اینترنت، مبدل دوطرفه خط ترکمنی، استودیو ساخت کارت واژه و طراحی دقیق توسط آی‌ترونیک.`
+        : `Native Kotlin & Jetpack Compose Android app featuring ${totalWords} Turkmen–Persian–English entries, instant offline FTS4 search, two-way script converter, and Turkmen Göl share card studio — built by Aytronic.`}
+    </p>
+
+    <div class="app-dl-group">
+      <a
+        class="app-dl-btn app-dl-btn--bazaar"
+        href={ANDROID_APP.bazaarUrl}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 7h12l-1 13H7L6 7Z" />
+          <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+        </svg>
+        <span class="app-dl-btn__meta">
+          <span class="app-dl-btn__label">{isFa ? 'دریافت از کافه‌بازار' : 'Get it on Cafe Bazaar'}</span>
+          <span class="app-dl-btn__sub">{isFa ? 'آپدیت خودکار و رسمی بازار' : 'Official Iran Android Store'}</span>
+        </span>
+      </a>
+
+      <a
+        class="app-dl-btn app-dl-btn--apk"
+        href={ANDROID_APP.apkUrl}
+        download={ANDROID_APP.apkFilename}
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 20h14" />
+        </svg>
+        <span class="app-dl-btn__meta">
+          <span class="app-dl-btn__label">{isFa ? 'دانلود مستقیم فایل APK' : 'Direct Signed APK'}</span>
+          <span class="app-dl-btn__sub">
+            {isFa ? `نسخه ${ANDROID_APP.versionName} · ${ANDROID_APP.sizeMbFa}` : `v${ANDROID_APP.versionName} · ${ANDROID_APP.sizeMbEn}`}
+          </span>
+        </span>
+      </a>
+    </div>
+
+    <div class="app-hero__pills">
+      <span class="trust-pill"><strong>{totalWords}</strong> {isFa ? 'سرواژه آفلاین' : 'offline entries'}</span>
+      <span class="trust-pill"><strong>{isFa ? ANDROID_APP.sizeMbFa : ANDROID_APP.sizeMbEn}</strong></span>
+      <span class="trust-pill">{isFa ? 'اندروید ۷ به بالا' : 'Android 7.0+'}</span>
+      <span class="trust-pill">{isFa ? 'رایگان و بدون تبلیغ' : 'Free · Zero ads'}</span>
+    </div>
+  </div>
+
+  <div class="app-phone">
+    <img
+      class="app-phone__screen"
+      src="/images/app/home.webp"
+      width="540"
+      height="1110"
+      alt={isFa ? 'نمایی از صفحه اصلی اپلیکیشن اندروید توپراق' : 'Topragh Android app home screen preview'}
+      loading="eager"
+      decoding="async"
+    />
+  </div>
+</section>
+
+<section class="app-section">
+  <div class="app-section__head">
+    <h2>{isFa ? 'تصاویری از محیط اپلیکیشن' : 'Inside the App'}</h2>
+    <p>{isFa ? 'روی هر تصویر بزنید تا در اندازهٔ بزرگ‌تر ببینید.' : 'Tap any screenshot to view it full-size.'}</p>
+  </div>
+  <div class="app-shots">
+    {shots.map((shot) => (
+      <figure class="app-shot">
+        <button
+          type="button"
+          class="app-shot__btn"
+          data-app-shot-src={shot.src}
+          data-app-shot-title={shot.caption}
+          data-app-shot-alt={shot.alt}
+        >
+          <img src={shot.src} width="540" height="1110" alt={shot.alt} loading="lazy" decoding="async" />
+          <figcaption>{shot.caption}</figcaption>
+        </button>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<section class="app-section">
+  <div class="app-section__head">
+    <h2>{isFa ? 'امکانات کلیدی نسخهٔ اندروید' : 'Key Capabilities'}</h2>
+    <p>{isFa ? 'طراحی بومی با کاتلین و Jetpack Compose برای سرعت، خوانایی و زیبایی.' : 'Crafted natively in Kotlin & Jetpack Compose for speed, typography, and clarity.'}</p>
+  </div>
+  <div class="app-features">
+    {features.map((f) => (
+      <article class="app-feature">
+        <span class={`pillar-card__icon ${f.gold ? 'pillar-card__icon--gold' : ''}`} aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 19 9 12 16 5 9 12 2Z" />
+            <circle cx="12" cy="9" r="1.5" fill="currentColor" />
+          </svg>
+        </span>
+        <h3>{f.title}</h3>
+        <p>{f.body}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<GolDivider />
+
+<section class="app-section" style="margin-top: 0;">
+  <div class="app-verify-grid">
+    <div class="app-card">
+      <h3>{isFa ? 'مشخصات فنی و تأیید اصالت بسته' : 'Release Specifications & Integrity'}</h3>
+      <dl class="app-spec-list">
+        <div class="app-spec-row">
+          <dt>{isFa ? 'شناسه بسته (Package ID)' : 'Package ID'}</dt>
+          <dd><code dir="ltr">{ANDROID_APP.packageId}</code></dd>
+        </div>
+        <div class="app-spec-row">
+          <dt>{isFa ? 'نسخه و تاریخ انتشار' : 'Version & Date'}</dt>
+          <dd>{isFa ? `${ANDROID_APP.versionName} · ${ANDROID_APP.releaseDateFa}` : `v${ANDROID_APP.versionName} · ${ANDROID_APP.releaseDateEn}`}</dd>
+        </div>
+        <div class="app-spec-row">
+          <dt>{isFa ? 'اندروید موردنیاز / حجم فایل' : 'Android / File Size'}</dt>
+          <dd>{isFa ? `اندروید ${ANDROID_APP.minAndroid} · ${ANDROID_APP.sizeMbFa}` : `Android ${ANDROID_APP.minAndroid} · ${ANDROID_APP.sizeMbEn}`}</dd>
+        </div>
+        <div class="app-spec-row">
+          <dt>{isFa ? 'توسعه‌دهنده و حریم خصوصی' : 'Developer & Privacy'}</dt>
+          <dd>
+            <a href={SITE.aytronic} rel="noopener noreferrer" target="_blank">{isFa ? 'آی‌ترونیک' : 'Aytronic'}</a>
+            {' · '}
+            <a href={localePath(locale, 'privacy')}>{isFa ? 'حریم خصوصی و قوانین' : 'Privacy & Terms'}</a>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="app-hash-box">
+        <div class="app-hash-box__head">
+          <span>{isFa ? 'اثرانگشت SHA-256 فایل APK' : 'APK File SHA-256'}</span>
+          <button type="button" class="action-btn" data-copy-hash={ANDROID_APP.apkSha256} style="padding: 0.2rem 0.6rem; font-size: 0.78rem;">
+            {isFa ? 'کپی' : 'Copy'}
+          </button>
+        </div>
+        <code dir="ltr">{ANDROID_APP.apkSha256}</code>
+      </div>
+    </div>
+
+    <div class="app-card">
+      <h3>{isFa ? 'راهنمای نصب فایل APK' : 'How to Install the APK'}</h3>
+      <ol class="app-steps">
+        <li>
+          <strong>{isFa ? 'دانلود فایل رسمی:' : 'Download the signed APK:'}</strong>{' '}
+          {isFa ? 'از دکمهٔ «دانلود مستقیم فایل APK» در بالای صفحه استفاده کنید یا نسخه رسمی را از کافه‌بازار بگیرید.' : 'Tap Direct Signed APK above, or install from Cafe Bazaar for automatic updates.'}
+        </li>
+        <li>
+          <strong>{isFa ? 'تأیید نصب در اندروید:' : 'Allow installation:'}</strong>{' '}
+          {isFa ? 'در صورت نمایش پیغام «نصب از منابع ناشناس» (Unknown sources) برای مرورگر خود، اجازهٔ نصب را یک‌بار فعال کنید.' : 'If Android prompts for unknown apps permission for your browser, allow it once.'}
+        </li>
+        <li>
+          <strong>{isFa ? 'استفاده کاملاً آفلاین:' : 'Use 100% offline:'}</strong>{' '}
+          {isFa ? 'پس از نصب، کل فرهنگ لغت و مبدل خط بدون نیاز به اینترنت و بدون نیاز به ورود در دسترس شماست.' : 'Once installed, all 12,826 entries and tools work immediately offline — no login needed.'}
+        </li>
+      </ol>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.05rem;">
+        <a class="action-btn" href={ANDROID_APP.apkUrl} download={ANDROID_APP.apkFilename}>
+          {isFa ? 'دانلود مستقیم APK' : 'Download APK'}
+        </a>
+        <a class="action-btn" href={ANDROID_APP.githubAppRepo} rel="noopener noreferrer" target="_blank">
+          {isFa ? 'مخزن اندروید در گیت‌هاب' : 'Android Repo on GitHub'}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="app-shot-lightbox" class="app-lightbox" aria-label={isFa ? 'پیش‌نمایش تصویر اپلیکیشن' : 'App screenshot preview'}>
+  <div class="app-lightbox__head">
+    <span id="app-lb-title" class="app-lightbox__title"></span>
+    <button type="button" class="hdr-btn" id="app-lb-close" aria-label={isFa ? 'بستن' : 'Close'}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="app-lightbox__body">
+    <img id="app-lb-img" src="" alt="" />
+  </div>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dlg = document.getElementById('app-shot-lightbox');
+    const lbImg = document.getElementById('app-lb-img');
+    const lbTitle = document.getElementById('app-lb-title');
+    const lbClose = document.getElementById('app-lb-close');
+    document.querySelectorAll('[data-app-shot-src]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!dlg || !lbImg || !lbTitle) return;
+        lbImg.setAttribute('src', btn.getAttribute('data-app-shot-src') || '');
+        lbImg.setAttribute('alt', btn.getAttribute('data-app-shot-alt') || '');
+        lbTitle.textContent = btn.getAttribute('data-app-shot-title') || '';
+        dlg.showModal();
+      });
+    });
+    lbClose?.addEventListener('click', () => dlg?.close());
+    dlg?.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    document.querySelectorAll('[data-copy-hash]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const val = btn.getAttribute('data-copy-hash') || '';
+        try {
+          await navigator.clipboard.writeText(val);
+          const orig = btn.textContent;
+          btn.textContent = document.documentElement.dir === 'rtl' ? 'کپی شد ✓' : 'Copied ✓';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch (_) {}
+      });
+    });
+  })();
+</script>

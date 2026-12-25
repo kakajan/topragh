@@ -131,6 +131,7 @@ const staticPairs = [
   ['/phrases/', '/en/phrases/'],
   ['/loanwords/', '/en/loanwords/'],
   ['/about/', '/en/about/'],
+  ['/app/', '/en/app/'],
   ['/contribute/', '/en/contribute/'],
   ['/privacy/', '/en/privacy/'],
 ];

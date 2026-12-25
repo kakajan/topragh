@@ -77,6 +77,7 @@ const nav = [
   { href: localePath(locale, 'alphabet'), label: t.nav.alphabet, key: 'alphabet' },
   { href: localePath(locale, 'converter'), label: t.nav.converter, key: 'converter' },
   { href: localePath(locale, 'phrases'), label: t.nav.phrases, key: 'phrases' },
+  { href: localePath(locale, 'app'), label: t.nav.app, key: 'app' },
   { href: localePath(locale, 'contribute'), label: t.nav.contribute, key: 'contribute' },
   { href: localePath(locale, 'about'), label: t.nav.about, key: 'about' },
 ];
@@ -305,6 +306,7 @@ function isCurrent(href: string, key: string) {
                 <h2>{t.footer.guides}</h2>
                 <ul>
                   <li><a href={localePath(locale, 'loanwords')}>{t.nav.loanwords}</a></li>
+                  <li><a href={localePath(locale, 'app')}>{locale === 'fa' ? 'دانلود اپلیکیشن اندروید' : 'Android app'}</a></li>
                   <li><a href={localePath(locale, 'about')}>{t.nav.about}</a></li>
                   <li><a href={localePath(locale, 'contribute')}>{t.nav.contribute}</a></li>
                   <li><a href={localePath(locale, 'privacy')}>{locale === 'fa' ? 'حریم خصوصی و قوانین' : 'Privacy & terms'}</a></li>

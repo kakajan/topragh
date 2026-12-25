@@ -15,6 +15,7 @@ export const en: Messages = {
     loanwords: 'Loanwords',
     about: 'About',
     contribute: 'Contribute',
+    app: 'App',
   },
   theme: {
     toggle: 'Toggle theme',

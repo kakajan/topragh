@@ -50,6 +50,9 @@ web/deploy/.deploy.env
 # Generated Android offline SQLite DB (rebuilt via scripts/build_android_db.py)
 android-handoff/assets/databases/*.db
 
+# Binary APK downloads hosted on production (synced via deploy script)
+web/public/downloads/*.apk
+
 # Editor and OS files
 .DS_Store
 .idea/
