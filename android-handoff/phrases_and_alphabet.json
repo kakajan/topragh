@@ -1,0 +1,91 @@
+{
+  "phraseGroups": [
+    {
+      "id": "greetings",
+      "titleFa": "احوالپرسی و عبارت‌های روزمره",
+      "titleEn": "Greetings & Everyday",
+      "items": [
+        { "tk": "Salam", "fa": "سلام", "en": "Hello / Hi", "entryId": "salam" },
+        { "tk": "Sag bol", "fa": "ممنون / سپاس", "en": "Thank you", "entryId": "sag-bol-aýtmak" },
+        { "tk": "Hoş geldiňiz", "fa": "خوش آمدید", "en": "Welcome", "entryId": "" },
+        { "tk": "Ertiriňiz haýyrly bolsun", "fa": "صبح بخیر", "en": "Good morning", "entryId": "ertir" },
+        { "tk": "Agşamyňyz haýyrly bolsun", "fa": "عصر/شب بخیر", "en": "Good evening", "entryId": "agşam" },
+        { "tk": "Bagtly bol", "fa": "خوشبخت باشی", "en": "Be happy", "entryId": "bagt" }
+      ]
+    },
+    {
+      "id": "family",
+      "titleFa": "خانواده و روابط",
+      "titleEn": "Family & Relationships",
+      "items": [
+        { "tk": "ata", "fa": "پدر / پدربزرگ", "en": "father / grandfather", "entryId": "ata" },
+        { "tk": "ene", "fa": "مادر / مادربزرگ", "en": "mother / grandmother", "entryId": "ene" },
+        { "tk": "dost", "fa": "دوست", "en": "friend", "entryId": "dost" },
+        { "tk": "aga", "fa": "برادر بزرگ‌تر", "en": "older brother", "entryId": "aga" },
+        { "tk": "uýa", "fa": "خواهر / خواهر بزرگ‌تر", "en": "sister", "entryId": "uýa" },
+        { "tk": "ogul", "fa": "پسر", "en": "son / boy", "entryId": "ogul" }
+      ]
+    },
+    {
+      "id": "food-nature",
+      "titleFa": "خوراک، خانه و طبیعت",
+      "titleEn": "Food, Home & Nature",
+      "items": [
+        { "tk": "suw", "fa": "آب", "en": "water", "entryId": "suw" },
+        { "tk": "çörek", "fa": "نان", "en": "bread", "entryId": "çörek" },
+        { "tk": "çaý", "fa": "چای", "en": "tea", "entryId": "çaý" },
+        { "tk": "öý", "fa": "خانه", "en": "house / home", "entryId": "öý" },
+        { "tk": "gün", "fa": "روز / خورشید", "en": "day / sun", "entryId": "gün" },
+        { "tk": "aý", "fa": "ماه", "en": "moon / month", "entryId": "aý" },
+        { "tk": "toprak", "fa": "خاک / سرزمین", "en": "soil / land", "entryId": "toprak" },
+        { "tk": "jahan", "fa": "جهان", "en": "world", "entryId": "jahan" }
+      ]
+    },
+    {
+      "id": "education",
+      "titleFa": "آموزش و واژگان پرکاربرد",
+      "titleEn": "Education & Essentials",
+      "items": [
+        { "tk": "kitap", "fa": "کتاب", "en": "book", "entryId": "kitap" },
+        { "tk": "mekdep", "fa": "مدرسه", "en": "school", "entryId": "mekdep" },
+        { "tk": "sapak", "fa": "درس / نخ", "en": "lesson / thread", "entryId": "sapak" },
+        { "tk": "parta", "fa": "میز مدرسه", "en": "desk", "entryId": "parta" },
+        { "tk": "ses", "fa": "صدا", "en": "sound / voice", "entryId": "ses" },
+        { "tk": "sessiz", "fa": "بی‌صدا / ساکت", "en": "silent / quiet", "entryId": "sessiz" },
+        { "tk": "delil", "fa": "دلیل / مدرک", "en": "proof / evidence", "entryId": "delil" }
+      ]
+    }
+  ],
+  "alphabet": [
+    { "letter": "a", "upper": "A", "fa": "آ / ا", "ipa": "/ɑː, ɑ/", "example": "ata" },
+    { "letter": "b", "upper": "B", "fa": "ب", "ipa": "/b/", "example": "bagt" },
+    { "letter": "ç", "upper": "Ç", "fa": "چ", "ipa": "/tʃ/", "example": "çörek" },
+    { "letter": "d", "upper": "D", "fa": "د", "ipa": "/d/", "example": "dert" },
+    { "letter": "e", "upper": "E", "fa": "اِ / ه", "ipa": "/e/", "example": "ene" },
+    { "letter": "ä", "upper": "Ä", "fa": "أ / ـَ", "ipa": "/æː/", "example": "ätik" },
+    { "letter": "f", "upper": "F", "fa": "ف", "ipa": "/f/", "example": "fursat" },
+    { "letter": "g", "upper": "G", "fa": "گ / غ", "ipa": "/ɡ, ʁ/", "example": "gury" },
+    { "letter": "h", "upper": "H", "fa": "ح / ه", "ipa": "/h, x/", "example": "hakykat" },
+    { "letter": "i", "upper": "I", "fa": "ای / ی", "ipa": "/i/", "example": "iş" },
+    { "letter": "j", "upper": "J", "fa": "ج", "ipa": "/dʒ/", "example": "jem" },
+    { "letter": "ž", "upper": "Ž", "fa": "ژ", "ipa": "/ʒ/", "example": "žurnal" },
+    { "letter": "k", "upper": "K", "fa": "ک / ق", "ipa": "/k, q/", "example": "kitap" },
+    { "letter": "l", "upper": "L", "fa": "ل", "ipa": "/l/", "example": "laçyn" },
+    { "letter": "m", "upper": "M", "fa": "م", "ipa": "/m/", "example": "mele" },
+    { "letter": "n", "upper": "N", "fa": "ن", "ipa": "/n/", "example": "nal" },
+    { "letter": "ň", "upper": "Ň", "fa": "نگ", "ipa": "/ŋ/", "example": "deňiz" },
+    { "letter": "o", "upper": "O", "fa": "اوْ / وْ", "ipa": "/o/", "example": "ot" },
+    { "letter": "ö", "upper": "Ö", "fa": "اؤ / ؤ", "ipa": "/ø/", "example": "öý" },
+    { "letter": "p", "upper": "P", "fa": "پ", "ipa": "/p/", "example": "parta" },
+    { "letter": "r", "upper": "R", "fa": "ر", "ipa": "/r/", "example": "reňk" },
+    { "letter": "s", "upper": "S", "fa": "س", "ipa": "/θ/", "example": "ses" },
+    { "letter": "ş", "upper": "Ş", "fa": "ش", "ipa": "/ʃ/", "example": "şäher" },
+    { "letter": "t", "upper": "T", "fa": "ت", "ipa": "/t/", "example": "toprak" },
+    { "letter": "u", "upper": "U", "fa": "او / و", "ipa": "/u/", "example": "ugur" },
+    { "letter": "ü", "upper": "Ü", "fa": "اوٚ / وٚ", "ipa": "/y/", "example": "üzüm" },
+    { "letter": "w", "upper": "W", "fa": "و", "ipa": "/β, w/", "example": "watan" },
+    { "letter": "y", "upper": "Y", "fa": "ای / ی (ستبر)", "ipa": "/ɯ/", "example": "yşyk" },
+    { "letter": "ý", "upper": "Ý", "fa": "ی", "ipa": "/j/", "example": "ýanynda" },
+    { "letter": "z", "upper": "Z", "fa": "ز", "ipa": "/ð/", "example": "zähmet" }
+  ]
+}

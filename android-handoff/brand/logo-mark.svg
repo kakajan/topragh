@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="mPageL" x1="20" y1="40" x2="62" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#317A64"/>
+      <stop offset="100%" stop-color="#1E5243"/>
+    </linearGradient>
+    <linearGradient id="mPageR" x1="66" y1="40" x2="108" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#276554"/>
+      <stop offset="100%" stop-color="#143A2F"/>
+    </linearGradient>
+    <linearGradient id="mGold" x1="64" y1="14" x2="64" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EBB46E"/>
+      <stop offset="100%" stop-color="#BC7235"/>
+    </linearGradient>
+  </defs>
+  <path d="M61 48C47.5 41.5 32 40 21 43.8C19.8 44.2 19 45.2 19 46.5V86.5C19 88.2 20.6 89.4 22.3 88.8C33 85 48 86.2 61 93.8V48Z" fill="url(#mPageL)"/>
+  <path d="M67 48C80.5 41.5 96 40 107 43.8C108.2 44.2 109 45.2 109 46.5V86.5C109 88.2 107.4 89.4 105.7 88.8C95 85 80 86.2 67 93.8V48Z" fill="url(#mPageR)"/>
+  <path d="M19 96.5C34.5 90.5 50.2 93 64 103.5C77.8 93 93.5 90.5 109 96.5C109.7 96.8 109.6 97.8 108.8 98.1C93.2 102.2 78.5 100.8 64 109.8C49.5 100.8 34.8 102.2 19.2 98.1C18.4 97.8 18.3 96.8 19 96.5Z" fill="url(#mGold)"/>
+  <polygon points="64,14 80,30 64,46 48,30" fill="url(#mGold)"/>
+  <polygon points="64,23.2 70.8,30 64,36.8 57.2,30" fill="#FAF8F3"/>
+</svg>

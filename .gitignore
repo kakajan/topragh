@@ -47,6 +47,9 @@ web/public/sitemap-*.xml
 # Local deployment configuration
 web/deploy/.deploy.env
 
+# Generated Android offline SQLite DB (rebuilt via scripts/build_android_db.py)
+android-handoff/assets/databases/*.db
+
 # Editor and OS files
 .DS_Store
 .idea/

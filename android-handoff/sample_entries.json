@@ -1,0 +1,745 @@
+[
+  {
+    "seq": 9550,
+    "id": "toprak",
+    "tk": "toprak",
+    "tk_fold": "toprak",
+    "tk_arab": "توْپراق",
+    "tk_arab_norm": "توپراق",
+    "letter": "t",
+    "en": "soil, earth, land, ground",
+    "fa": "خاک، زمین، سرزمین",
+    "fa_norm": "خاک زمین سرزمین",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "soil, earth, land, ground",
+        "fa": "خاک، زمین، سرزمین"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 8254,
+    "id": "salam",
+    "tk": "salam",
+    "tk_fold": "salam",
+    "tk_arab": "سالام",
+    "tk_arab_norm": "سالام",
+    "letter": "s",
+    "en": "hello, greetings, peace",
+    "fa": "سلام، درود",
+    "fa_norm": "سلام درود",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "hello, greetings, peace",
+        "fa": "سلام، درود"
+      }
+    ],
+    "tags": [],
+    "pos": "interjection",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 1883,
+    "id": "deňiz",
+    "tk": "deňiz",
+    "tk_fold": "deniz",
+    "tk_arab": "دِنگیز",
+    "tk_arab_norm": "دنگیز",
+    "letter": "d",
+    "en": "sea",
+    "fa": "دریا",
+    "fa_norm": "دریا",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "sea",
+        "fa": "دریا"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "front"
+  },
+  {
+    "seq": 11073,
+    "id": "çörek",
+    "tk": "çörek",
+    "tk_fold": "corek",
+    "tk_arab": "چؤرِک",
+    "tk_arab_norm": "چورک",
+    "letter": "ç",
+    "en": "bread, flatbread",
+    "fa": "نان",
+    "fa_norm": "نان",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "bread, flatbread",
+        "fa": "نان"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "front"
+  },
+  {
+    "seq": 10708,
+    "id": "çaý",
+    "tk": "çaý",
+    "tk_fold": "cay",
+    "tk_arab": "چای",
+    "tk_arab_norm": "چای",
+    "letter": "ç",
+    "en": "tea",
+    "fa": "چای",
+    "fa_norm": "چای",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "tea",
+        "fa": "چای"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 1,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 5987,
+    "id": "kitap",
+    "tk": "kitap",
+    "tk_fold": "kitap",
+    "tk_arab": "کیتاپ",
+    "tk_arab_norm": "کیتاپ",
+    "letter": "k",
+    "en": "book",
+    "fa": "کتاب",
+    "fa_norm": "کتاب",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "book",
+        "fa": "کتاب"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "mixed"
+  },
+  {
+    "seq": 461,
+    "id": "ata",
+    "tk": "ata",
+    "tk_fold": "ata",
+    "tk_arab": "آتا",
+    "tk_arab_norm": "اتا",
+    "letter": "a",
+    "en": "father, grandfather, ancestor",
+    "fa": "پدر، جد، نیا، پدربزرگ",
+    "fa_norm": "پدر جد نیا پدربزرگ",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "father, grandfather, ancestor",
+        "fa": "پدر، جد، نیا، پدربزرگ"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": "kinship",
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 2636,
+    "id": "ene",
+    "tk": "ene",
+    "tk_fold": "ene",
+    "tk_arab": "اِنه",
+    "tk_arab_norm": "انه",
+    "letter": "e",
+    "en": "mother, grandmother",
+    "fa": "مادر، مادربزرگ",
+    "fa_norm": "مادر مادربزرگ",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "mother, grandmother",
+        "fa": "مادر، مادربزرگ"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": "kinship",
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "front"
+  },
+  {
+    "seq": 11345,
+    "id": "öý",
+    "tk": "öý",
+    "tk_fold": "oy",
+    "tk_arab": "اؤی",
+    "tk_arab_norm": "اوی",
+    "letter": "ö",
+    "en": "home, house, dwelling, room",
+    "fa": "خانه، منزل، کاشانه، اتاق",
+    "fa_norm": "خانه منزل کاشانه اتاق",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "home, house, dwelling, room",
+        "fa": "خانه، منزل، کاشانه، اتاق"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 1,
+    "vowel_harmony": "front"
+  },
+  {
+    "seq": 4349,
+    "id": "gün",
+    "tk": "gün",
+    "tk_fold": "gun",
+    "tk_arab": "گوٚن",
+    "tk_arab_norm": "گون",
+    "letter": "g",
+    "en": "1. day 2. sun",
+    "fa": "۱. روز؛ ۲. خورشید، آفتاب",
+    "fa_norm": "۱ روز ۲ خورشید افتاب",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "day",
+        "fa": "روز"
+      },
+      {
+        "en": "sun",
+        "fa": "خورشید، آفتاب"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 1,
+    "vowel_harmony": "front"
+  },
+  {
+    "seq": 10083,
+    "id": "watan",
+    "tk": "watan",
+    "tk_fold": "watan",
+    "tk_arab": "واتان",
+    "tk_arab_norm": "واتان",
+    "letter": "w",
+    "en": "homeland, motherland, fatherland",
+    "fa": "وطن، میهن، سرزمین مادری",
+    "fa_norm": "وطن میهن سرزمین مادری",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "homeland, motherland, fatherland",
+        "fa": "وطن، میهن، سرزمین مادری"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 10482,
+    "id": "zähmet",
+    "tk": "zähmet",
+    "tk_fold": "zahmet",
+    "tk_arab": "زأحمِت",
+    "tk_arab_norm": "زاحمت",
+    "letter": "z",
+    "en": "labor, hard work, effort",
+    "fa": "زحمت، تلاش، کوشش",
+    "fa_norm": "زحمت تلاش کوشش",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "labor, hard work, effort",
+        "fa": "زحمت، تلاش، کوشش"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "front"
+  },
+  {
+    "seq": 55,
+    "id": "affiks",
+    "tk": "affiks",
+    "tk_fold": "affiks",
+    "tk_arab": "آففیکس",
+    "tk_arab_norm": "اففیکس",
+    "letter": "a",
+    "en": "affix",
+    "fa": "وند (پیشوند یا پسوند)",
+    "fa_norm": "وند پیشوند یا پسوند",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "affix",
+        "fa": "وند (پیشوند یا پسوند)"
+      }
+    ],
+    "tags": [
+      "noun",
+      "russian_loanword"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "russian",
+    "usage": "turkmenistan_standard",
+    "domain": "grammar",
+    "native_equivalent": "goşulma",
+    "syllable_count": 2,
+    "vowel_harmony": "mixed"
+  },
+  {
+    "seq": 3783,
+    "id": "goşulma",
+    "tk": "goşulma",
+    "tk_fold": "gosulma",
+    "tk_arab": "غوْشولما",
+    "tk_arab_norm": "غوشولما",
+    "letter": "g",
+    "en": "1. affix, suffix 2. ending",
+    "fa": "۱. وند، پسوند؛ ۲. پایانه (دستور زبان)",
+    "fa_norm": "۱ وند پسوند ۲ پایانه دستور زبان",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "affix, suffix",
+        "fa": "وند، پسوند"
+      },
+      {
+        "en": "ending",
+        "fa": "پایانه (دستور زبان)"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": "grammar",
+    "native_equivalent": null,
+    "syllable_count": 3,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 1948,
+    "id": "dine-ynanmaýan",
+    "tk": "dine ynanmaýan",
+    "tk_fold": "dine ynanmayan",
+    "tk_arab": "دینه اینانمایان",
+    "tk_arab_norm": "دینه اینانمایان",
+    "letter": "d",
+    "en": "1. agnostic 2. atheist 3. irreligious",
+    "fa": "۱. ندانم‌گرا؛ ۲. خداناباور، بی‌خدا؛ ۳. بی‌دین",
+    "fa_norm": "۱ ندانم گرا ۲ خداناباور بی خدا ۳ بی دین",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "agnostic",
+        "fa": "ندانم‌گرا"
+      },
+      {
+        "en": "atheist",
+        "fa": "خداناباور، بی‌خدا"
+      },
+      {
+        "en": "irreligious",
+        "fa": "بی‌دین"
+      }
+    ],
+    "tags": [
+      "adjective"
+    ],
+    "pos": "adjective",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": "religion",
+    "native_equivalent": null,
+    "syllable_count": 6,
+    "vowel_harmony": "mixed"
+  },
+  {
+    "seq": 1,
+    "id": "abadanlaşdyrmak",
+    "tk": "abadanlaşdyrmak",
+    "tk_fold": "abadanlasdyrmak",
+    "tk_arab": "آبادانلاشدیرماق",
+    "tk_arab_norm": "ابادانلاشدیرماق",
+    "letter": "a",
+    "en": "to improve, develop, bring prosperity to",
+    "fa": "آباد کردن، بهسازی کردن، رونق بخشیدن",
+    "fa_norm": "اباد کردن بهسازی کردن رونق بخشیدن",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "to improve, develop, bring prosperity to",
+        "fa": "آباد کردن، بهسازی کردن، رونق بخشیدن"
+      }
+    ],
+    "tags": [
+      "verb"
+    ],
+    "pos": "verb",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 6,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 12823,
+    "id": "žurnal",
+    "tk": "žurnal",
+    "tk_fold": "zurnal",
+    "tk_arab": "ژورنال",
+    "tk_arab_norm": "ژورنال",
+    "letter": "ž",
+    "en": "1. journal, register 2. magazine",
+    "fa": "۱. دفتر ثبت، ژورنال؛ ۲. مجله",
+    "fa_norm": "۱ دفتر ثبت ژورنال ۲ مجله",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "journal, register",
+        "fa": "دفتر ثبت، ژورنال"
+      },
+      {
+        "en": "magazine",
+        "fa": "مجله"
+      }
+    ],
+    "tags": [
+      "noun",
+      "russian_loanword"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "international",
+    "usage": "turkmenistan_standard",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 12781,
+    "id": "şäher",
+    "tk": "şäher",
+    "tk_fold": "saher",
+    "tk_arab": "شأحِر",
+    "tk_arab_norm": "شاحر",
+    "letter": "ş",
+    "en": "city, town",
+    "fa": "شهر",
+    "fa_norm": "شهر",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "city, town",
+        "fa": "شهر"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "front"
+  },
+  {
+    "seq": 11548,
+    "id": "üzüm",
+    "tk": "üzüm",
+    "tk_fold": "uzum",
+    "tk_arab": "اوٚزوٚم",
+    "tk_arab_norm": "اوزوم",
+    "letter": "ü",
+    "en": "grape",
+    "fa": "انگور",
+    "fa_norm": "انگور",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "grape",
+        "fa": "انگور"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": "botany",
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "front"
+  },
+  {
+    "seq": 6415,
+    "id": "laçyn",
+    "tk": "laçyn",
+    "tk_fold": "lacyn",
+    "tk_arab": "لاچین",
+    "tk_arab_norm": "لاچین",
+    "letter": "l",
+    "en": "falcon",
+    "fa": "شاهین",
+    "fa_norm": "شاهین",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "falcon",
+        "fa": "شاهین"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 42,
+    "id": "adatdan-daşary",
+    "tk": "adatdan daşary",
+    "tk_fold": "adatdan dasary",
+    "tk_arab": "آداتدان داشاری",
+    "tk_arab_norm": "اداتدان داشاری",
+    "letter": "a",
+    "en": "1. extraordinary, unusual 2. extremely",
+    "fa": "۱. فوق‌العاده، خارق‌العاده؛ ۲. بی‌نهایت، به شدت",
+    "fa_norm": "۱ فوق العاده خارق العاده ۲ بی نهایت به شدت",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "extraordinary, unusual",
+        "fa": "فوق‌العاده، خارق‌العاده"
+      },
+      {
+        "en": "extremely",
+        "fa": "بی‌نهایت، به شدت"
+      }
+    ],
+    "tags": [],
+    "pos": "multi",
+    "pos_list": [
+      "adjective",
+      "adverb"
+    ],
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 6,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 371,
+    "id": "argaç",
+    "tk": "argaç",
+    "tk_fold": "argac",
+    "tk_arab": "آرغاچ",
+    "tk_arab_norm": "ارغاچ",
+    "letter": "a",
+    "en": "woof, weft (carpet-making term)",
+    "fa": "پود (در قالی‌بافی)",
+    "fa_norm": "پود در قالی بافی",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "woof, weft (carpet-making term)",
+        "fa": "پود (در قالی‌بافی)"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": "carpet",
+    "native_equivalent": null,
+    "syllable_count": 2,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 119,
+    "id": "agyzzyryk",
+    "tk": "agyzzyryk",
+    "tk_fold": "agyzzyryk",
+    "tk_arab": "آغیززیریق",
+    "tk_arab_norm": "اغیززیریق",
+    "letter": "a",
+    "en": "horse's bit",
+    "fa": "دهنهٔ اسب",
+    "fa_norm": "دهنه اسب",
+    "fa_status": "reviewed",
+    "senses": [
+      {
+        "en": "horse's bit",
+        "fa": "دهنهٔ اسب"
+      }
+    ],
+    "tags": [
+      "noun"
+    ],
+    "pos": "noun",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": "equestrian",
+    "native_equivalent": null,
+    "syllable_count": 4,
+    "vowel_harmony": "back"
+  },
+  {
+    "seq": 36,
+    "id": "adamlardan-tarap-basara-ýer-ýok",
+    "tk": "adamlardan tarap basara ýer ýok",
+    "tk_fold": "adamlardan tarap basara yer yok",
+    "tk_arab": "آداملاردان تاراپ باسارا یِر یوْق",
+    "tk_arab_norm": "اداملاردان تاراپ باسارا یر یوق",
+    "letter": "a",
+    "en": "overcrowded, packed with people",
+    "fa": "بسیار شلوغ، لبریز از جمعیت، بی‌جای پا",
+    "fa_norm": "بسیار شلوغ لبریز از جمعیت بی جای پا",
+    "fa_status": "mt_draft",
+    "senses": [
+      {
+        "en": "overcrowded, packed with people",
+        "fa": "بسیار شلوغ، لبریز از جمعیت، بی‌جای پا"
+      }
+    ],
+    "tags": [],
+    "pos": "phrase",
+    "pos_list": null,
+    "origin": "native",
+    "usage": "general",
+    "domain": null,
+    "native_equivalent": null,
+    "syllable_count": 11,
+    "vowel_harmony": "mixed"
+  }
+]
