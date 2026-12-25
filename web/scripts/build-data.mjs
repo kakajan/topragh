@@ -132,6 +132,7 @@ const staticPairs = [
   ['/loanwords/', '/en/loanwords/'],
   ['/about/', '/en/about/'],
   ['/contribute/', '/en/contribute/'],
+  ['/privacy/', '/en/privacy/'],
 ];
 const hubBlocks = [];
 for (const [faP, enP] of staticPairs) {

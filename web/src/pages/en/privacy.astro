@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localePath } from '../../i18n';
+import { SITE } from '../../lib/site';
+
+const locale = 'en' as const;
+const title = 'Privacy Policy & Terms — Topragh';
+const description =
+  'Privacy policy, Android app permissions (ir.topragh.dictionary), and terms of use for the Topragh Turkmen–Persian–English Dictionary.';
+---
+
+<BaseLayout locale={locale} title={title} description={description} canonicalPath="/en/privacy/">
+  <section class="page-hero">
+    <h1>Privacy Policy &amp; Terms of Use</h1>
+    <p class="page-lead">
+      This page explains how <strong>topragh.ir</strong> and the <strong>Topragh Android app</strong> (package{' '}
+      <code>ir.topragh.dictionary</code>), built and maintained by{' '}
+      <a href={SITE.aytronic} rel="noopener noreferrer" target="_blank">Aytronic</a>, protect your privacy.
+    </p>
+  </section>
+
+  <div class="prose-panel">
+    <section class="prose-section">
+      <h2>1. Offline-First &amp; Zero Data Collection</h2>
+      <p>
+        Topragh requires no account, shows no advertisements, and includes zero third-party analytics or tracking SDKs. Core
+        features — search, alphabetical browsing, phrasebook, loanwords, bidirectional Turkmen script converter, and Share Card
+        Studio — run <strong>100% offline</strong> on your device.
+      </p>
+      <p>
+        Saved notebook words, recent searches, theme preference, and language choice stay strictly on your own device (Android
+        DataStore / browser localStorage) and are never transmitted to any server.
+      </p>
+    </section>
+
+    <section class="prose-section">
+      <h2>2. Android App Permissions</h2>
+      <ul>
+        <li>
+          <strong>Internet (<code>INTERNET</code>, HTTPS-only):</strong> Used solely when you explicitly submit an optional word
+          correction or new-word proposal via the Contribute screen. No background network calls occur during normal dictionary use.
+        </li>
+        <li>
+          <strong>Share Cards:</strong> Card images are rendered locally on-device and shared/saved only when you tap Save or Share
+          via standard Android MediaStore / FileProvider intents.
+        </li>
+        <li>
+          <strong>No sensitive permissions:</strong> Topragh never requests access to location, contacts, camera, microphone, SMS,
+          or arbitrary personal files.
+        </li>
+      </ul>
+    </section>
+
+    <section class="prose-section">
+      <h2>3. Optional Community Contributions</h2>
+      <p>
+        When you choose to submit a word correction or propose a new entry, the submitted lexical content (headword, glosses,
+        notes, and optional contributor display name/source) is posted as a public review issue on our dictionary repository. Do not
+        include private personal information. For anti-spam rate limiting only, a temporary one-way hash is kept for up to 24 hours;
+        raw IP addresses are never stored.
+      </p>
+    </section>
+
+    <section class="prose-section">
+      <h2>4. Terms of Use &amp; Lexicon License</h2>
+      <p>
+        The core lexicon builds on the Peace Corps Turkmen–English dictionary (1996–1999) with editorial cleaning, grammatical
+        tagging, and Persian glosses maintained by Aytronic. Free for personal, academic, and educational use; commercial sale of
+        the dataset requires permission from the original authors and maintainers.
+      </p>
+    </section>
+
+    <section class="prose-section">
+      <h2>5. Contact</h2>
+      <p>
+        Questions or feedback? Reach us via the <a href={localePath(locale, 'contribute')}>Topragh Contribute page</a> or{' '}
+        <a href={SITE.aytronic} rel="noopener noreferrer" target="_blank">Aytronic (aytronic.ir)</a>.
+      </p>
+      <p class="license-note">Last updated: December 2026 — Topragh Dictionary · Aytronic</p>
+    </section>
+  </div>
+</BaseLayout>
